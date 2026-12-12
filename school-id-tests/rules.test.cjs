@@ -198,7 +198,11 @@ describe('School ID Firestore rules', function () {
       name:'Sample School', address:'Main Road', phone:'+919999999999',
       logo:'data:image/png;base64,TE9HTw==', signature:'data:image/png;base64,U0lHTg==',
       orientation:'portrait', language:'auto', code:'both', theme:'navy',
-      primary:'#203f86', accent:'#c58a35', text:'#172b4d', font:'medium', bold:true
+      primary:'#203f86', accent:'#c58a35', text:'#172b4d', font:'medium', bold:true,
+      templateMode:'classic', academicYear:'2026-27', principalName:'Dr Test', principalTitle:'Principal',
+      schoolNameSize:'lg', studentNameSize:'md', extraBold:true, multiColor:false,
+      wordColors:{schoolName:'#203f86',studentName:'#172b4d',classRoll:'#203f86',label:'#526176',detail:'#172b4d',studentAddress:'#526176'},
+      border:'navy', banner:'#203f86', footer:'#203f86', borderColor:'#c58a35', cropMarks:true
     };
     await assertSucceeds(updateDoc(schoolRef, {
       idCardDesigner, updatedAt:serverTimestamp(),
@@ -206,6 +210,14 @@ describe('School ID Firestore rules', function () {
     }));
     await assertFails(updateDoc(schoolRef, {
       idCardDesigner:{...idCardDesigner, code:'raw-personal-data'},
+      updatedAt:serverTimestamp(), updatedByUid:'admin-user', updatedByName:'Test Admin'
+    }));
+    await assertFails(updateDoc(schoolRef, {
+      idCardDesigner:{...idCardDesigner, wordColors:{...idCardDesigner.wordColors,studentName:'not-a-color'}},
+      updatedAt:serverTimestamp(), updatedByUid:'admin-user', updatedByName:'Test Admin'
+    }));
+    await assertFails(updateDoc(schoolRef, {
+      idCardDesigner:{...idCardDesigner, studentNameSize:'giant'},
       updatedAt:serverTimestamp(), updatedByUid:'admin-user', updatedByName:'Test Admin'
     }));
   });

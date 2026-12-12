@@ -791,8 +791,6 @@ body {
      <label class="sid-designer-check"><input id="sidDesignerCropMarks" type="checkbox" checked> PDF पर कटिंग निशान (Crop Marks) दिखाएँ</label>
     </div>
    </div>
-    </div>
-   </div>
    <div class="sid-designer-preview-wrap">
     <div class="sid-designer-preview-head"><div><b>Live ID Card Preview</b><div class="muted small">डिजाइन बदलते ही Preview अपडेट होगा</div></div><span id="sidDesignerSize" class="muted small">54 × 85.6 mm</span></div>
     <div class="sid-designer-stage"><div id="sidDesignerCard" class="sid-designer-card-preview portrait">
@@ -2459,6 +2457,7 @@ async function loadSchoolIdCardHistory(){
  sidD('sidDesignerTemplateFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>8*1024*1024){sidDesignerNotice('Template file 8 MB से छोटी रखें।');e.target.value='';return}try{const orientation=sidD('sidDesignerOrientation').value;cardTemplates[orientation]=file.type==='application/pdf'?await pdfTemplateToImage(file):await compressImage(file,240000,1400);templatePositions[orientation]=defaultTemplatePositions(orientation);sidD('sidDesignerTemplateMode').value='uploaded';sidDesignerRender();sidDesignerNotice('Custom Template लोड हो गया। अब Save करें।',true)}catch(err){sidDesignerNotice('Template upload नहीं हुआ: '+err.message)}});
 
  sidD('sidDesignerLogo').addEventListener('change',e=>sidDesignerFile(e.target,'logo'));sidD('sidDesignerSign').addEventListener('change',e=>sidDesignerFile(e.target,'signature'));
+ sidD('sidDesignerBorder').addEventListener('change',()=>{const colors={navy:'#203f86',maroon:'#8f233c',emerald:'#08734d',black:'#252525',minimal:'#9aa5b1'};sidD('sidDesignerBorderColor').value=colors[sidD('sidDesignerBorder').value]||'#203f86';sidDesignerRender()});
  sidD('sidDesignerLogoClear').addEventListener('click',()=>{sidDesignerLogo='';sidD('sidDesignerLogo').value='';sidDesignerApply({...sidDesignerRead(),logo:'',signature:sidDesignerSign})});
  sidD('sidDesignerSignClear').addEventListener('click',()=>{sidDesignerSign='';sidD('sidDesignerSign').value='';sidDesignerApply({...sidDesignerRead(),logo:sidDesignerLogo,signature:''})});
 

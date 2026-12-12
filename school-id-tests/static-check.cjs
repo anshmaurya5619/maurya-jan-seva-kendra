@@ -77,6 +77,21 @@ assert.ok(script.includes('img.decode'), 'Print should wait for images');
 
 const schoolRules = getBetween(rules, 'match /schoolIdCards/{cardId}', '// MJK_SCHOOL_ID_SCHOOL_REGISTRY_V1');
 assert.ok(rules.includes('match /schoolIdSchools/{schoolId}'), 'School registry rules must be present');
+for (const id of [
+  'sidDesignerTemplateMode','sidDesignerTemplateFile','sidDesignerAcademicYear',
+  'sidDesignerPrincipalName','sidDesignerPrincipalTitle','sidDesignerSchoolFontSize',
+  'sidDesignerStudentFontSize','sidDesignerExtraBold','sidDesignerMultiColor',
+  'sidDesignerBorder','sidDesignerBanner','sidDesignerFooter','sidDesignerBorderColor',
+  'sidDesignerCropMarks','sidWordSchoolName','sidWordStudentName','sidWordClassRoll',
+  'sidWordLabel','sidWordDetail','sidWordStudentAddress'
+]) assert.ok(html.includes('id="'+id+'"'), 'Reference ID Card Designer control must exist: '+id);
+assert.ok(html.includes('data-sid-font=') && html.includes('data-sid-theme='), 'Font steppers and word-color themes must be interactive');
+assert.ok(html.includes("sidDesignerTemplateFile').addEventListener('change'") && html.includes('pdfTemplateToImage(file)'), 'Template upload control must be wired for image and PDF files');
+assert.ok(html.includes('sidDesignerSave') && html.includes('wordColors:colors') && html.includes('cropMarks:checked'), 'All detailed designer settings must be persisted');
+assert.ok(html.includes('sid-field-studentName') && html.includes('sid-rich-design') && html.includes('sid-crop-marks'), 'Saved typography, word colors and crop marks must reach generated cards');
+assert.ok(html.includes('sidDesignerPreviewPrincipal') && html.includes('sidDesignerPreviewSession'), 'Principal name, designation and academic year must appear in live designer preview');
+assert.ok(rules.includes("'templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'"), 'Firestore must permit the complete designer settings');
+assert.ok(rules.includes("request.resource.data.idCardDesigner.wordColors is map") && rules.includes("templateMode in ['classic','modern','simple','uploaded']"), 'Firestore must validate color and font settings');
 assert.ok(rules.includes('match /cscKendraLinks/{linkId}'), 'Multi-link CSC rules must be present');
 assert.ok(rules.includes('match /history/{historyId}'), 'Immutable school and website history rules must be present');
 assert.ok(schoolRules.includes("request.resource.data.schoolId is string"), 'Cards should be associated with a school');

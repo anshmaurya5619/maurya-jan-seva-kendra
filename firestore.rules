@@ -316,7 +316,7 @@ service cloud.firestore {
         ])
         && (!('idCardDesigner' in request.resource.data) || (
           request.resource.data.idCardDesigner is map
-          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
+          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold','templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'])
           && request.resource.data.idCardDesigner.keys().hasAll(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
           && request.resource.data.idCardDesigner.name is string && request.resource.data.idCardDesigner.name.size() <= 150
           && request.resource.data.idCardDesigner.address is string && request.resource.data.idCardDesigner.address.size() <= 250
@@ -332,6 +332,8 @@ service cloud.firestore {
           && request.resource.data.idCardDesigner.text is string
           && request.resource.data.idCardDesigner.font in ['small','medium','large']
           && request.resource.data.idCardDesigner.bold is bool
+          && (!('templateMode' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.templateMode in ['classic','modern','simple','uploaded'])
+          && (!('wordColors' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.wordColors is map)
         ))
         && request.resource.data.createdByUid == request.auth.uid
         && request.resource.data.createdByName is string
@@ -369,7 +371,7 @@ service cloud.firestore {
         ])
         && (!('idCardDesigner' in request.resource.data) || (
           request.resource.data.idCardDesigner is map
-          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
+          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold','templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'])
           && request.resource.data.idCardDesigner.keys().hasAll(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
           && request.resource.data.idCardDesigner.name is string && request.resource.data.idCardDesigner.name.size() <= 150
           && request.resource.data.idCardDesigner.address is string && request.resource.data.idCardDesigner.address.size() <= 250
@@ -385,6 +387,8 @@ service cloud.firestore {
           && request.resource.data.idCardDesigner.text is string
           && request.resource.data.idCardDesigner.font in ['small','medium','large']
           && request.resource.data.idCardDesigner.bold is bool
+          && (!('templateMode' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.templateMode in ['classic','modern','simple','uploaded'])
+          && (!('wordColors' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.wordColors is map)
         ))
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedByUid == request.auth.uid

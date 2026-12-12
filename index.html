@@ -1878,6 +1878,7 @@ async function addSchool(){
   byId('sidTemplateMapToggle').textContent='फ़ील्ड की जगह तय करें';
   byId('sidCardTemplateFile').value='';
   byId('schoolIdFormTitle').textContent=id?'छात्र का ID कार्ड Edit करें':'नया छात्र ID कार्ड';
+  const saveButton=byId('schoolIdForm').querySelector('[type="submit"]');if(saveButton)saveButton.textContent=id?'बदलाव सेव करें':'ID कार्ड सेव करें';
   notice('');
   updateCardPreview();
   sidOpenQuickEntry();
@@ -2040,8 +2041,9 @@ async function addSchool(){
     audit(batch,ref,'created','नया छात्र ID कार्ड बनाया गया');
    }
    await batch.commit();
-   editingId=null;
-   notice('ID कार्ड सफलतापूर्वक सेव हो गया।',true);
+   editingId=ref.id;
+   byId('schoolIdFormTitle').textContent='छात्र का ID कार्ड Edit करें';if(btn)btn.textContent='बदलाव सेव करें';
+   notice('ID कार्ड सफलतापूर्वक सेव हो गया। अब इसी विद्यार्थी को Edit कर सकते हैं या “अगला विद्यार्थी” चुनें।',true);
    toast('ID कार्ड सेव हो गया।');
    await loadSchoolIdCards();
   }catch(err){notice('सेव नहीं हुआ: '+err.message)}
@@ -2380,12 +2382,13 @@ async function loadSchoolIdCardHistory(){
  if(sidEditPage&&!byId('sidQuickEntryModal')){
   sidQuickModal=document.createElement('div');sidQuickModal.id='sidQuickEntryModal';sidQuickModal.className='sid-quick-modal hidden';sidQuickModal.setAttribute('role','dialog');sidQuickModal.setAttribute('aria-modal','true');sidQuickModal.setAttribute('aria-label','विद्यार्थी विवरण और ID Card Preview');
   const shell=document.createElement('div');shell.className='sid-quick-modal-shell';
-  const head=document.createElement('div');head.className='sid-quick-modal-head';head.innerHTML='<div><b>विद्यार्थी विवरण व ID Card प्रीव्यू</b><small>स्कूल का डिजाइन पहले से लागू है — केवल विद्यार्थी की जानकारी भरें।</small></div><button type="button" class="secondary" id="sidQuickModalClose" aria-label="बंद करें">✕</button>';
+  const head=document.createElement('div');head.className='sid-quick-modal-head';head.innerHTML='<div><b>विद्यार्थी विवरण व ID Card प्रीव्यू</b><small>स्कूल का डिजाइन पहले से लागू है — केवल विद्यार्थी की जानकारी भरें।</small></div><div class="row"><button type="button" class="gold" id="sidQuickNewStudent">＋ अगला विद्यार्थी</button><button type="button" class="secondary" id="sidQuickModalClose" aria-label="बंद करें">✕</button></div>';
   const content=document.createElement('div');content.className='sid-quick-modal-content';
   while(sidEditPage.firstChild)content.appendChild(sidEditPage.firstChild);
   shell.append(head,content);sidQuickModal.appendChild(shell);sidEditPage.appendChild(sidQuickModal);
   const close=()=>{sidQuickModal.classList.add('hidden');showPage('school-cards')};
   head.querySelector('#sidQuickModalClose').addEventListener('click',close);
+  head.querySelector('#sidQuickNewStudent').addEventListener('click',()=>setEditor());
   sidQuickModal.addEventListener('click',e=>{if(e.target===sidQuickModal)close()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sidQuickModal.classList.contains('hidden'))close()});
  }

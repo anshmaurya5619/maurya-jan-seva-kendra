@@ -53,7 +53,7 @@ function cardData(uid, schoolId='', overrides={}) {
   return {
     studentName:'', studentId:'', fatherName:'', motherName:'',
     schoolId, schoolName:'', schoolAddress:'', schoolPhone:'', language:'hi',
-    className:'', section:'', rollNumber:'', dob:'', phone:'', academicYear:'',
+    className:'', section:'', rollNumber:'', dob:'', phone:'', studentAddress:'', academicYear:'',
     studentPhoto:'', schoolLogo:'', orientation:'landscape', cardTheme:'navy', cardTopColor:'#1d3b63', cardBottomColor:'#ffffff',
     createdByUid:uid, createdByName:'Test Admin',
     createdAt:serverTimestamp(), updatedAt:serverTimestamp(),
@@ -188,6 +188,26 @@ describe('School ID Firestore rules', function () {
     await assertSucceeds(setDoc(doc(db, 'schoolIdSchools', 'school-1'), schoolData('admin-user')));
     const saved = await assertSucceeds(getDoc(doc(db, 'schoolIdSchools', 'school-1')));
     assert.equal(saved.data().name, 'Sample School');
+  });
+
+  it('allows staff to save a validated school-level ID Card Designer profile', async function () {
+    const db = dbFor('admin-user');
+    const schoolRef = doc(db, 'schoolIdSchools', 'designer-school');
+    await assertSucceeds(setDoc(schoolRef, schoolData('admin-user')));
+    const idCardDesigner = {
+      name:'Sample School', address:'Main Road', phone:'+919999999999',
+      logo:'data:image/png;base64,TE9HTw==', signature:'data:image/png;base64,U0lHTg==',
+      orientation:'portrait', language:'auto', code:'both', theme:'navy',
+      primary:'#203f86', accent:'#c58a35', text:'#172b4d', font:'medium', bold:true
+    };
+    await assertSucceeds(updateDoc(schoolRef, {
+      idCardDesigner, updatedAt:serverTimestamp(),
+      updatedByUid:'admin-user', updatedByName:'Test Admin'
+    }));
+    await assertFails(updateDoc(schoolRef, {
+      idCardDesigner:{...idCardDesigner, code:'raw-personal-data'},
+      updatedAt:serverTimestamp(), updatedByUid:'admin-user', updatedByName:'Test Admin'
+    }));
   });
 
   it('allows all-empty optional card fields and writes an audit history entry atomically', async function () {

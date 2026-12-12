@@ -156,7 +156,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll([
           'studentName','studentId','fatherName','motherName','schoolId','language',
           'schoolName','schoolAddress','schoolPhone','className',
-          'section','rollNumber','dob','phone','studentAddress','academicYear',
+          'section','rollNumber','dob','phone','academicYear',
           'studentPhoto','schoolLogo','orientation','cardTheme','cardTopColor','cardBottomColor','createdByUid','createdByName',
           'createdAt','updatedAt','updatedByUid','updatedByName','deleted'
         ])

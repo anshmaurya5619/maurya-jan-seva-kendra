@@ -2218,13 +2218,14 @@ async function loadSchoolIdCardHistory(){
  }
  function sidStudioExport(){
   if(!staff())return;
-  const rows=records.filter(x=>!x.deleted),headers=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','studentAddress','academicYear','orientation','language'];
+  const rows=filterRecords(false),headers=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','studentAddress','academicYear','orientation','language'];
   const csv=[headers.join(','),...rows.map(d=>headers.map(k=>'"'+String(d[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
   sidStudioDownload('school-student-records.csv',csv);
  }
  async function sidStudioPreviewCsv(){
   const file=byId('sidStudioCsvFile').files?.[0],notice=byId('sidStudioCsvNotice'),area=byId('sidStudioCsvPreviewArea'),apply=byId('sidStudioCsvImport');
   apply.disabled=true;sidStudioCsvRows=[];area.innerHTML='';
+  if(!selectedSchoolId)return notice.textContent='पहले जिस स्कूल के विद्यार्थियों का डेटा जोड़ना है, वह स्कूल चुनें।';
   if(!file)return notice.textContent='पहले CSV फाइल चुनें।';
   try{
    const parsed=sidStudioCsvParse(await file.text());
@@ -2261,7 +2262,8 @@ async function loadSchoolIdCardHistory(){
   const files=Array.from(byId('sidStudioPhotoFiles').files||[]),area=byId('sidStudioPhotoMatches'),notice=byId('sidStudioPhotoNotice');
   sidStudioPhotoMatches=[];byId('sidStudioPhotoApply').disabled=true;area.innerHTML='';
   if(!files.length)return notice.textContent='पहले फोटो चुनें।';
-  const active=records.filter(x=>!x.deleted),used=new Set();
+  if(!selectedSchoolId)return notice.textContent='पहले विद्यार्थी फोटो के लिए स्कूल चुनें।';
+  const active=records.filter(x=>!x.deleted&&x.schoolId===selectedSchoolId),used=new Set();
   for(const file of files){
    const stem=file.name.replace(/\.[^.]+$/,'').trim().toLowerCase(),match=active.find(x=>String(x.rollNumber||'').trim().toLowerCase()===stem||String(x.studentId||'').trim().toLowerCase()===stem);
    if(match&&!used.has(match.id)&&file.size<400000&&file.type.startsWith('image/')){used.add(match.id);sidStudioPhotoMatches.push({file,record:match})}
@@ -2339,14 +2341,14 @@ async function loadSchoolIdCardHistory(){
  }
  function sidDesignerFile(input,which){
   const file=input.files?.[0];if(!file)return;
-  if(!file.type.startsWith('image/')||file.size>250000){sidDesignerNotice('Logo और Signature की image 250 KB से कम रखें।');input.value='';return}
+  if(!file.type.startsWith('image/')||file.size>70000){sidDesignerNotice('Logo और Signature की image 70 KB से कम रखें ताकि स्कूल सेटिंग सुरक्षित रूप से सेव हो सके।');input.value='';return}
   const reader=new FileReader();reader.onload=()=>{if(which==='logo')sidDesignerLogo=String(reader.result);else sidDesignerSign=String(reader.result);sidDesignerApply({...sidDesignerRead(),logo:sidDesignerLogo,signature:sidDesignerSign});};reader.onerror=()=>sidDesignerNotice('Image पढ़ी नहीं जा सकी।');reader.readAsDataURL(file);
  }
  async function sidDesignerSave(){
   if(!staff()||!user)return sidDesignerNotice('पहले अधिकृत Staff account से login करें।');
   const school=getSchool(selectedSchoolId);if(!school)return sidDesignerNotice('पहले ऊपर स्कूल चुनें।');
   const d=sidDesignerRead();
-  if(d.logo.length>350000||d.signature.length>350000)return sidDesignerNotice('Logo या Signature का आकार कम करें।');
+  if(d.logo.length+d.signature.length>190000)return sidDesignerNotice('Logo और Signature का कुल आकार 190 KB से कम रखें।');
   try{
    await updateDoc(doc(db,'schoolIdSchools',school.id),{name:d.name.slice(0,150),schoolAddress:d.address.slice(0,250),schoolPhone:d.phone.slice(0,15),idCardDesigner:d,updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName()});
    await loadSchoolRegistry(school.id);sidDesignerNotice('स्कूल का ID Card Designer सेटअप सेव हो गया। नए कार्ड में यही डिजाइन उपयोग होगा।',true);toast('ID Card Designer सेव हो गया।');

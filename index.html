@@ -2155,11 +2155,12 @@ async function loadSchoolIdCardHistory(){
  byId('schoolIdForm').addEventListener('reset',()=>{
   setTimeout(()=>{
    if(editingId)return;
-   studentPhoto='';schoolLogo='';
-   ['sidStudentPhotoPreview','sidSchoolLogoPreview'].forEach(id=>{const el=byId(id);if(el){el.removeAttribute('src');el.classList.add('hidden')}});
+   studentPhoto='';const school=getSchool(selectedSchoolId),design=school?.idCardDesigner||{};schoolLogo=design.logo||'';
+   const photoEl=byId('sidStudentPhotoPreview'),logoEl=byId('sidSchoolLogoPreview');
+   if(photoEl){photoEl.removeAttribute('src');photoEl.classList.add('hidden')}
+   if(logoEl){if(schoolLogo){logoEl.src=schoolLogo;logoEl.classList.remove('hidden')}else{logoEl.removeAttribute('src');logoEl.classList.add('hidden')}}
    byId('sidSchoolSelect').value=selectedSchoolId||'';
-   const school=getSchool(selectedSchoolId);
-   if(school){byId('sidSchoolName').value=school.name||'';byId('sidSchoolAddress').value=school.schoolAddress||'';byId('sidSchoolPhone').value=school.schoolPhone||''}
+   if(school){byId('sidSchoolName').value=design.name||school.name||'';byId('sidSchoolAddress').value=design.address||school.schoolAddress||'';byId('sidSchoolPhone').value=design.phone||school.schoolPhone||''}
    updateCardPreview();
   },0);
  });

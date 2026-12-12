@@ -690,7 +690,7 @@ body {
   </div>
   <div class="sid-studio-grid">
    <article class="sid-studio-card"><div class="sid-studio-icon">🧑‍🎓</div><h3>विद्यार्थी रिकॉर्ड</h3><p>स्कूल, कक्षा, रोल नंबर और विद्यार्थी विवरण का प्रबंधन करें।</p><button class="secondary" type="button" data-go="school-cards">रिकॉर्ड खोलें →</button></article>
-   <article class="sid-studio-card"><div class="sid-studio-icon">🪪</div><h3>कार्ड डिजाइन</h3><p>Portrait, Landscape, रंग, Logo और Custom Template सेट करें।</p><button class="secondary" type="button" data-go="school-card-edit">डिजाइन / कार्ड खोलें →</button></article>
+   <article class="sid-studio-card"><div class="sid-studio-icon">🪪</div><h3>कार्ड डिजाइन</h3><p>Portrait, Landscape, रंग, Logo और Custom Template सेट करें।</p><button class="secondary" type="button" data-go="school-id-designer">डिजाइन खोलें →</button></article>
    <article class="sid-studio-card"><div class="sid-studio-icon">📚</div><h3>स्कूल इतिहास</h3><p>स्कूल और विद्यार्थी कार्ड से जुड़े बदलावों का रिकॉर्ड देखें।</p><button class="secondary" type="button" data-go="school-card-history">इतिहास खोलें →</button></article>
   </div>
  </section>
@@ -2290,6 +2290,7 @@ async function loadSchoolIdCardHistory(){
   document.querySelectorAll('[data-sid-studio-tab]').forEach(x=>x.classList.toggle('active',x===btn));
   document.querySelectorAll('[data-sid-studio-panel]').forEach(x=>x.classList.toggle('hidden',x.dataset.sidStudioPanel!==btn.dataset.sidStudioTab));
  }));
+ byId('sidStudioAddStudent').addEventListener('click',()=>{showPage('school-card-edit');setEditor()});
  byId('sidStudioCsvPreview').addEventListener('click',sidStudioPreviewCsv);
  byId('sidStudioCsvImport').addEventListener('click',sidStudioImportCsv);
  byId('sidStudioCsvExport').addEventListener('click',sidStudioExport);

@@ -432,6 +432,10 @@ body {
 .sid-studio-card button{margin-top:8px}.sid-studio-match{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #e6ebf2}.sid-studio-match img{width:48px;height:58px;object-fit:cover;border-radius:7px;background:#edf2f7}
 .sid-studio-table{width:100%;border-collapse:collapse;font-size:13px}.sid-studio-table th,.sid-studio-table td{padding:8px;border-bottom:1px solid #e6ebf2;text-align:left}
 @media(max-width:760px){.sid-studio-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sid-studio-grid{grid-template-columns:1fr}.sid-studio-actions{width:100%}.sid-studio-actions button{flex:1}}
+</style>
+<style id="sid-designer-styles">
+.sid-designer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.sid-designer-top h3{margin:3px 0}.sid-designer-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);gap:16px;align-items:start}.sid-designer-controls{display:grid;gap:13px}.sid-designer-card{background:#fff;border:1px solid #dfe6f0;border-radius:14px;padding:16px}.sid-designer-card h4{margin:0 0 13px;color:#203f86}.sid-designer-upload-row,.sid-designer-colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sid-designer-colors{grid-template-columns:repeat(3,1fr)}.sid-designer-thumb{display:block;width:65px;height:54px;object-fit:contain;border:1px solid #e2e8f0;border-radius:8px;margin-top:7px}.sid-designer-check{display:flex;gap:8px;align-items:center}.sid-designer-preview-wrap{position:sticky;top:12px;background:#fff;border:1px solid #dfe6f0;border-radius:14px;padding:15px}.sid-designer-preview-head{display:flex;justify-content:space-between;gap:10px}.sid-designer-stage{min-height:430px;background:#f2f5fa;border-radius:12px;padding:20px;display:flex;align-items:center;justify-content:center;margin-top:14px;overflow:auto}.sid-designer-card-preview{--sid-primary:#203f86;--sid-accent:#c58a35;--sid-text:#172b4d;position:relative;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;background:#fff;color:var(--sid-text);border:1px solid #d8e0ed;border-radius:12px;box-shadow:0 10px 30px #12284b25;width:230px;height:365px;flex:none;font-size:10px}.sid-designer-card-preview.landscape{width:365px;height:230px}.sid-d-card-top{display:flex;align-items:center;gap:8px;background:var(--sid-primary);color:white;padding:12px 10px;min-height:55px}.sid-d-card-top img{width:35px;height:35px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}.sid-d-card-top b{display:block;font-size:1.1em}.sid-d-card-top small{display:block;font-size:.75em;margin-top:3px}.sid-d-session{text-align:center;background:var(--sid-accent);color:#fff;padding:4px;font-size:.7em;font-weight:700}.sid-d-photo{width:72px;height:88px;border:1px solid var(--sid-primary);border-radius:7px;margin:12px auto 5px;display:grid;place-items:center;color:#8793a6;text-align:center;font-size:9px}.sid-d-name{text-align:center;font-size:1.35em;font-weight:700}.sid-designer-card-preview:not(.bold) .sid-d-name{font-weight:500}.sid-d-class{text-align:center;font-size:.85em;margin:3px}.sid-d-details{display:grid;grid-template-columns:1fr 1.2fr;gap:6px 4px;padding:12px 14px;font-size:.82em}.sid-d-details span{color:#718096}.sid-d-code-row{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;margin-top:auto}.sid-d-qr{width:48px;height:48px;border:1px solid #cbd5e1;display:grid;place-items:center;font-size:9px}.sid-d-barcode{font-family:monospace;letter-spacing:1px;font-size:13px;max-width:110px;overflow:hidden}.sid-d-sign{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:2px 13px 7px;font-size:8px}.sid-d-sign img{max-width:48px;max-height:23px;object-fit:contain}.sid-d-footer{background:var(--sid-primary);color:white;text-align:center;padding:6px;font-size:.75em;margin-top:auto}.sid-designer-card-preview.landscape .sid-d-photo{position:absolute;right:16px;top:73px;width:63px;height:78px;margin:0}.sid-designer-card-preview.landscape .sid-d-details{width:75%;padding-top:13px}.sid-designer-card-preview.landscape .sid-d-code-row{position:absolute;left:10px;bottom:24px}.sid-designer-card-preview.landscape .sid-d-sign{position:absolute;right:8px;bottom:25px}.sid-designer-card-preview.landscape .sid-d-footer{position:absolute;bottom:0;left:0;right:0}.sid-designer-preview-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+@media(max-width:850px){.sid-designer-grid{grid-template-columns:1fr}.sid-designer-preview-wrap{position:static}.sid-designer-stage{min-height:390px}.sid-designer-card-preview.landscape{transform:scale(.88);transform-origin:center}}
 </style></head><body>
 <header class="topbar"><div class="topinner"><a class="brand" href="#home" id="brandHome"><span class="logo">MJ</span><span>Maurya Jan Seva Kendra<small>DIGITAL SERVICE • TRUST • CARE</small></span></a><nav class="nav"><a class="nav-link" href="#services">सेवाएँ</a><a class="nav-link" href="#contact">संपर्क</a><button class="gold" id="openLogin">Admin Login</button><button type="button" class="language-toggle" id="languageToggle" aria-label="Switch language">हिंदी | English</button></nav></div></header>
 <main id="publicSite">
@@ -649,6 +653,7 @@ body {
  <div class="field sid-studio-school-filter"><label for="sidStudioSchoolSelect">काम करने वाला स्कूल चुनें</label><select id="sidStudioSchoolSelect"><option value="">सभी स्कूल</option></select></div>
  <div class="sid-studio-tabs" role="navigation" aria-label="ID Card Studio sections">
   <button class="active" type="button" data-sid-studio-tab="overview">Overview</button>
+  <button type="button" data-sid-studio-tab="design">🎨 ID Card Designer</button>
   <button type="button" data-sid-studio-tab="data">Excel / CSV डेटा</button>
   <button type="button" data-sid-studio-tab="photos">Bulk Photo</button>
   <button type="button" data-sid-studio-tab="print">Print & PDF</button>
@@ -665,6 +670,47 @@ body {
    <article class="sid-studio-card"><div class="sid-studio-icon">🪪</div><h3>कार्ड डिजाइन</h3><p>Portrait, Landscape, रंग, Logo और Custom Template सेट करें।</p><button class="secondary" type="button" data-go="school-card-edit">डिजाइन / कार्ड खोलें →</button></article>
    <article class="sid-studio-card"><div class="sid-studio-icon">📚</div><h3>स्कूल इतिहास</h3><p>स्कूल और विद्यार्थी कार्ड से जुड़े बदलावों का रिकॉर्ड देखें।</p><button class="secondary" type="button" data-go="school-card-history">इतिहास खोलें →</button></article>
   </div>
+ </section>
+
+ <section class="sid-studio-panel hidden" data-sid-studio-panel="design">
+  <div class="sid-designer-top"><div><div class="eyebrow">SCHOOL BRANDING & CARD DESIGN</div><h3>अलग ID Card Designer</h3><p class="muted small">एक बार स्कूल का डिजाइन तैयार करें। उसी स्कूल के सभी नए कार्ड इसी डिजाइन को इस्तेमाल करेंगे।</p></div><div class="row"><button class="secondary" type="button" id="sidDesignerReset">डिजाइन रीसेट</button><button class="gold" type="button" id="sidDesignerSave">स्कूल का डिजाइन सेव करें</button></div></div>
+  <div class="sid-designer-grid">
+   <div class="sid-designer-controls">
+    <div class="sid-designer-card"><h4>01. स्कूल की पहचान</h4>
+     <div class="field"><label for="sidDesignerSchoolName">स्कूल का नाम</label><input id="sidDesignerSchoolName" maxlength="150" placeholder="स्कूल का पूरा नाम"></div>
+     <div class="field"><label for="sidDesignerAddress">स्कूल का पता</label><input id="sidDesignerAddress" maxlength="250" placeholder="पूरा पता"></div>
+     <div class="field"><label for="sidDesignerPhone">स्कूल संपर्क नंबर</label><input id="sidDesignerPhone" maxlength="15" placeholder="+91"></div>
+     <div class="sid-designer-upload-row"><div><label for="sidDesignerLogo">स्कूल का आधिकारिक Logo</label><input id="sidDesignerLogo" type="file" accept="image/png,image/jpeg,image/webp"><img id="sidDesignerLogoThumb" class="sid-designer-thumb hidden" alt="School logo preview"></div><div><label for="sidDesignerSign">Principal Signature</label><input id="sidDesignerSign" type="file" accept="image/png,image/jpeg,image/webp"><img id="sidDesignerSignThumb" class="sid-designer-thumb hidden" alt="Principal signature preview"></div></div>
+    </div>
+    <div class="sid-designer-card"><h4>02. कार्ड का आकार और भाषा</h4>
+     <div class="field"><label for="sidDesignerOrientation">ID Card Orientation</label><select id="sidDesignerOrientation"><option value="portrait">Portrait — खड़ा कार्ड</option><option value="landscape">Landscape — आड़ा कार्ड</option></select></div>
+     <div class="field"><label for="sidDesignerLanguage">भाषा</label><select id="sidDesignerLanguage"><option value="auto">Auto — विद्यार्थी रिकॉर्ड के अनुसार</option><option value="hi">हिन्दी कार्ड</option><option value="en">English Card</option></select></div>
+     <div class="field"><label for="sidDesignerCode">QR Code और Barcode</label><select id="sidDesignerCode"><option value="both">QR Code और Barcode दोनों</option><option value="qr">केवल QR Code</option><option value="barcode">केवल Barcode</option><option value="none">दोनों बंद</option></select></div>
+    </div>
+    <div class="sid-designer-card"><h4>03. डिजाइन और रंग</h4>
+     <div class="field"><label for="sidDesignerTheme">डिजाइन थीम</label><select id="sidDesignerTheme"><option value="navy">क्लासिक नेवी + गोल्ड</option><option value="royal">रॉयल ब्लू</option><option value="green">एमराल्ड ग्रीन</option><option value="maroon">मरून + गोल्ड</option><option value="minimal">मिनिमल व्हाइट</option><option value="custom">Custom Colors</option></select></div>
+     <div class="sid-designer-colors"><div class="field"><label for="sidDesignerPrimary">मुख्य रंग</label><input id="sidDesignerPrimary" type="color" value="#203f86"></div><div class="field"><label for="sidDesignerAccent">Accent रंग</label><input id="sidDesignerAccent" type="color" value="#c58a35"></div><div class="field"><label for="sidDesignerText">Text रंग</label><input id="sidDesignerText" type="color" value="#172b4d"></div></div>
+     <div class="field"><label for="sidDesignerFont">Font Size</label><select id="sidDesignerFont"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></div>
+     <label class="sid-designer-check"><input id="sidDesignerBold" type="checkbox" checked> Student Name Bold</label>
+    </div>
+   </div>
+   <div class="sid-designer-preview-wrap">
+    <div class="sid-designer-preview-head"><div><b>Live ID Card Preview</b><div class="muted small">डिजाइन बदलते ही Preview अपडेट होगा</div></div><span id="sidDesignerSize" class="muted small">54 × 85.6 mm</span></div>
+    <div class="sid-designer-stage"><div id="sidDesignerCard" class="sid-designer-card-preview portrait">
+     <div class="sid-d-card-top"><img id="sidDesignerPreviewLogo" alt="" class="hidden"><div><b id="sidDesignerPreviewSchool">आपके स्कूल का नाम</b><small id="sidDesignerPreviewAddress">स्कूल का पता</small></div></div>
+     <div class="sid-d-session">STUDENT IDENTITY CARD · 2026–27</div>
+     <div class="sid-d-photo"><span>STUDENT<br>PHOTO</span></div>
+     <div class="sid-d-name" id="sidDesignerPreviewName">विद्यार्थी का नाम</div>
+     <div class="sid-d-class">कक्षा 8 · सेक्शन A · रोल नं. 201</div>
+     <div class="sid-d-details"><span>पिता का नाम</span><b>अभिभावक का नाम</b><span>जन्म तिथि</span><b>01/01/2012</b><span>मोबाइल</span><b>98XXXXXXXX</b></div>
+     <div class="sid-d-code-row"><div id="sidDesignerQr" class="sid-d-qr">QR</div><div id="sidDesignerBarcode" class="sid-d-barcode">|||| || ||| | ||</div></div>
+     <div class="sid-d-sign"><img id="sidDesignerPreviewSign" class="hidden" alt=""><span>Principal Signature</span></div>
+     <div class="sid-d-footer" id="sidDesignerPreviewPhone">स्कूल संपर्क नंबर</div>
+    </div></div>
+    <div class="sid-designer-preview-actions"><button type="button" class="secondary" id="sidDesignerPreviewPrint">Preview Print / PDF</button><span class="muted small">यह नमूना Preview है; वास्तविक विद्यार्थी कार्ड में रिकॉर्ड का डेटा आएगा।</span></div>
+   </div>
+  </div>
+  <div id="sidDesignerNotice" class="muted small" aria-live="polite"></div>
  </section>
  <section class="sid-studio-panel hidden" data-sid-studio-panel="data">
   <div class="sid-studio-card"><h3>01. Excel / CSV से विद्यार्थी डेटा Import</h3><p class="muted small">CSV फाइल में studentName, rollNumber, className, fatherName, dob, phone, schoolName, schoolAddress, academicYear जैसे कॉलम रखें। पहले Preview होगा; फिर पुष्टि के बाद रिकॉर्ड जोड़े जाएँगे।</p>
@@ -2181,6 +2227,68 @@ async function loadSchoolIdCardHistory(){
  });
  window.loadSchoolIdStudio=loadSchoolIdStudio;
  /* END MJK_SCHOOL_ID_STUDIO_V1 */
+ /* MJK_STANDALONE_ID_DESIGNER_V1 */
+ let sidDesignerLogo='',sidDesignerSign='';
+ const sidD=id=>document.getElementById(id);
+ function sidDesignerNotice(t,ok=false){const el=sidD('sidDesignerNotice');if(el){el.textContent=t;el.style.color=ok?'#16734b':''}}
+ function sidDesignerRead(){
+  return {name:sidD('sidDesignerSchoolName').value.trim(),address:sidD('sidDesignerAddress').value.trim(),phone:sidD('sidDesignerPhone').value.trim(),logo:sidDesignerLogo,signature:sidDesignerSign,orientation:sidD('sidDesignerOrientation').value,language:sidD('sidDesignerLanguage').value,code:sidD('sidDesignerCode').value,theme:sidD('sidDesignerTheme').value,primary:sidD('sidDesignerPrimary').value,accent:sidD('sidDesignerAccent').value,text:sidD('sidDesignerText').value,font:sidD('sidDesignerFont').value,bold:sidD('sidDesignerBold').checked};
+ }
+ function sidDesignerApply(d={}){
+  sidD('sidDesignerSchoolName').value=d.name||getSchool(selectedSchoolId)?.name||'';
+  sidD('sidDesignerAddress').value=d.address||getSchool(selectedSchoolId)?.schoolAddress||'';
+  sidD('sidDesignerPhone').value=d.phone||getSchool(selectedSchoolId)?.schoolPhone||'';
+  sidDesignerLogo=d.logo||'';sidDesignerSign=d.signature||'';
+  sidD('sidDesignerOrientation').value=d.orientation||'portrait';sidD('sidDesignerLanguage').value=d.language||'auto';sidD('sidDesignerCode').value=d.code||'both';
+  sidD('sidDesignerTheme').value=d.theme||'navy';sidD('sidDesignerPrimary').value=d.primary||'#203f86';sidD('sidDesignerAccent').value=d.accent||'#c58a35';sidD('sidDesignerText').value=d.text||'#172b4d';sidD('sidDesignerFont').value=d.font||'medium';sidD('sidDesignerBold').checked=d.bold!==false;
+  const setImg=(id,src)=>{const el=sidD(id);if(src){el.src=src;el.classList.remove('hidden')}else{el.removeAttribute('src');el.classList.add('hidden')}};
+  setImg('sidDesignerLogoThumb',sidDesignerLogo);setImg('sidDesignerSignThumb',sidDesignerSign);sidDesignerRender();
+ }
+ function sidDesignerRender(){
+  const d=sidDesignerRead(),card=sidD('sidDesignerCard'),size=sidD('sidDesignerSize');
+  card.classList.toggle('portrait',d.orientation==='portrait');card.classList.toggle('landscape',d.orientation==='landscape');card.classList.toggle('bold',d.bold);
+  card.style.setProperty('--sid-primary',d.primary);card.style.setProperty('--sid-accent',d.accent);card.style.setProperty('--sid-text',d.text);
+  card.style.fontSize=d.font==='small'?'9px':d.font==='large'?'12px':'10px';
+  size.textContent=d.orientation==='portrait'?'54 × 85.6 mm':'85.6 × 54 mm';
+  sidD('sidDesignerPreviewSchool').textContent=d.name||'आपके स्कूल का नाम';sidD('sidDesignerPreviewAddress').textContent=d.address||'स्कूल का पता';sidD('sidDesignerPreviewPhone').textContent=d.phone||'स्कूल संपर्क नंबर';sidD('sidDesignerPreviewName').textContent='विद्यार्थी का नाम';
+  const setImg=(id,src)=>{const el=sidD(id);if(src){el.src=src;el.classList.remove('hidden')}else{el.removeAttribute('src');el.classList.add('hidden')}};
+  setImg('sidDesignerPreviewLogo',d.logo);setImg('sidDesignerPreviewSign',d.signature);
+  const qr=sidD('sidDesignerQr'),bar=sidD('sidDesignerBarcode');qr.style.display=['both','qr'].includes(d.code)?'grid':'none';bar.style.display=['both','barcode'].includes(d.code)?'block':'none';
+  if(d.code==='none'){qr.style.display='none';bar.style.display='none'}
+  const themes={navy:['#203f86','#c58a35','#172b4d'],royal:['#183a75','#65b5e8','#172b4d'],green:['#126447','#d6b45d','#173b2e'],maroon:['#742b3c','#d8b35b','#3c2028'],minimal:['#f0f4f8','#1d4e89','#172b4d']};
+  if(d.theme!=='custom'&&themes[d.theme]){const t=themes[d.theme];sidD('sidDesignerPrimary').value=t[0];sidD('sidDesignerAccent').value=t[1];sidD('sidDesignerText').value=t[2];card.style.setProperty('--sid-primary',t[0]);card.style.setProperty('--sid-accent',t[1]);card.style.setProperty('--sid-text',t[2])}
+ }
+ function sidDesignerFile(input,which){
+  const file=input.files?.[0];if(!file)return;
+  if(!file.type.startsWith('image/')||file.size>250000){sidDesignerNotice('Logo और Signature की image 250 KB से कम रखें।');input.value='';return}
+  const reader=new FileReader();reader.onload=()=>{if(which==='logo')sidDesignerLogo=String(reader.result);else sidDesignerSign=String(reader.result);sidDesignerApply({...sidDesignerRead(),logo:sidDesignerLogo,signature:sidDesignerSign});};reader.onerror=()=>sidDesignerNotice('Image पढ़ी नहीं जा सकी।');reader.readAsDataURL(file);
+ }
+ async function sidDesignerSave(){
+  if(!staff()||!user)return sidDesignerNotice('पहले अधिकृत Staff account से login करें।');
+  const school=getSchool(selectedSchoolId);if(!school)return sidDesignerNotice('पहले ऊपर स्कूल चुनें।');
+  const d=sidDesignerRead();
+  if(d.logo.length>350000||d.signature.length>350000)return sidDesignerNotice('Logo या Signature का आकार कम करें।');
+  try{
+   await updateDoc(doc(db,'schoolIdSchools',school.id),{name:d.name.slice(0,150),schoolAddress:d.address.slice(0,250),schoolPhone:d.phone.slice(0,15),idCardDesigner:d,updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName()});
+   await loadSchoolRegistry(school.id);sidDesignerNotice('स्कूल का ID Card Designer सेटअप सेव हो गया। नए कार्ड में यही डिजाइन उपयोग होगा।',true);toast('ID Card Designer सेव हो गया।');
+  }catch(e){sidDesignerNotice('डिजाइन सेव नहीं हुआ: '+e.message+' · Firestore Rules में schoolIdSchools update अनुमति जाँचें।')}
+ }
+ function sidDesignerReset(){sidDesignerApply({});sidDesignerNotice('डिजाइन डिफॉल्ट पर लौट आया है। सेव करने पर स्कूल की सेटिंग बदलेगी।')}
+ function sidDesignerPrint(){
+  const d=sidDesignerRead(),html=sidD('sidDesignerCard').outerHTML,css=document.getElementById('sid-designer-styles')?.textContent||'';
+  openPrintWindow('ID Card Designer Preview',html,'*{box-sizing:border-box}body{display:flex;justify-content:center;align-items:flex-start;padding:15mm;background:#fff}'+css);
+ }
+ function sidDesignerLoadSchool(){
+  const school=getSchool(selectedSchoolId),d=school?.idCardDesigner||{};
+  sidDesignerApply({...d,name:d.name||school?.name||'',address:d.address||school?.schoolAddress||'',phone:d.phone||school?.schoolPhone||''});
+ }
+ ['sidDesignerSchoolName','sidDesignerAddress','sidDesignerPhone','sidDesignerOrientation','sidDesignerLanguage','sidDesignerCode','sidDesignerTheme','sidDesignerPrimary','sidDesignerAccent','sidDesignerText','sidDesignerFont','sidDesignerBold'].forEach(id=>sidD(id).addEventListener('input',sidDesignerRender));
+ sidD('sidDesignerLogo').addEventListener('change',e=>sidDesignerFile(e.target,'logo'));sidD('sidDesignerSign').addEventListener('change',e=>sidDesignerFile(e.target,'signature'));
+ sidD('sidDesignerSave').addEventListener('click',sidDesignerSave);sidD('sidDesignerReset').addEventListener('click',sidDesignerReset);sidD('sidDesignerPreviewPrint').addEventListener('click',sidDesignerPrint);
+ const sidStudioTabHandler=()=>{if(document.querySelector('[data-sid-studio-panel="design"]:not(.hidden)'))sidDesignerLoadSchool()};
+ document.querySelectorAll('[data-sid-studio-tab]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.sidStudioTab==='design')sidDesignerLoadSchool()}));
+ /* END MJK_STANDALONE_ID_DESIGNER_V1 */
+
  window.loadSchoolIdCards=loadSchoolIdCards;
  window.loadSchoolIdCardHistory=loadSchoolIdCardHistory;
  updateCardPreview();

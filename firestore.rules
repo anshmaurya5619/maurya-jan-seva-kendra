@@ -239,6 +239,7 @@ service cloud.firestore {
         && request.resource.data.studentPhoto.size() < 400000
         && request.resource.data.schoolLogo is string
         && request.resource.data.schoolLogo.size() < 200000
+        && (!('studentAddress' in request.resource.data) || (request.resource.data.studentAddress is string && request.resource.data.studentAddress.size() <= 250))
         && (
           (request.resource.data.deleted == false
             && !('deletedAt' in request.resource.data)

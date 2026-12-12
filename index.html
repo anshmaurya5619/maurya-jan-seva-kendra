@@ -724,7 +724,7 @@ body {
 </section>
 <section class="page hidden" id="page-school-id-designer">
   <div class="field"><label for="sidDesignerSchoolSelect">जिस स्कूल का ID Card Design बनाना है</label><select id="sidDesignerSchoolSelect"><option value="">पहले स्कूल चुनें</option></select></div>
-  <div class="sid-designer-top"><div><div class="eyebrow">SCHOOL BRANDING & CARD DESIGN</div><h3>अलग ID Card Designer</h3><p class="muted small">एक बार स्कूल का डिजाइन तैयार करें। उसी स्कूल के सभी नए कार्ड इसी डिजाइन को इस्तेमाल करेंगे।</p></div><div class="row"><button class="secondary" type="button" id="sidDesignerReset">डिजाइन रीसेट</button><button class="gold" type="button" id="sidDesignerSave">स्कूल का डिजाइन सेव करें</button></div></div>
+  <div class="sid-designer-top"><div><div class="eyebrow">SCHOOL BRANDING & CARD DESIGN</div><h3>स्कूल का ID Card डिजाइन</h3><p class="muted small">स्कूल की पहचान, लोगो, हस्ताक्षर, कार्ड आकार, भाषा और रंग एक बार सेट करें। यही डिजाइन उसी स्कूल के सभी विद्यार्थी कार्डों पर लागू होगा।</p></div><div class="row"><button class="secondary" type="button" id="sidDesignerReset">डिजाइन रीसेट</button><button class="gold" type="button" id="sidDesignerSave">स्कूल का डिजाइन सेव करें</button></div></div>
   <div class="sid-designer-grid">
    <div class="sid-designer-controls">
     <div class="sid-designer-card"><h4>01. स्कूल की पहचान</h4>
@@ -2628,6 +2628,19 @@ async function loadSchoolIdCardHistory(){
 
 <style id="mjk-unified-school-id-card-styles">
 /* Unified School ID Card workspace. Scoped to the ID-card module only. */
+/* Refine moved legacy panels after they are mounted in the unified workspace. */
+#page-school-id-studio [data-sid-studio-panel="records"]>.panel,
+#page-school-id-studio [data-sid-studio-panel="history"]>.card{background:#fff;color:#172b4d;border:1px solid #e0e7f0;border-radius:15px;box-shadow:0 5px 18px #172b4d0a;padding:clamp(12px,2vw,20px);min-width:0}
+#page-school-id-studio [data-sid-studio-panel="records"] h2,
+#page-school-id-studio [data-sid-studio-panel="history"] h2{color:#203f86}
+#page-school-id-studio .school-id-bulk-tools{background:#f8fafc;border:1px solid #dbe4ef;color:#334155}
+#page-school-id-studio .school-id-bulk-tools label{color:#334155}
+#page-school-id-studio #page-school-id-designer>.field:first-child{display:none}
+#page-school-id-studio .sid-studio-panel [data-sid-studio-panel]{min-width:0}
+#page-school-id-studio .school-id-school-tools{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#page-school-id-studio .school-id-school-tools>button{align-self:end}
+@media(max-width:620px){#page-school-id-studio .school-id-school-tools{grid-template-columns:minmax(0,1fr)}}
+
 #page-school-id-studio{background:#f7f9fc;color:#172b4d;border:1px solid #e3eaf3;border-radius:18px;padding:clamp(12px,2vw,22px);min-width:0;overflow:hidden}
 #page-school-id-studio .sid-studio-head{align-items:center;margin-bottom:16px}
 #page-school-id-studio .sid-studio-head h2{color:#172b4d;margin:3px 0 6px}

@@ -2347,6 +2347,7 @@ async function loadSchoolIdCardHistory(){
    if(!fresh.length)throw Error('कोई नया Roll Number नहीं मिला।');
    const school=getSchool(selectedSchoolId);
    const backupSchool=JSON.parse((await byId('sidStudioBackupFile').files[0].text()).replace(/^\uFEFF/,'' )).school;
+   if(backupSchool?.id&&backupSchool.id!==selectedSchoolId)throw Error('यह backup दूसरे स्कूल का है। उसी स्कूल को चुनकर Restore करें।');
    if(backupSchool&&backupSchool.id===selectedSchoolId&&confirm('इस backup की School ID Designer settings भी वर्तमान स्कूल पर लागू करें? इससे मौजूदा designer settings बदलेंगी।')){
     await updateDoc(doc(db,'schoolIdSchools',selectedSchoolId),{name:String(backupSchool.name||school?.name||'').slice(0,150),schoolAddress:String(backupSchool.schoolAddress||'').slice(0,250),schoolPhone:String(backupSchool.schoolPhone||'').slice(0,15),idCardDesigner:backupSchool.idCardDesigner||{},cardTemplatePortrait:backupSchool.cardTemplatePortrait||'',cardTemplateLandscape:backupSchool.cardTemplateLandscape||'',templateMappingPortrait:backupSchool.templateMappingPortrait||{},templateMappingLandscape:backupSchool.templateMappingLandscape||{},updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName()});
    }

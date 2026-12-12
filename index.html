@@ -451,6 +451,11 @@ body {
 .sid-quick-modal-shell{width:min(980px,100%);max-height:calc(100vh - 28px);background:#f7f9fc;border:1px solid #d8e1ed;border-radius:18px;box-shadow:0 24px 80px #06152b55;display:flex;flex-direction:column;overflow:hidden}
 .sid-quick-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#fff;border-bottom:1px solid #e2e8f0}
 .sid-quick-modal-head b{display:block;color:#172b4d;font-size:16px}.sid-quick-modal-head small{display:block;color:#64748b;margin-top:3px}
+.sid-quick-modal-content.sid-designer-configured #sidSchoolSelect,.sid-quick-modal-content.sid-designer-configured #sidOrientation,.sid-quick-modal-content.sid-designer-configured #sidLanguage,.sid-quick-modal-content.sid-designer-configured #sidSchoolName,.sid-quick-modal-content.sid-designer-configured #sidSchoolPhone,.sid-quick-modal-content.sid-designer-configured #sidSchoolAddress,.sid-quick-modal-content.sid-designer-configured #sidTemplateTools{display:none!important}
+.sid-quick-modal-content.sid-designer-configured label[for="sidSchoolSelect"],.sid-quick-modal-content.sid-designer-configured label[for="sidOrientation"],.sid-quick-modal-content.sid-designer-configured label[for="sidLanguage"],.sid-quick-modal-content.sid-designer-configured label[for="sidSchoolName"],.sid-quick-modal-content.sid-designer-configured label[for="sidSchoolPhone"],.sid-quick-modal-content.sid-designer-configured label[for="sidSchoolAddress"]{display:none!important}
+.sid-quick-modal-content.sid-designer-configured #sidSchoolSelect,.sid-quick-modal-content.sid-designer-configured #sidOrientation,.sid-quick-modal-content.sid-designer-configured #sidLanguage{display:none!important}
+.sid-quick-modal-content.sid-designer-configured .school-id-upload:last-child{display:none!important}
+.sid-quick-modal-content.sid-designer-configured #sidSchoolName,.sid-quick-modal-content.sid-designer-configured #sidSchoolPhone,.sid-quick-modal-content.sid-designer-configured #sidSchoolAddress{display:none!important}
 .sid-quick-modal-content{overflow:auto;padding:14px;overscroll-behavior:contain}
 .sid-quick-modal-content>#schoolIdEditor,.sid-quick-modal-content>.panel{margin:0 0 12px}
 .sid-quick-modal-content #schoolIdEditor>.row:first-child [data-go="school-cards"]{display:none}
@@ -609,7 +614,7 @@ body {
         <div class="field"><label for="sidSection">सेक्शन</label><input id="sidSection" maxlength="20"></div>
         <div class="field"><label for="sidRoll">रोल नंबर</label><input id="sidRoll" maxlength="30"></div>
         <div class="field"><label for="sidDob">जन्म तिथि</label><input id="sidDob" type="date"></div>
-        <div class="field"><label for="sidPhone">अभिभावक का मोबाइल</label><input id="sidPhone" inputmode="tel" maxlength="15"></div>
+        <div class="field"><label for="sidPhone">अभिभावक का मोबाइल</label><input id="sidPhone" inputmode="tel" maxlength="15"></div><div class="field full"><label for="sidStudentAddress">विद्यार्थी का पता (Student Address)</label><input id="sidStudentAddress" maxlength="250" placeholder="गाँव / मोहल्ला / शहर"></div>
         <div class="field"><label for="sidYear">शैक्षणिक वर्ष</label><input id="sidYear" maxlength="20" placeholder="2026-27"></div>
       </div>
       
@@ -643,7 +648,7 @@ body {
             <div data-preview-row="rollNumber"><b data-preview-label="rollNumber">रोल नंबर:</b> <span id="sidPreviewRoll"></span></div>
             <div data-preview-row="dob"><b data-preview-label="dob">जन्म तिथि:</b> <span id="sidPreviewDob"></span></div>
             <div data-preview-row="schoolPhone"><b data-preview-label="schoolPhone">स्कूल फोन:</b> <span id="sidPreviewSchoolPhone"></span></div>
-            <div data-preview-row="phone"><b data-preview-label="phone">अभिभावक मोबाइल:</b> <span id="sidPreviewPhone"></span></div>
+            <div data-preview-row="phone"><b data-preview-label="phone">अभिभावक मोबाइल:</b> <span id="sidPreviewPhone"></span></div><div data-preview-row="studentAddress"><b data-preview-label="studentAddress">विद्यार्थी का पता:</b> <span id="sidPreviewStudentAddress"></span></div>
             <div data-preview-row="academicYear"><b data-preview-label="academicYear">शैक्षणिक वर्ष:</b> <span id="sidPreviewYear"></span></div>
           </div>
           <div class="school-id-photo-slot" id="sidPreviewPhotoSlot">
@@ -1484,11 +1489,11 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
 (()=>{
  const byId=id=>document.getElementById(id);
  const val=id=>(byId(id)?.value||'').trim();
- const fields={sidOrientation:'orientation',sidLanguage:'language',sidStudentName:'studentName',sidFather:'fatherName',sidMother:'motherName',sidSchoolName:'schoolName',sidSchoolPhone:'schoolPhone',sidSchoolAddress:'schoolAddress',sidClass:'className',sidSection:'section',sidRoll:'rollNumber',sidDob:'dob',sidPhone:'phone',sidYear:'academicYear',sidCardTheme:'cardTheme',sidCardTopColor:'cardTopColor',sidCardBottomColor:'cardBottomColor'};
- const templateKeys=['schoolName','schoolAddress','studentName','fatherName','motherName','className','section','rollNumber','dob','schoolPhone','phone','academicYear','studentPhoto','schoolLogo'];
+ const fields={sidOrientation:'orientation',sidLanguage:'language',sidStudentName:'studentName',sidFather:'fatherName',sidMother:'motherName',sidSchoolName:'schoolName',sidSchoolPhone:'schoolPhone',sidSchoolAddress:'schoolAddress',sidClass:'className',sidSection:'section',sidRoll:'rollNumber',sidDob:'dob',sidPhone:'phone',sidStudentAddress:'studentAddress',sidYear:'academicYear',sidCardTheme:'cardTheme',sidCardTopColor:'cardTopColor',sidCardBottomColor:'cardBottomColor'};
+ const templateKeys=['schoolName','schoolAddress','studentName','fatherName','motherName','className','section','rollNumber','dob','schoolPhone','phone','studentAddress','academicYear','studentPhoto','schoolLogo'];
  const labelSets={
-  hi:{schoolName:'विद्यालय का नाम',schoolAddress:'विद्यालय का पता',studentName:'नाम',fatherName:'पिता का नाम',motherName:'माता का नाम',className:'कक्षा',section:'सेक्शन',rollNumber:'रोल नंबर',dob:'जन्म तिथि',schoolPhone:'स्कूल फोन',phone:'अभिभावक मोबाइल',academicYear:'शैक्षणिक वर्ष',studentPhoto:'छात्र की फोटो',schoolLogo:'स्कूल का लोगो',photoSlot:'छात्र की फोटो',footer:'स्कूल पहचान पत्र'},
-  en:{schoolName:'School Name',schoolAddress:'School Address',studentName:'Name',fatherName:"Father's Name",motherName:"Mother's Name",className:'Class',section:'Section',rollNumber:'Roll No.',dob:'Date of Birth',schoolPhone:'School Phone',phone:'Parent Mobile',academicYear:'Academic Year',studentPhoto:'Student Photo',schoolLogo:'School Logo',photoSlot:'STUDENT PHOTO',footer:'School Identity Card'}
+  hi:{schoolName:'विद्यालय का नाम',schoolAddress:'विद्यालय का पता',studentName:'नाम',fatherName:'पिता का नाम',motherName:'माता का नाम',className:'कक्षा',section:'सेक्शन',rollNumber:'रोल नंबर',dob:'जन्म तिथि',schoolPhone:'स्कूल फोन',phone:'अभिभावक मोबाइल',studentAddress:'विद्यार्थी का पता',academicYear:'शैक्षणिक वर्ष',studentPhoto:'छात्र की फोटो',schoolLogo:'स्कूल का लोगो',photoSlot:'छात्र की फोटो',footer:'स्कूल पहचान पत्र'},
+  en:{schoolName:'School Name',schoolAddress:'School Address',studentName:'Name',fatherName:"Father's Name",motherName:"Mother's Name",className:'Class',section:'Section',rollNumber:'Roll No.',dob:'Date of Birth',schoolPhone:'School Phone',phone:'Parent Mobile',studentAddress:'Student Address',academicYear:'Academic Year',studentPhoto:'Student Photo',schoolLogo:'School Logo',photoSlot:'STUDENT PHOTO',footer:'School Identity Card'}
  };
  function cardLabels(language='hi'){return labelSets[language==='en'?'en':'hi']}
  function updateTemplateFieldOptions(language=val('sidLanguage')||'hi'){
@@ -1516,7 +1521,7 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
    motherName:{x:51,y:46,width:43,height:5},className:{x:6,y:53,width:26,height:5},
    section:{x:34,y:53,width:26,height:5},rollNumber:{x:62,y:53,width:32,height:5},
    dob:{x:6,y:60,width:43,height:5},academicYear:{x:51,y:60,width:43,height:5},
-   schoolPhone:{x:6,y:67,width:43,height:5},phone:{x:51,y:67,width:43,height:5}
+   schoolPhone:{x:6,y:67,width:43,height:5},phone:{x:51,y:67,width:43,height:5},studentAddress:{x:6,y:75,width:88,height:5}
   };
   return {
    schoolLogo:{x:3,y:4,width:9,height:14},schoolName:{x:14,y:4,width:72,height:9},
@@ -1525,7 +1530,7 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
    motherName:{x:38,y:38,width:33,height:8},className:{x:4,y:49,width:21,height:8},
    section:{x:26,y:49,width:19,height:8},rollNumber:{x:46,y:49,width:25,height:8},
    dob:{x:4,y:60,width:32,height:8},academicYear:{x:38,y:60,width:33,height:8},
-   schoolPhone:{x:4,y:71,width:32,height:8},phone:{x:38,y:71,width:33,height:8}
+   schoolPhone:{x:4,y:71,width:32,height:8},phone:{x:38,y:71,width:33,height:8},studentAddress:{x:4,y:81,width:68,height:7}
   };
  }
  function loadSelectedSchoolDesign(school){
@@ -1583,8 +1588,8 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
  function updateCardPreview(){
   const d=readFields(),designer=getSchool(d.schoolId)?.idCardDesigner||{},effectiveLogo=schoolLogo||designer.logo||'',orientation=d.orientation==='portrait'?'portrait':'landscape',preview=byId('schoolIdCardPreview'),labels=cardLabels(d.language);if(!preview)return;const themes={navy:['linear-gradient(145deg,#1d3b63,#142744 58%,#0e1c33)','#5ce0c0','#f2bd59','#f5f7fb'],black:['linear-gradient(145deg,#292929,#080808 70%,#343434)','#d6b45d','#f5d77b','#fffdf6'],blue:['linear-gradient(145deg,#e8f5ff,#a9d7ff 60%,#eaf6ff)','#1e5a91','#123d68','#102b45'],green:['linear-gradient(145deg,#eafff2,#b6e8cd 60%,#f4fff8)','#18764c','#135c3d','#123b2a'],purple:['linear-gradient(145deg,#34205d,#6b3f86 60%,#1e294f)','#ffb6e1','#ffd0eb','#fff7ff'],mix:['linear-gradient(135deg,#123f69 0%,#6a3d84 45%,#d48a37 100%)','#5ce0c0','#ffe08a','#ffffff']};const th=themes[d.cardTheme||'navy']||themes.navy;const topColor=d.cardTopColor||'#1d3b63',bottomColor=d.cardBottomColor||'#ffffff';const custom=d.cardTheme==='custom';const isLightHex=hex=>{const n=parseInt(String(hex||'#000000').replace('#',''),16);return .2126*((n>>16)&255)+.7152*((n>>8)&255)+.0722*(n&255)>150};if(!preview.classList.contains('has-template')){preview.style.background=custom?'linear-gradient(180deg,'+topColor+' 0%, '+bottomColor+' 100%)':th[0];preview.style.borderColor=custom?topColor:th[1];preview.style.color=custom?(isLightHex(bottomColor)?'#102b45':'#ffffff'):th[3];preview.querySelectorAll('.school-id-details b').forEach(el=>el.style.color=custom?(isLightHex(bottomColor)?topColor:'#ffe08a'):th[1]);preview.querySelectorAll('h3').forEach(el=>el.style.color=custom?(isLightHex(topColor)?'#102b45':'#ffffff'):th[2]);preview.querySelectorAll('.school-id-footer').forEach(el=>el.style.color=custom?(isLightHex(bottomColor)?topColor:'#ffffff'):th[2]);}
   preview.classList.toggle('school-id-portrait',orientation==='portrait');preview.classList.toggle('school-id-landscape',orientation==='landscape');
-  const rows={studentName:d.studentName,fatherName:d.fatherName,motherName:d.motherName,className:d.className,section:d.section,rollNumber:d.rollNumber,dob:d.dob,schoolPhone:d.schoolPhone,phone:d.phone,academicYear:d.academicYear};
-  const ids={studentName:'sidPreviewName',fatherName:'sidPreviewFather',motherName:'sidPreviewMother',className:'sidPreviewClass',section:'sidPreviewSection',rollNumber:'sidPreviewRoll',dob:'sidPreviewDob',schoolPhone:'sidPreviewSchoolPhone',phone:'sidPreviewPhone',academicYear:'sidPreviewYear'};
+  const rows={studentName:d.studentName,fatherName:d.fatherName,motherName:d.motherName,className:d.className,section:d.section,rollNumber:d.rollNumber,dob:d.dob,schoolPhone:d.schoolPhone,phone:d.phone,studentAddress:d.studentAddress,academicYear:d.academicYear};
+  const ids={studentName:'sidPreviewName',fatherName:'sidPreviewFather',motherName:'sidPreviewMother',className:'sidPreviewClass',section:'sidPreviewSection',rollNumber:'sidPreviewRoll',dob:'sidPreviewDob',schoolPhone:'sidPreviewSchoolPhone',phone:'sidPreviewPhone',studentAddress:'sidPreviewStudentAddress',academicYear:'sidPreviewYear'};
   Object.entries(ids).forEach(([key,id])=>{const el=byId(id),row=el?.closest('[data-preview-row]'),value=String(rows[key]||'').trim();if(el){el.textContent=value||'—';el.classList.toggle('school-id-preview-placeholder',!value)}if(row)row.style.display=value?'':'none'});
   document.querySelectorAll('[data-preview-label]').forEach(el=>{const key=el.dataset.previewLabel;el.textContent=(labels[key]||key)+':'});
   const schoolTitle=byId('sidPreviewSchool'),address=byId('sidPreviewAddress');
@@ -1849,6 +1854,7 @@ async function addSchool(){
   populateSchoolSelects();
   loadSelectedSchoolDesign(getSchool(selectedSchoolId));
   const school=getSchool(selectedSchoolId),schoolDesign=school?.idCardDesigner||{};
+  const quickContent=byId('sidQuickEntryModal')?.querySelector('.sid-quick-modal-content');if(quickContent)quickContent.classList.toggle('sid-designer-configured',!!school?.idCardDesigner);
   Object.entries(fields).filter(([field])=>field!=='sidOrientation').forEach(([field,key])=>byId(field).value=d[key]||'');
   const designerThemeMap={navy:'navy',royal:'blue',green:'green',maroon:'purple',minimal:'blue',custom:'custom'};
   byId('sidCardTopColor').value=d.cardTopColor||schoolDesign.primary||'#1d3b63';
@@ -1885,7 +1891,7 @@ async function addSchool(){
   return '<div class="panel" style="margin:10px 0"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><strong>'+escapeHtml(d.studentName||d.schoolName||'नाम नहीं')+'</strong><div class="muted small">स्कूल: '+escapeHtml(d.schoolName||'—')+' · कक्षा: '+escapeHtml(d.className||'—')+' '+escapeHtml(d.section||'')+'</div><div class="muted small">मोबाइल: '+escapeHtml(d.phone||'—')+' · अपडेट: '+escapeHtml(fmtTime(d.updatedAt))+'</div><div class="muted small">किसने किया: '+escapeHtml(d.updatedByName||d.createdByName||'—')+'</div></div><div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="secondary" data-card-action="print" data-card-id="'+escapeHtml(id)+'">Print / PDF</button>'+(d.deleted?'<button type="button" class="gold" data-card-action="restore" data-card-id="'+escapeHtml(id)+'">Restore</button>':'<button type="button" class="secondary" data-card-action="edit" data-card-id="'+escapeHtml(id)+'">Edit</button><button type="button" class="secondary" data-card-action="delete" data-card-id="'+escapeHtml(id)+'">Delete</button>')+'</div></div></div>';
  }
  function searchMatches(d,q){
-  const text=[d.studentName,d.studentId,d.phone,d.fatherName,d.motherName,d.schoolName,d.schoolAddress,d.schoolPhone,d.className,d.section,d.rollNumber].join(' ').toLowerCase();
+  const text=[d.studentName,d.studentId,d.phone,d.fatherName,d.motherName,d.studentAddress,d.schoolName,d.schoolAddress,d.schoolPhone,d.className,d.section,d.rollNumber].join(' ').toLowerCase();
   return text.includes(String(q||'').toLowerCase());
  }
  function filterRecords(includeDeleted=false){
@@ -1951,7 +1957,7 @@ async function addSchool(){
   const photo=d.studentPhoto?'<img class="photo-image" src="'+escapeHtml(d.studentPhoto)+'" alt="Student photo">':'<div class="photo-placeholder">'+escapeHtml(labels.photoSlot)+'</div>';
   const title=d.schoolName?'<h3>'+escapeHtml(d.schoolName)+'</h3>':'';
   const address=d.schoolAddress?'<div class="address">'+escapeHtml(d.schoolAddress)+'</div>':'';
-  const details=row('studentName',d.studentName)+row('fatherName',d.fatherName)+row('motherName',d.motherName)+row('className',d.className)+row('section',d.section)+row('rollNumber',d.rollNumber)+row('dob',d.dob)+row('schoolPhone',d.schoolPhone)+row('phone',d.phone)+row('academicYear',d.academicYear);
+  const details=row('studentName',d.studentName)+row('fatherName',d.fatherName)+row('motherName',d.motherName)+row('className',d.className)+row('section',d.section)+row('rollNumber',d.rollNumber)+row('dob',d.dob)+row('schoolPhone',d.schoolPhone)+row('phone',d.phone)+row('studentAddress',d.studentAddress)+row('academicYear',d.academicYear);
   const themeMap={navy:'navy',royal:'blue',green:'green',maroon:'purple',minimal:'blue',custom:'navy'},theme=d.cardTheme||themeMap[designer.theme]||'navy';
   const logoHtml=logo?'<img class="school-logo" src="'+escapeHtml(logo)+'" alt="">':'';
   const primary=designer.primary||'#1d3b63',accent=designer.accent||'#c58a35',textColor=designer.text||'#172b4d';
@@ -2192,7 +2198,7 @@ async function loadSchoolIdCardHistory(){
 
  /* MJK_SCHOOL_ID_STUDIO_V1 */
  let sidStudioCsvRows=[],sidStudioPhotoMatches=[];
- const sidStudioFields=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','academicYear'];
+ const sidStudioFields=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','studentAddress','academicYear'];
  function sidStudioCsvParse(text){
   const rows=[];let row=[],cell='',quoted=false;
   for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell=''}else cell+=c}
@@ -2211,7 +2217,7 @@ async function loadSchoolIdCardHistory(){
  }
  function sidStudioExport(){
   if(!staff())return;
-  const rows=records.filter(x=>!x.deleted),headers=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','academicYear','orientation','language'];
+  const rows=records.filter(x=>!x.deleted),headers=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','studentAddress','academicYear','orientation','language'];
   const csv=[headers.join(','),...rows.map(d=>headers.map(k=>'"'+String(d[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
   sidStudioDownload('school-student-records.csv',csv);
  }
@@ -2221,7 +2227,7 @@ async function loadSchoolIdCardHistory(){
   if(!file)return notice.textContent='पहले CSV फाइल चुनें।';
   try{
    const parsed=sidStudioCsvParse(await file.text());
-   const normalized=parsed.map(row=>{const out={};Object.entries(row).forEach(([k,v])=>{const key=k.trim();const map={name:'studentName',studentname:'studentName',student_name:'studentName',rollnumber:'rollNumber',roll_no:'rollNumber',roll:'rollNumber',classname:'className',class:'className',fathername:'fatherName',father_name:'fatherName',mothername:'motherName',mother_name:'motherName',mobile:'phone',parent_mobile:'phone',dob:'dob',school:'schoolName',schoolname:'schoolName',school_name:'schoolName',schooladdress:'schoolAddress',address:'schoolAddress',schoolphone:'schoolPhone',year:'academicYear',academicyear:'academicYear'};out[map[key.toLowerCase()]||key]=v});return out});
+   const normalized=parsed.map(row=>{const out={};Object.entries(row).forEach(([k,v])=>{const key=k.trim();const map={name:'studentName',studentname:'studentName',student_name:'studentName',rollnumber:'rollNumber',roll_no:'rollNumber',roll:'rollNumber',classname:'className',class:'className',fathername:'fatherName',father_name:'fatherName',mothername:'motherName',mother_name:'motherName',mobile:'phone',parent_mobile:'phone',dob:'dob',school:'schoolName',schoolname:'schoolName',school_name:'schoolName',schooladdress:'schoolAddress',address:'studentAddress',studentaddress:'studentAddress',student_address:'studentAddress',schoolphone:'schoolPhone',year:'academicYear',academicyear:'academicYear'};out[map[key.toLowerCase()]||key]=v});return out});
    const valid=normalized.filter(x=>x.studentName&&x.rollNumber);
    sidStudioCsvRows=valid;
    const dup=new Set(records.filter(x=>!x.deleted).map(x=>(x.schoolId||'')+'|'+String(x.rollNumber||'').toLowerCase()));
@@ -2242,7 +2248,7 @@ async function loadSchoolIdCardHistory(){
     const batch=writeBatch(db);
     fresh.slice(start,start+200).forEach(x=>{
      const school=getSchool(selectedSchoolId),schoolName=x.schoolName||school?.name||'',ref=doc(collection(db,'schoolIdCards'));
-     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId||'',language:'hi',schoolName:String(schoolName).slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:(/^\d{2}\/\d{2}\/\d{4}$/.test(String(x.dob||''))?String(x.dob).split('/').reverse().join('-'):String(x.dob||'')).slice(0,30),phone:String(x.phone||'').slice(0,15),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:'',schoolLogo:'',orientation:'portrait',cardTheme:'navy',cardTopColor:'#1d3b63',cardBottomColor:'#ffffff',createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
+     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId||'',language:'hi',schoolName:String(schoolName).slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:(/^\d{2}\/\d{2}\/\d{4}$/.test(String(x.dob||''))?String(x.dob).split('/').reverse().join('-'):String(x.dob||'')).slice(0,30),phone:String(x.phone||'').slice(0,15),studentAddress:String(x.studentAddress||'').slice(0,250),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:'',schoolLogo:'',orientation:'portrait',cardTheme:'navy',cardTopColor:'#1d3b63',cardBottomColor:'#ffffff',createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
      batch.set(ref,d);audit(batch,ref,'created','CSV Import से विद्यार्थी ID कार्ड बनाया गया');
     });
     await batch.commit();

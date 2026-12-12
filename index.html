@@ -455,7 +455,7 @@ body {
 .sid-quick-modal-content>#schoolIdEditor,.sid-quick-modal-content>.panel{margin:0 0 12px}
 .sid-quick-modal-content #schoolIdEditor>.row:first-child [data-go="school-cards"]{display:none}
 @media(max-width:640px){.sid-quick-modal{padding:0;align-items:stretch}.sid-quick-modal-shell{max-height:100vh;height:100vh;border-radius:0}.sid-quick-modal-head{padding:12px}.sid-quick-modal-content{padding:9px}.sid-quick-modal-content .formgrid{grid-template-columns:1fr}.sid-quick-modal-content .school-id-photo-row{grid-template-columns:1fr}}
-</style></head><body>
+</style><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script></head><body>
 <header class="topbar"><div class="topinner"><a class="brand" href="#home" id="brandHome"><span class="logo">MJ</span><span>Maurya Jan Seva Kendra<small>DIGITAL SERVICE • TRUST • CARE</small></span></a><nav class="nav"><a class="nav-link" href="#services">सेवाएँ</a><a class="nav-link" href="#contact">संपर्क</a><button class="gold" id="openLogin">Admin Login</button><button type="button" class="language-toggle" id="languageToggle" aria-label="Switch language">हिंदी | English</button></nav></div></header>
 <main id="publicSite">
 <section class="wrap hero" id="home"><div class="hero-copy"><div class="eyebrow">आपकी अपनी डिजिटल सेवा केंद्र</div><h1>हर ज़रूरी सेवा,<br><span>एक ही जगह।</span></h1><p class="lead">ऑनलाइन फॉर्म, दस्तावेज़ सहायता, प्रिंट, बिल और डिजिटल सेवाओं की जानकारी। साफ़ रिकॉर्ड और भरोसेमंद सहायता के लिए हमसे संपर्क करें।</p><div class="actions"><a href="https://wa.me/919076855003" target="_blank" rel="noopener"><button class="gold">WhatsApp संपर्क</button></a><a href="#services"><button class="secondary">सेवाएँ देखें</button></a></div><div class="notice">अपना Aadhaar नंबर, OTP, पासवर्ड या मूल दस्तावेज़ की फोटो सार्वजनिक वेबसाइट पर साझा न करें।</div><p class="small muted">यह एक निजी सेवा केंद्र है, सरकारी विभाग की आधिकारिक वेबसाइट नहीं। सेवा और शुल्क की पुष्टि केंद्र से करें।</p></div>
@@ -655,7 +655,7 @@ body {
       </div>
       <div id="sidTemplateLayer" class="school-id-template-layer hidden"></div>
     </div>
-    <div class="row" style="justify-content:center"><button class="secondary" id="sidPreviewPrintBtn" type="button">Print / Save as PDF</button></div>
+    <div class="row sid-preview-export-actions" style="justify-content:center;flex-wrap:wrap"><button class="gold" id="sidPreviewPrintBtn" type="button">Save ID Card PDF</button><button class="secondary" id="sidPreviewPngBtn" type="button">Save ID Card PNG</button><button class="secondary" id="sidPreviewDirectPrintBtn" type="button">सीधे ID Card प्रिंट करें</button></div>
   </div>
 </section>
 
@@ -2161,6 +2161,17 @@ async function loadSchoolIdCardHistory(){
  byId('schoolIdHistorySearch').addEventListener('input',loadSchoolIdCardHistory);
  byId('schoolIdHistoryRefresh').addEventListener('click',loadSchoolIdCardHistory);
  byId('sidPreviewPrintBtn').addEventListener('click',()=>printSchoolIdCard(readFields(),true));
+ byId('sidPreviewDirectPrintBtn').addEventListener('click',()=>printSchoolIdCard(readFields(),true));
+ byId('sidPreviewPngBtn').addEventListener('click',async()=>{
+  if(!staff())return toast('पहले अधिकृत account से login करें।');
+  if(!window.html2canvas)return toast('PNG Export library उपलब्ध नहीं है। PDF Print का उपयोग करें।');
+  const btn=byId('sidPreviewPngBtn');btn.disabled=true;
+  try{const canvas=await html2canvas(byId('schoolIdCardPreview'),{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false});
+   const link=document.createElement('a'),d=readFields(),safe=String(d.rollNumber||d.studentName||'student').replace(/[^a-z0-9_-]/gi,'_').slice(0,50);
+   link.download='school-id-card-'+safe+'.png';link.href=canvas.toDataURL('image/png');link.click();
+  }catch(e){toast('PNG Export नहीं हुआ: '+e.message)}
+  finally{btn.disabled=false}
+ });
  byId('schoolIdBulkPrintBtn').addEventListener('click',printSchoolIdCardsBulk);
  document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-card-action]');

@@ -156,14 +156,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll([
           'studentName','studentId','fatherName','motherName','schoolId','language',
           'schoolName','schoolAddress','schoolPhone','className',
-          'section','rollNumber','dob','phone','academicYear',
+          'section','rollNumber','dob','phone','studentAddress','academicYear',
           'studentPhoto','schoolLogo','orientation','cardTheme','cardTopColor','cardBottomColor','createdByUid','createdByName',
           'createdAt','updatedAt','updatedByUid','updatedByName','deleted'
         ])
         && request.resource.data.keys().hasOnly([
           'studentName','studentId','fatherName','motherName','schoolId','language',
           'schoolName','schoolAddress','schoolPhone','className',
-          'section','rollNumber','dob','phone','academicYear',
+          'section','rollNumber','dob','phone','studentAddress','academicYear',
           'studentPhoto','schoolLogo','orientation','cardTheme','cardTopColor','cardBottomColor','createdByUid','createdByName',
           'createdAt','updatedAt','updatedByUid','updatedByName',
           'deleted','deletedAt','deletedByUid','deletedByName'
@@ -192,6 +192,7 @@ service cloud.firestore {
         && request.resource.data.rollNumber is string
         && request.resource.data.dob is string
         && request.resource.data.phone is string
+        && (!('studentAddress' in request.resource.data) || (request.resource.data.studentAddress is string && request.resource.data.studentAddress.size() <= 250))
         && request.resource.data.academicYear is string
         && request.resource.data.studentPhoto is string
         && request.resource.data.studentPhoto.size() < 400000

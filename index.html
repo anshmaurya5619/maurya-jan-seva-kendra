@@ -632,7 +632,7 @@ body {
       <div class="field full"><label for="sidSchoolSelect">स्कूल चुनें (रिकॉर्ड इसी स्कूल के अंतर्गत रहेगा)</label><select id="sidSchoolSelect"><option value="">स्कूल चुनें या खाली छोड़ें</option></select><small class="muted">नया स्कूल पहले ऊपर रिकॉर्ड सूची से जोड़ें। सभी छात्र विवरण वैकल्पिक हैं।</small></div>
       <div class="field"><label for="sidOrientation">कार्ड की दिशा चुनें</label><select id="sidOrientation"><option value="landscape">Horizontal — आड़ा कार्ड</option><option value="portrait">Vertical — खड़ा कार्ड</option></select></div>
       <div class="formgrid">
-        <div class="field"><label for="sidStudentName">छात्र का पूरा नाम</label><input id="sidStudentName" maxlength="100"></div><div class="field full"><label for="sidDocumentReadFile">दस्तावेज़ से जानकारी अपने-आप पढ़ें (फोटो / PDF)</label><input id="sidDocumentReadFile" type="file" accept="image/*,application/pdf"><p class="muted small">दस्तावेज़ चुनें; नाम, पिता का नाम, कक्षा, रोल नंबर और जन्म तिथि जैसे उपलब्ध फ़ील्ड पढ़कर भरने की कोशिश होगी। OCR गलत पढ़ सकता है, सेव करने से पहले जाँच लें। फ़ाइल आपके ब्राउज़र में प्रोसेस होगी।</p><div id="sidDocumentReadStatus" class="muted small" aria-live="polite"></div></div><div class="school-id-photo-row full"><div class="school-id-upload"><label for="sidStudentPhoto">छात्र की फोटो</label><input id="sidStudentPhoto" type="file" accept="image/*"><img id="sidStudentPhotoPreview" alt="छात्र की फोटो का प्रीव्यू" class="hidden"></div><div class="school-id-upload sid-camera-option"><label>कैमरे से फोटो लें</label><div class="sid-camera-option-inner"><span aria-hidden="true">📷</span><p>कैमरा खोलकर छात्र की फोटो खींचें</p><button class="secondary" id="sidOpenCamera" type="button">कैमरा खोलें</button></div></div><div class="school-id-upload"><label for="sidSchoolLogo">स्कूल का लोगो / फोटो</label><input id="sidSchoolLogo" type="file" accept="image/*"><img id="sidSchoolLogoPreview" alt="स्कूल लोगो का प्रीव्यू" class="hidden"></div></div>
+        <div class="field"><label for="sidStudentName">छात्र का पूरा नाम</label><input id="sidStudentName" maxlength="100"></div><div class="field full"><label for="sidDocumentReadFile">दस्तावेज़ से जानकारी अपने-आप पढ़ें (फोटो / PDF)</label><input id="sidDocumentReadFile" type="file" accept="image/*,application/pdf"><p class="muted small">दस्तावेज़ चुनें; नाम, पिता का नाम, कक्षा, रोल नंबर और जन्म तिथि जैसे उपलब्ध फ़ील्ड पढ़कर भरने की कोशिश होगी। OCR गलत पढ़ सकता है, सेव करने से पहले जाँच लें। फ़ाइल आपके ब्राउज़र में प्रोसेस होगी।</p><div id="sidDocumentReadStatus" class="muted small" aria-live="polite"></div></div><div class="school-id-photo-row full"><div class="school-id-upload"><label for="sidStudentPhoto">छात्र की फोटो</label><input id="sidStudentPhoto" type="file" accept="image/*"><img id="sidStudentPhotoPreview" alt="छात्र की फोटो का प्रीव्यू" class="hidden"></div><div class="school-id-upload sid-camera-option"><label>कैमरे से फोटो लें</label><div class="sid-camera-option-inner"><span aria-hidden="true">📷</span><p>कैमरा खोलकर छात्र की फोटो खींचें</p><button class="secondary" id="sidOpenCamera" type="button">कैमरा खोलें</button></div></div><div class="school-id-upload"><label for="sidSchoolLogo">स्कूल का लोगो / फोटो</label><input id="sidSchoolLogo" type="file" accept="image/*"><button class="secondary" id="sidOpenLogoCamera" type="button">📷 Logo कैमरा खोलें</button><img id="sidSchoolLogoPreview" alt="स्कूल लोगो का प्रीव्यू" class="hidden"></div></div>
         <div class="field"><label for="sidLanguage">कार्ड की भाषा / Card language</label><select id="sidLanguage"><option value="hi">हिन्दी — Hindi</option><option value="en">English</option></select></div>
         <div class="field"><label for="sidFather">पिता का नाम</label><input id="sidFather" maxlength="100"></div>
         <div class="field"><label for="sidMother">माता का नाम</label><input id="sidMother" maxlength="100"></div>
@@ -727,11 +727,12 @@ body {
  
  <section class="sid-studio-panel hidden" data-sid-studio-panel="data">
   <div class="sid-studio-card"><h3>01. Excel / CSV से विद्यार्थी डेटा Import</h3><p class="muted small">CSV फाइल में studentName, rollNumber, className, fatherName, dob, phone, schoolName, schoolAddress, academicYear जैसे कॉलम रखें। पहले Preview होगा; फिर पुष्टि के बाद रिकॉर्ड जोड़े जाएँगे।</p>
-   <div class="field"><label for="sidStudioCsvFile">CSV फाइल चुनें</label><input id="sidStudioCsvFile" type="file" accept=".csv,text/csv"></div>
+   <div class="field"><label for="sidStudioCsvFile">Excel / CSV फाइल चुनें</label><input id="sidStudioCsvFile" type="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></div>
    <div class="row"><button class="gold" type="button" id="sidStudioCsvPreview">डेटा Preview करें</button><button class="secondary" type="button" id="sidStudioCsvImport" disabled>Preview किए डेटा Import करें</button></div>
    <div id="sidStudioCsvNotice" class="muted small" aria-live="polite"></div><div id="sidStudioCsvPreviewArea"></div>
   </div>
-  <div class="sid-studio-card"><h3>02. विद्यार्थी डेटा Export</h3><p class="muted small">वर्तमान अनुमति के अंतर्गत उपलब्ध विद्यार्थी कार्ड CSV में डाउनलोड करें। निजी विद्यार्थी डेटा सुरक्षित रखें।</p><button class="secondary" type="button" id="sidStudioCsvExport">CSV Export डाउनलोड करें</button></div>
+  <div class="sid-studio-card"><h3>02. विद्यार्थी डेटा Export</h3><p class="muted small">वर्तमान अनुमति के अंतर्गत उपलब्ध विद्यार्थी कार्ड CSV में डाउनलोड करें। निजी विद्यार्थी डेटा सुरक्षित रखें।</p><div class="row" style="flex-wrap:wrap"><button class="secondary" type="button" id="sidStudioCsvExport">CSV Export डाउनलोड करें</button><button class="secondary" type="button" id="sidStudioXlsxExport">Excel (.xlsx) Export</button></div></div>
+  <div class="sid-studio-card"><h3>03. स्कूल डेटा Backup / Restore</h3><p class="muted small">चुने हुए स्कूल के विद्यार्थी रिकॉर्ड और ID Card settings का JSON backup डाउनलोड करें। Restore पहले preview/validation करेगा और मौजूदा Roll Number वाले रिकॉर्ड को overwrite नहीं करेगा।</p><div class="row" style="flex-wrap:wrap"><button class="gold" type="button" id="sidStudioBackup">Backup डाउनलोड करें</button><input id="sidStudioBackupFile" type="file" accept=".json,application/json"><button class="secondary" type="button" id="sidStudioRestore" disabled>Backup Restore करें</button></div><div id="sidStudioBackupNotice" class="muted small" aria-live="polite"></div></div>
  </section>
  <section class="sid-studio-panel hidden" data-sid-studio-panel="photos">
   <div class="sid-studio-card"><h3>विद्यार्थियों की फोटो Bulk Upload</h3><p class="muted small">फोटो का नाम विद्यार्थी के Roll Number से मिलाएँ। उदाहरण: 201.jpg, 202.png। फोटो सही विद्यार्थी से जुड़ने से पहले मिलान की Preview दिखाई जाएगी।</p>
@@ -830,6 +831,7 @@ window.__mjkActorName=window.__mjkActorName||'Staff';var actornam=function(){ret
 window.addEventListener('error',function(e){var p=document.getElementById('loginMsg');if(p){var detail=(e&&e.message?String(e.message):'Script load error');var source=e&&e.filename?String(e.filename).split('/').pop():'';var line=e&&e.lineno?':'+e.lineno:'';p.innerHTML='<div class="msg">वेबसाइट स्क्रिप्ट Error: '+detail.replace(/[&<>"]/g,function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]})+(source?' ('+source+line+')':'')+'. यदि Firebase CDN लोड नहीं हुआ तो इंटरनेट/ब्राउज़र जाँचें।</div>';}});
 window.addEventListener('unhandledrejection',function(e){var p=document.getElementById('loginMsg');if(p){var m=e.reason&&e.reason.message?e.reason.message:'अनजान त्रुटि';p.innerHTML='<div class="msg">वेबसाइट शुरू नहीं हो पाई: '+String(m).replace(/[&<>"]/g,function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]})+'</div>'; }});
 </script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script type="module">
 import{initializeApp,getApps,deleteApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,createUserWithEmailAndPassword}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -2081,6 +2083,7 @@ async function addSchool(){
   if(!staff())return toast('पहले अधिकृत account से login करें।');
   const rows=filterRecords(false);
   if(!rows.length)return toast('चुने गए स्कूल में प्रिंट करने के लिए कार्ड नहीं हैं।');
+  if(rows.length>1000)return toast('एक बार में अधिकतम 1,000 कार्ड Print/PDF करें। स्कूल/कक्षा Filter लगाकर अलग-अलग batch बनाएँ।');
   const requested=[4,8,10].includes(Number(val('schoolIdBulkCount')))?Number(val('schoolIdBulkCount')):8;
   const landscape=rows.filter(d=>getCardDesign(d).orientation!=='portrait'),portrait=rows.filter(d=>getCardDesign(d).orientation==='portrait');
   const sheets=[];
@@ -2091,7 +2094,7 @@ async function addSchool(){
    }
   };
   makeSheets(landscape,'landscape',requested);
-  makeSheets(portrait,'portrait',8);
+  makeSheets(portrait,'portrait',requested===10?8:requested);
   if(portrait.length&&requested===10)toast('खड़े कार्ड के लिए A4 पर 8 कार्ड/पेज रखा गया है; आड़े कार्ड पर 10 होंगे।');
   openPrintWindow('School ID Cards — Bulk Print / PDF',sheets.join(''),printCardCSS()+sidPrintExtrasCSS()+'@page{size:A4 portrait;margin:7mm}');
  }
@@ -2163,14 +2166,15 @@ async function loadSchoolIdCardHistory(){
   }catch(e){historyNotice('History नहीं लोड हुई: '+e.message)}
  }
 
- let studentCameraStream=null;
+ let studentCameraStream=null,studentCameraTarget='student';
  function stopStudentCamera(){
   if(studentCameraStream){studentCameraStream.getTracks().forEach(track=>track.stop());studentCameraStream=null}
   const video=byId('sidStudentCamera');if(video){video.pause();video.srcObject=null}
   byId('sidCameraPage').classList.add('hidden');
  }
- async function openStudentCamera(target){
-  byId('sidCameraPageTitle').textContent='छात्र की फोटो खींचें';
+ async function openStudentCamera(target='student'){
+  studentCameraTarget=target==='logo'?'logo':'student';
+  byId('sidCameraPageTitle').textContent=studentCameraTarget==='logo'?'स्कूल Logo की फोटो खींचें':'छात्र की फोटो खींचें';
   const status=byId('sidCameraStatus');status.textContent='कैमरा शुरू हो रहा है…';
   byId('sidCameraPage').classList.remove('hidden');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='इस ब्राउज़र में कैमरा उपलब्ध नहीं है। HTTPS वेबसाइट खोलें या फोटो अपलोड करें।';return}
@@ -2182,16 +2186,19 @@ async function loadSchoolIdCardHistory(){
    status.textContent='फ्रेम ठीक करके “फोटो खींचें” दबाएँ।';
   }catch(e){stopStudentCamera();byId('sidCameraPage').classList.remove('hidden');status.textContent='कैमरा नहीं खुला: '+(e.name==='NotAllowedError'?'ब्राउज़र में Camera permission Allow करें।':e.message||'कैमरा अनुमति/डिवाइस जाँचें।')}
  }
- byId('sidOpenCamera').addEventListener('click',()=>openStudentCamera());
+ byId('sidOpenCamera').addEventListener('click',()=>openStudentCamera('student'));
+ byId('sidOpenLogoCamera').addEventListener('click',()=>openStudentCamera('logo'));
  byId('sidCapturePhoto').addEventListener('click',()=>{
   const video=byId('sidStudentCamera'),canvas=byId('sidStudentCameraCanvas'),status=byId('sidCameraStatus');
   if(!video.videoWidth||!video.videoHeight){status.textContent='कैमरा तैयार नहीं है; एक पल बाद फिर कोशिश करें।';return}
   const scale=Math.min(1,600/Math.max(video.videoWidth,video.videoHeight));canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
   canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
   const data=canvas.toDataURL('image/jpeg',0.78);
-  studentPhoto=data;
-  const preview=byId('sidStudentPhotoPreview');preview.src=data;preview.classList.remove('hidden');
-  byId('sidStudentPhoto').value='';
+  if(studentCameraTarget==='logo'){
+   schoolLogo=data;const preview=byId('sidSchoolLogoPreview');preview.src=data;preview.classList.remove('hidden');byId('sidSchoolLogo').value='';
+  }else{
+   studentPhoto=data;const preview=byId('sidStudentPhotoPreview');preview.src=data;preview.classList.remove('hidden');byId('sidStudentPhoto').value='';
+  }
   stopStudentCamera();updateCardPreview();
  });
  byId('sidCloseCamera').addEventListener('click',stopStudentCamera);
@@ -2301,15 +2308,64 @@ async function loadSchoolIdCardHistory(){
   const csv=[headers.join(','),...rows.map(d=>headers.map(k=>'"'+String(d[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
   sidStudioDownload('school-student-records.csv',csv);
  }
+ function sidStudioExportXlsx(){
+  if(!staff())return;
+  if(!window.XLSX)return byId('sidStudioCsvNotice').textContent='Excel library load नहीं हुई। CSV Export उपयोग करें।';
+  const rows=filterRecords(false).map(d=>({studentName:d.studentName||'',rollNumber:d.rollNumber||'',className:d.className||'',section:d.section||'',fatherName:d.fatherName||'',motherName:d.motherName||'',dob:d.dob||'',phone:d.phone||'',schoolName:d.schoolName||'',schoolAddress:d.schoolAddress||'',schoolPhone:d.schoolPhone||'',studentAddress:d.studentAddress||'',academicYear:d.academicYear||'',orientation:d.orientation||'',language:d.language||''}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Students');XLSX.writeFile(wb,'school-student-records.xlsx');
+ }
+ function sidStudioBackup(){
+  if(!staff()||!selectedSchoolId)return byId('sidStudioBackupNotice').textContent='पहले स्कूल चुनें।';
+  const school=getSchool(selectedSchoolId);if(!school)return;
+  const rows=records.filter(d=>!d.deleted&&d.schoolId===selectedSchoolId);
+  const payload={format:'MJK-SCHOOL-ID-BACKUP',version:1,createdAt:new Date().toISOString(),school:{id:school.id,name:school.name||'',schoolAddress:school.schoolAddress||'',schoolPhone:school.schoolPhone||'',idCardDesigner:school.idCardDesigner||{},cardTemplatePortrait:school.cardTemplatePortrait||'',cardTemplateLandscape:school.cardTemplateLandscape||'',templateMappingPortrait:school.templateMappingPortrait||{},templateMappingLandscape:school.templateMappingLandscape||{}},records:rows};
+  sidStudioDownload('school-id-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(payload,null,2),'application/json;charset=utf-8');
+  byId('sidStudioBackupNotice').textContent=rows.length+' विद्यार्थी रिकॉर्ड का backup तैयार हुआ। इसे सुरक्षित जगह रखें।';
+ }
+ let sidStudioRestoreRows=[];
+ async function sidStudioReadBackup(){
+  const file=byId('sidStudioBackupFile').files?.[0],notice=byId('sidStudioBackupNotice'),btn=byId('sidStudioRestore');
+  sidStudioRestoreRows=[];btn.disabled=true;
+  if(!file)return notice.textContent='पहले JSON backup file चुनें।';
+  try{
+   const data=JSON.parse(await file.text());
+   if(data.format!=='MJK-SCHOOL-ID-BACKUP'||data.version!==1||!Array.isArray(data.records))throw Error('यह मान्य MJK School ID backup नहीं है।');
+   if(data.records.length>1000)throw Error('एक बार में अधिकतम 1,000 रिकॉर्ड Restore किए जा सकते हैं।');
+   sidStudioRestoreRows=data.records.filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
+   notice.textContent='Backup मिला: '+sidStudioRestoreRows.length+' रिकॉर्ड। Restore करने पर चुने हुए स्कूल में केवल नए Roll Number जोड़े जाएँगे; पुराने रिकॉर्ड नहीं बदलेंगे।';
+   btn.disabled=!sidStudioRestoreRows.length;
+  }catch(e){notice.textContent='Backup पढ़ने में त्रुटि: '+e.message}
+ }
+ async function sidStudioRestore(){
+  if(!staff()||!user||!selectedSchoolId||!sidStudioRestoreRows.length)return;
+  const btn=byId('sidStudioRestore');btn.disabled=true;
+  try{
+   const seen=new Set(records.filter(x=>!x.deleted&&x.schoolId===selectedSchoolId).map(x=>String(x.rollNumber||'').trim().toLowerCase()).filter(Boolean));
+   const fresh=sidStudioRestoreRows.filter(x=>{const roll=String(x.rollNumber||'').trim().toLowerCase();if(!roll||seen.has(roll))return false;seen.add(roll);return true;});
+   if(!fresh.length)throw Error('कोई नया Roll Number नहीं मिला।');
+   const school=getSchool(selectedSchoolId);
+   for(let start=0;start<fresh.length;start+=200){
+    const batch=writeBatch(db);
+    fresh.slice(start,start+200).forEach(x=>{
+     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId,language:x.language==='en'?'en':'hi',schoolName:String(x.schoolName||school?.name||'').slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:String(x.dob||'').slice(0,30),phone:String(x.phone||'').slice(0,15),studentAddress:String(x.studentAddress||'').slice(0,250),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:String(x.studentPhoto||'').slice(0,399999),schoolLogo:String(x.schoolLogo||'').slice(0,199999),orientation:x.orientation==='landscape'?'landscape':'portrait',cardTheme:String(x.cardTheme||'navy'),cardTopColor:String(x.cardTopColor||'#1d3b63'),cardBottomColor:String(x.cardBottomColor||'#ffffff'),createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
+     const ref=doc(collection(db,'schoolIdCards'));batch.set(ref,d);audit(batch,ref,'created','School ID Backup Restore से रिकॉर्ड जोड़ा गया');
+    });
+    await batch.commit();
+   }
+   byId('sidStudioBackupNotice').textContent=fresh.length+' नए रिकॉर्ड Restore हुए। '+(sidStudioRestoreRows.length-fresh.length)+' duplicate/invalid रिकॉर्ड छोड़े गए।';
+   sidStudioRestoreRows=[];byId('sidStudioBackupFile').value='';await loadSchoolIdCards();sidStudioRenderStats();
+  }catch(e){byId('sidStudioBackupNotice').textContent='Restore विफल: '+e.message;btn.disabled=false}
+ }
  async function sidStudioPreviewCsv(){
   const file=byId('sidStudioCsvFile').files?.[0],notice=byId('sidStudioCsvNotice'),area=byId('sidStudioCsvPreviewArea'),apply=byId('sidStudioCsvImport');
   apply.disabled=true;sidStudioCsvRows=[];area.innerHTML='';
-  if(!selectedSchoolId)return notice.textContent='पहले जिस स्कूल के विद्यार्थियों का डेटा जोड़ना है, वह स्कूल चुनें।';
+  if(!selectedSchoolId)return notice.textContent='पहले जिस स्कूल के विद्यार्थियों का डेटा जोड़ना है, वह स्कूल चुनें。';
   if(!file)return notice.textContent='पहले CSV फाइल चुनें।';
   try{
-   const parsed=sidStudioCsvParse(await file.text());
+   const parsed=/\.xlsx?$/i.test(file.name)&&window.XLSX?XLSX.utils.sheet_to_json(XLSX.read(await file.arrayBuffer(),{type:'array'}).Sheets[XLSX.read(await file.arrayBuffer(),{type:'array'}).SheetNames[0]],{defval:''}):sidStudioCsvParse(await file.text());
    const normalized=parsed.map(row=>{const out={};Object.entries(row).forEach(([k,v])=>{const key=k.trim();const map={name:'studentName',studentname:'studentName',student_name:'studentName',rollnumber:'rollNumber',roll_no:'rollNumber',roll:'rollNumber',classname:'className',class:'className',fathername:'fatherName',father_name:'fatherName',mothername:'motherName',mother_name:'motherName',mobile:'phone',parent_mobile:'phone',dob:'dob',school:'schoolName',schoolname:'schoolName',school_name:'schoolName',schooladdress:'schoolAddress',address:'studentAddress',studentaddress:'studentAddress',student_address:'studentAddress',schoolphone:'schoolPhone',year:'academicYear',academicyear:'academicYear'};out[map[key.toLowerCase()]||key]=v});return out});
    const valid=normalized.filter(x=>x.studentName&&x.rollNumber);
+   if(valid.length>1000)throw Error('एक बार में अधिकतम 1,000 विद्यार्थी Import करें।');
    sidStudioCsvRows=valid;
    const dup=new Set(records.filter(x=>!x.deleted).map(x=>(x.schoolId||'')+'|'+String(x.rollNumber||'').toLowerCase()));
    const duplicates=valid.filter(x=>dup.has((selectedSchoolId||'')+'|'+x.rollNumber.toLowerCase())).length;
@@ -2376,6 +2432,10 @@ async function loadSchoolIdCardHistory(){
  byId('sidStudioCsvPreview').addEventListener('click',sidStudioPreviewCsv);
  byId('sidStudioCsvImport').addEventListener('click',sidStudioImportCsv);
  byId('sidStudioCsvExport').addEventListener('click',sidStudioExport);
+ byId('sidStudioXlsxExport').addEventListener('click',sidStudioExportXlsx);
+ byId('sidStudioBackup').addEventListener('click',sidStudioBackup);
+ byId('sidStudioBackupFile').addEventListener('change',sidStudioReadBackup);
+ byId('sidStudioRestore').addEventListener('click',sidStudioRestore);
  byId('sidStudioPhotoPreview').addEventListener('click',sidStudioPreviewPhotos);
  byId('sidStudioPhotoApply').addEventListener('click',sidStudioApplyPhotos);
  byId('sidStudioBulkPrint').addEventListener('click',()=>{

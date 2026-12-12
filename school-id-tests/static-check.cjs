@@ -67,7 +67,11 @@ assert.ok(!script.includes('d.phone||d.schoolPhone'), 'Phone numbers must not be
 
 const printCss = getBetween(script, 'function printCardCSS(){', 'async function waitForPrintAssets');
 assert.equal(printCss.includes('@page{size:A4 portrait;margin:7mm}'), false, 'A4 page rule must not override single-card CR80 printing');
-assert.ok(script.includes("printCardCSS()+'@page{size:A4 portrait;margin:7mm}'"), 'Bulk print must explicitly set its A4 page size');
+assert.ok(script.includes("printCardCSS()+sidPrintExtrasCSS()+'@page{size:A4 portrait;margin:7mm}'"), 'Bulk print must explicitly set its A4 page size and include saved designer assets');
+assert.ok(script.includes('sidDesignerExtrasHTML') && script.includes('QRCode.create(\'MJK-ID|\'+identity'), 'Saved school QR/barcode and signature must be rendered on student cards');
+assert.ok(script.includes('sidOpenQuickEntry();') && html.includes('sidQuickEntryModal'), 'Student Add/Edit must use the quick-entry modal');
+assert.ok(html.includes('id="sidStudentAddress"') && schoolForm.includes('sidStudentAddress'), 'Student address must be editable in the ID Card form');
+assert.ok(script.includes('sid-designer-configured') && script.includes('schoolDesign.logo'), 'Saved school branding should prefill the quick student form');
 assert.ok(script.includes('await w.document.fonts.ready'), 'Print should wait for fonts');
 assert.ok(script.includes('img.decode'), 'Print should wait for images');
 

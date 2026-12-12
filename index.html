@@ -2121,13 +2121,13 @@ async function loadSchoolIdCardHistory(){
   const btn=byId('sidStudioCsvImport');btn.disabled=true;
   try{
    const seen=new Set(records.filter(x=>!x.deleted).map(x=>(x.schoolId||'')+'|'+String(x.rollNumber||'').toLowerCase()));
-   const fresh=sidStudioCsvRows.filter(x=>!seen.has((selectedSchoolId||'')+'|'+x.rollNumber.toLowerCase()));
+   const fresh=sidStudioCsvRows.filter(x=>{const key=(selectedSchoolId||'')+'|'+x.rollNumber.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;});
    if(!fresh.length)throw Error('कोई नया Roll Number नहीं मिला।');
-   for(let start=0;start<fresh.length;start+=350){
+   for(let start=0;start<fresh.length;start+=200){
     const batch=writeBatch(db);
-    fresh.slice(start,start+350).forEach(x=>{
+    fresh.slice(start,start+200).forEach(x=>{
      const school=getSchool(selectedSchoolId),schoolName=x.schoolName||school?.name||'',ref=doc(collection(db,'schoolIdCards'));
-     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId||'',language:'hi',schoolName:String(schoolName).slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:String(x.dob||'').slice(0,30),phone:String(x.phone||'').slice(0,15),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:'',schoolLogo:'',orientation:'portrait',cardTheme:'navy',cardTopColor:'#1d3b63',cardBottomColor:'#ffffff',createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
+     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId||'',language:'hi',schoolName:String(schoolName).slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:(/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(String(x.dob||''))?String(x.dob).split('/').reverse().join('-'):String(x.dob||'')).slice(0,30),phone:String(x.phone||'').slice(0,15),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:'',schoolLogo:'',orientation:'portrait',cardTheme:'navy',cardTopColor:'#1d3b63',cardBottomColor:'#ffffff',createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
      batch.set(ref,d);audit(batch,ref,'created','CSV Import से विद्यार्थी ID कार्ड बनाया गया');
     });
     await batch.commit();
@@ -2153,9 +2153,9 @@ async function loadSchoolIdCardHistory(){
   const btn=byId('sidStudioPhotoApply');btn.disabled=true;
   try{
    const prepared=await Promise.all(sidStudioPhotoMatches.map(x=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({...x,data:String(reader.result||'')});reader.onerror=()=>reject(reader.error||Error('फोटो पढ़ने में समस्या'));reader.readAsDataURL(x.file)})));
-   for(let start=0;start<prepared.length;start+=350){
+   for(let start=0;start<prepared.length;start+=200){
     const batch=writeBatch(db);
-    prepared.slice(start,start+350).forEach(x=>{if(x.data.length>=400000)throw Error(x.file.name+' बहुत बड़ी है।');const ref=doc(db,'schoolIdCards',x.record.id);batch.update(ref,{studentPhoto:x.data,updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName()});audit(batch,ref,'updated','Bulk Photo Upload: '+x.file.name)});
+    prepared.slice(start,start+200).forEach(x=>{if(x.data.length>=400000)throw Error(x.file.name+' बहुत बड़ी है।');const ref=doc(db,'schoolIdCards',x.record.id);batch.update(ref,{studentPhoto:x.data,updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName()});audit(batch,ref,'updated','Bulk Photo Upload: '+x.file.name)});
     await batch.commit();
    }
    byId('sidStudioPhotoNotice').textContent=prepared.length+' विद्यार्थी फोटो सेव हो गईं।';sidStudioPhotoMatches=[];await loadSchoolIdCards();sidStudioRenderStats();

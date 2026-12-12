@@ -436,7 +436,16 @@ body {
 <style id="sid-designer-styles">
 .sid-designer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}.sid-designer-top h3{margin:3px 0}.sid-designer-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);gap:16px;align-items:start}.sid-designer-controls{display:grid;gap:13px}.sid-designer-card{background:#fff;border:1px solid #dfe6f0;border-radius:14px;padding:16px}.sid-designer-card h4{margin:0 0 13px;color:#203f86}.sid-designer-upload-row,.sid-designer-colors{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sid-designer-colors{grid-template-columns:repeat(3,1fr)}.sid-designer-thumb{display:block;width:65px;height:54px;object-fit:contain;border:1px solid #e2e8f0;border-radius:8px;margin-top:7px}.sid-designer-check{display:flex;gap:8px;align-items:center}.sid-designer-preview-wrap{position:sticky;top:12px;background:#fff;border:1px solid #dfe6f0;border-radius:14px;padding:15px}.sid-designer-preview-head{display:flex;justify-content:space-between;gap:10px}.sid-designer-stage{min-height:430px;background:#f2f5fa;border-radius:12px;padding:20px;display:flex;align-items:center;justify-content:center;margin-top:14px;overflow:auto}.sid-designer-card-preview{--sid-primary:#203f86;--sid-accent:#c58a35;--sid-text:#172b4d;position:relative;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;background:#fff;color:var(--sid-text);border:1px solid #d8e0ed;border-radius:12px;box-shadow:0 10px 30px #12284b25;width:230px;height:365px;flex:none;font-size:10px}.sid-designer-card-preview.landscape{width:365px;height:230px}.sid-d-card-top{display:flex;align-items:center;gap:8px;background:var(--sid-primary);color:white;padding:12px 10px;min-height:55px}.sid-d-card-top img{width:35px;height:35px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}.sid-d-card-top b{display:block;font-size:1.1em}.sid-d-card-top small{display:block;font-size:.75em;margin-top:3px}.sid-d-session{text-align:center;background:var(--sid-accent);color:#fff;padding:4px;font-size:.7em;font-weight:700}.sid-d-photo{width:72px;height:88px;border:1px solid var(--sid-primary);border-radius:7px;margin:12px auto 5px;display:grid;place-items:center;color:#8793a6;text-align:center;font-size:9px}.sid-d-name{text-align:center;font-size:1.35em;font-weight:700}.sid-designer-card-preview:not(.bold) .sid-d-name{font-weight:500}.sid-d-class{text-align:center;font-size:.85em;margin:3px}.sid-d-details{display:grid;grid-template-columns:1fr 1.2fr;gap:6px 4px;padding:12px 14px;font-size:.82em}.sid-d-details span{color:#718096}.sid-d-code-row{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;margin-top:auto}.sid-d-qr{width:48px;height:48px;border:1px solid #cbd5e1;display:grid;place-items:center;padding:2px}.sid-d-qr img{width:100%;height:100%;object-fit:contain}.sid-d-barcode{max-width:110px;overflow:hidden}.sid-d-barcode svg{width:100%;height:32px}.sid-d-sign{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:2px 13px 7px;font-size:8px}.sid-d-sign img{max-width:48px;max-height:23px;object-fit:contain}.sid-d-footer{background:var(--sid-primary);color:white;text-align:center;padding:6px;font-size:.75em;margin-top:auto}.sid-designer-card-preview.landscape .sid-d-photo{position:absolute;right:16px;top:73px;width:63px;height:78px;margin:0}.sid-designer-card-preview.landscape .sid-d-details{width:75%;padding-top:13px}.sid-designer-card-preview.landscape .sid-d-code-row{position:absolute;left:10px;bottom:24px}.sid-designer-card-preview.landscape .sid-d-sign{position:absolute;right:8px;bottom:25px}.sid-designer-card-preview.landscape .sid-d-footer{position:absolute;bottom:0;left:0;right:0}.sid-designer-preview-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 @media(max-width:850px){.sid-designer-grid{grid-template-columns:1fr}.sid-designer-preview-wrap{position:static}.sid-designer-stage{min-height:390px}.sid-designer-card-preview.landscape{transform:scale(.88);transform-origin:center}}
-</style><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script></head><body>
+</style><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script><style id="mjk-id-card-designer-output-styles">
+.print-card .sid-card-extras{position:absolute;left:2mm;right:2mm;bottom:5mm;height:8mm;display:flex;align-items:center;justify-content:space-between;gap:2mm;z-index:3;pointer-events:none}
+.print-card .sid-code-qr{width:8mm;height:8mm;object-fit:contain;background:#fff;padding:.3mm}
+.print-card .sid-code-bar{display:flex;align-items:center;max-width:28mm;max-height:7mm;overflow:hidden;background:#fff}
+.print-card .sid-code-bar svg{width:100%;height:7mm;display:block}
+.print-card .sid-principal-sign{max-width:18mm;max-height:7mm;object-fit:contain;margin-left:auto;background:rgba(255,255,255,.88)}
+.print-card .sid-designer-custom{color:var(--sid-text)}
+.print-card.sid-designer-custom .accent{background:var(--sid-accent)}
+@media screen{#schoolIdCardPreview .sid-card-extras{position:absolute;left:8px;right:8px;bottom:23px;height:35px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:4;pointer-events:none}#schoolIdCardPreview .sid-code-qr{width:34px;height:34px;padding:2px}#schoolIdCardPreview .sid-code-bar{max-width:110px;max-height:28px}#schoolIdCardPreview .sid-code-bar svg{height:26px}#schoolIdCardPreview .sid-principal-sign{max-width:90px;max-height:30px}}
+</style></head><body>
 <header class="topbar"><div class="topinner"><a class="brand" href="#home" id="brandHome"><span class="logo">MJ</span><span>Maurya Jan Seva Kendra<small>DIGITAL SERVICE • TRUST • CARE</small></span></a><nav class="nav"><a class="nav-link" href="#services">सेवाएँ</a><a class="nav-link" href="#contact">संपर्क</a><button class="gold" id="openLogin">Admin Login</button><button type="button" class="language-toggle" id="languageToggle" aria-label="Switch language">हिंदी | English</button></nav></div></header>
 <main id="publicSite">
 <section class="wrap hero" id="home"><div class="hero-copy"><div class="eyebrow">आपकी अपनी डिजिटल सेवा केंद्र</div><h1>हर ज़रूरी सेवा,<br><span>एक ही जगह।</span></h1><p class="lead">ऑनलाइन फॉर्म, दस्तावेज़ सहायता, प्रिंट, बिल और डिजिटल सेवाओं की जानकारी। साफ़ रिकॉर्ड और भरोसेमंद सहायता के लिए हमसे संपर्क करें।</p><div class="actions"><a href="https://wa.me/919076855003" target="_blank" rel="noopener"><button class="gold">WhatsApp संपर्क</button></a><a href="#services"><button class="secondary">सेवाएँ देखें</button></a></div><div class="notice">अपना Aadhaar नंबर, OTP, पासवर्ड या मूल दस्तावेज़ की फोटो सार्वजनिक वेबसाइट पर साझा न करें।</div><p class="small muted">यह एक निजी सेवा केंद्र है, सरकारी विभाग की आधिकारिक वेबसाइट नहीं। सेवा और शुल्क की पुष्टि केंद्र से करें।</p></div>
@@ -1828,17 +1837,22 @@ async function addSchool(){
   }else selectedSchoolId=previousSchoolId;
   populateSchoolSelects();
   loadSelectedSchoolDesign(getSchool(selectedSchoolId));
-  Object.entries(fields).filter(([field])=>field!=='sidOrientation').forEach(([field,key])=>byId(field).value=d[key]||'');byId('sidCardTopColor').value=d.cardTopColor||'#1d3b63';byId('sidCardBottomColor').value=d.cardBottomColor||'#ffffff';
-  byId('sidOrientation').value=d.orientation||'landscape';
-  byId('sidLanguage').value=d.language==='en'?'en':'hi';
+  const school=getSchool(selectedSchoolId),schoolDesign=school?.idCardDesigner||{};
+  Object.entries(fields).filter(([field])=>field!=='sidOrientation').forEach(([field,key])=>byId(field).value=d[key]||'');
+  const designerThemeMap={navy:'navy',royal:'blue',green:'green',maroon:'purple',minimal:'blue',custom:'custom'};
+  byId('sidCardTopColor').value=d.cardTopColor||schoolDesign.primary||'#1d3b63';
+  byId('sidCardBottomColor').value=d.cardBottomColor||'#ffffff';
+  byId('sidCardTheme').value=d.cardTheme||designerThemeMap[schoolDesign.theme]||'navy';
+  byId('sidOrientation').value=d.orientation||(schoolDesign.orientation==='landscape'?'landscape':'portrait');
+  byId('sidLanguage').value=d.language||(schoolDesign.language==='en'?'en':'hi');
   updateTemplateFieldOptions(val('sidLanguage'));
-  const school=getSchool(selectedSchoolId);
   if(!id&&school){
-   byId('sidSchoolName').value=school.name||'';
-   byId('sidSchoolAddress').value=school.schoolAddress||'';
-   byId('sidSchoolPhone').value=school.schoolPhone||'';
+   byId('sidSchoolName').value=schoolDesign.name||school.name||'';
+   byId('sidSchoolAddress').value=schoolDesign.address||school.schoolAddress||'';
+   byId('sidSchoolPhone').value=schoolDesign.phone||school.schoolPhone||'';
   }
-  studentPhoto=d.studentPhoto||'';schoolLogo=d.schoolLogo||'';
+  studentPhoto=d.studentPhoto||'';
+  schoolLogo=d.schoolLogo||(id?'':schoolDesign.logo)||'';
   [['sidStudentPhotoPreview',studentPhoto],['sidSchoolLogoPreview',schoolLogo]].forEach(([imageId,src])=>{
    const el=byId(imageId);if(src){el.src=src;el.classList.remove('hidden')}else{el.removeAttribute('src');el.classList.add('hidden')}
   });
@@ -1888,22 +1902,49 @@ async function addSchool(){
   const school=getSchool(d.schoolId)||schools.find(s=>String(s.name||'').trim().toLowerCase()===String(d.schoolName||'').trim().toLowerCase());
   const orientation=d.orientation==='portrait'?'portrait':'landscape',suffix=orientation==='portrait'?'Portrait':'Landscape';
   if(useCurrent&&(!d.schoolId||d.schoolId===selectedSchoolId)){
-   return {school,orientation,template:cardTemplates[orientation]||'',mapping:templatePositions[orientation]||{}};
+   return {school,orientation,template:cardTemplates[orientation]||'',mapping:templatePositions[orientation]||{},designer:school?.idCardDesigner||{}};
   }
-  return {school,orientation,template:school?.['cardTemplate'+suffix]||'',mapping:school?.['templateMapping'+suffix]||{}};
+  return {school,orientation,template:school?.['cardTemplate'+suffix]||'',mapping:school?.['templateMapping'+suffix]||{},designer:school?.idCardDesigner||{}};
+ }
+ function sidSvgData(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+ function sidIdentityCodes(d,designer={}){
+  const mode=designer.code||'both';if(mode==='none')return '';
+  const identity=String(d.id||d.studentId||((d.schoolId||'SCHOOL')+'-'+(d.rollNumber||'PREVIEW'))).slice(0,180);
+  let qr='',barcode='';
+  if(['both','qr'].includes(mode)&&window.QRCode?.create){
+   try{const q=QRCode.create('MJK-ID|'+identity,{errorCorrectionLevel:'M'}),n=q.modules.size,data=q.modules.data,margin=2,commands=[];
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(data[y*n+x])commands.push('M'+(x+margin)+' '+(y+margin)+'h1v1h-1z');
+    const size=n+margin*2,svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+size+' '+size+'"><rect width="100%" height="100%" fill="#fff"/><path d="'+commands.join('')+'" fill="#111827"/></svg>';
+    qr='<img class="sid-code-qr" src="'+sidSvgData(svg)+'" alt="Student card QR code">';
+   }catch(_){}
+  }
+  if(['both','barcode'].includes(mode)&&window.JsBarcode){
+   try{const node=document.createElementNS('http://www.w3.org/2000/svg','svg');JsBarcode(node,String(d.rollNumber||identity).replace(/[^A-Za-z0-9._-]/g,'').slice(0,40)||'MJK',{format:'CODE128',width:1.15,height:25,displayValue:true,fontSize:9,margin:1,background:'#ffffff',lineColor:'#111827'});barcode='<span class="sid-code-bar">'+node.outerHTML+'</span>'}catch(_){}
+  }
+  return qr||barcode?'<div class="sid-card-codes">'+qr+barcode+'</div>':'';
+ }
+ function sidDesignerExtrasHTML(d,designer={}){
+  const signature=designer.signature?'<img class="sid-principal-sign" src="'+escapeHtml(designer.signature)+'" alt="Principal signature">':'';
+  return '<div class="sid-card-extras">'+sidIdentityCodes(d,designer)+signature+'</div>';
  }
  function templateCardHTML(d,design){
-  return '<div class="print-card '+design.orientation+' custom" style="background-image:url(&quot;'+escapeHtml(design.template)+'&quot;)">'+renderTemplateLayer(d,design.orientation,design.mapping,false)+'</div>';
+  const logo=d.schoolLogo||design.designer?.logo||'';
+  const withLogo=logo&&!d.schoolLogo?{...d,schoolLogo:logo}:d;
+  return '<div class="print-card '+design.orientation+' custom" style="background-image:url(&quot;'+escapeHtml(design.template)+'&quot;)">'+renderTemplateLayer(withLogo,design.orientation,design.mapping,false)+sidDesignerExtrasHTML(d,design.designer)+'</div>';
  }
  function defaultCardHTML(d){
-  const orientation=d.orientation==='portrait'?'portrait':'landscape',labels=cardLabels(d.language);
+  const design=getCardDesign(d),designer=design.designer||{},orientation=d.orientation==='portrait'?'portrait':'landscape',labels=cardLabels(d.language);
   const row=(key,value)=>String(value||'').trim()?'<div><b>'+escapeHtml(labels[key])+':</b> '+escapeHtml(value)+'</div>':'';
-  const logo=d.schoolLogo?'<img class="school-logo" src="'+escapeHtml(d.schoolLogo)+'" alt="">':'';
+  const logo=d.schoolLogo||designer.logo||'';
   const photo=d.studentPhoto?'<img class="photo-image" src="'+escapeHtml(d.studentPhoto)+'" alt="Student photo">':'<div class="photo-placeholder">'+escapeHtml(labels.photoSlot)+'</div>';
   const title=d.schoolName?'<h3>'+escapeHtml(d.schoolName)+'</h3>':'';
   const address=d.schoolAddress?'<div class="address">'+escapeHtml(d.schoolAddress)+'</div>':'';
   const details=row('studentName',d.studentName)+row('fatherName',d.fatherName)+row('motherName',d.motherName)+row('className',d.className)+row('section',d.section)+row('rollNumber',d.rollNumber)+row('dob',d.dob)+row('schoolPhone',d.schoolPhone)+row('phone',d.phone)+row('academicYear',d.academicYear);
-  return '<div class="print-card '+orientation+' theme-'+escapeHtml(d.cardTheme||'navy')+'"><div class="accent"></div>'+logo+title+address+'<div class="body"><div class="details">'+details+'</div><div class="photo-slot">'+photo+'</div></div><div class="footer">'+escapeHtml(labels.footer)+'</div></div>';
+  const themeMap={navy:'navy',royal:'blue',green:'green',maroon:'purple',minimal:'blue',custom:'navy'},theme=d.cardTheme||themeMap[designer.theme]||'navy';
+  const logoHtml=logo?'<img class="school-logo" src="'+escapeHtml(logo)+'" alt="">':'';
+  const primary=designer.primary||'#1d3b63',accent=designer.accent||'#c58a35',textColor=designer.text||'#172b4d';
+  const customStyle=designer.theme==='custom'?'--sid-primary:'+primary+';--sid-accent:'+accent+';--sid-text:'+textColor+';':'';
+  return '<div class="print-card '+orientation+' theme-'+escapeHtml(theme)+' '+(designer.theme==='custom'?'sid-designer-custom':'')+'" style="'+customStyle+'"><div class="accent"></div>'+logoHtml+title+address+'<div class="body"><div class="details">'+details+'</div><div class="photo-slot">'+photo+'</div></div>'+sidDesignerExtrasHTML(d,designer)+'<div class="footer">'+escapeHtml(labels.footer)+'</div></div>';
  }
  function printableCardHTML(d,useCurrent=false){
   const design=getCardDesign(d,useCurrent);

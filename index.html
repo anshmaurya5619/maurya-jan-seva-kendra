@@ -2017,7 +2017,7 @@ async function addSchool(){
   const design=getCardDesign(d),designer=design.designer||{},orientation=design.orientation,labels=cardLabels(designer.language&&designer.language!=='auto'?designer.language:d.language);
   const validColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v):f;
   const wc=designer.wordColors||{},schoolColor=validColor(wc.schoolName,designer.primary||'#203f86'),studentColor=validColor(wc.studentName,designer.text||'#172b4d'),classColor=validColor(wc.classRoll,designer.primary||'#203f86'),labelColor=validColor(wc.label,'#526176'),detailColor=validColor(wc.detail,designer.text||'#172b4d'),addressColor=validColor(wc.studentAddress,'#526176');
-  const sizeMap={xs:'5.5pt',sm:'6pt',md:'7pt',lg:'8pt',xl:'9pt'},schoolSize=sizeMap[designer.schoolNameSize]||'9pt',studentSize=sizeMap[designer.studentNameSize]||'8pt';
+  const sizeMap={xs:'5.5pt',sm:'6pt',md:'7pt',lg:'8pt',xl:'9pt'},detailSize={xs:'5.5pt',sm:'6pt',md:'6.4pt',lg:'7.2pt',xl:'8pt'}[designer.studentNameSize]||'6.4pt',schoolSize=sizeMap[designer.schoolNameSize]||'9pt',studentSize=sizeMap[designer.studentNameSize]||'8pt';
   const extraBold=designer.extraBold?'font-weight:900;':'',multi=designer.multiColor?'background:linear-gradient(90deg,#dc3545,#e59a22,#16865c,#2458c5,#8b3ab4);-webkit-background-clip:text;background-clip:text;color:transparent;':'';
   const row=(key,value)=>String(value||'').trim()?'<div class="sid-field-row sid-field-'+key+'"><b class="sid-field-label" style="color:'+labelColor+'">'+escapeHtml(labels[key])+':</b> <span class="sid-field-value" style="color:'+(key==='studentName'?studentColor:['className','section','rollNumber'].includes(key)?classColor:key==='studentAddress'?addressColor:detailColor)+';'+(key==='studentName'?'font-size:'+studentSize+';'+extraBold+multi:'')+'">'+escapeHtml(value)+'</span></div>':'';
   const logo=d.schoolLogo||designer.logo||'';
@@ -2033,7 +2033,7 @@ async function addSchool(){
   const customStyle='--sid-primary:'+primary+';--sid-accent:'+accent+';--sid-text:'+textColor+';--sid-banner:'+banner+';--sid-footer:'+footer+';--sid-border:'+border+';border:'+borderWidth+' '+borderStyle+' '+border+';';
   const cardMode=designer.templateMode==='modern'?'sid-template-modern':designer.templateMode==='simple'?'sid-template-simple':'sid-template-classic';
   const crop=designer.cropMarks!==false?'<span class="sid-crop-marks" aria-hidden="true"></span>':'';
-  return '<div class="print-card '+orientation+' theme-'+escapeHtml(theme)+' sid-rich-design '+cardMode+' '+(designer.theme==='custom'?'sid-designer-custom':'')+'" style="'+customStyle+'"><div class="accent" style="background:'+banner+'"></div>'+logoHtml+title+address+'<div class="body"><div class="details" style="--sid-label-color:'+labelColor+';--sid-detail-color:'+detailColor+'"><div class="sid-details-content">'+details+'</div></div><div class="photo-slot" style="border-color:'+border+'">'+photo+'</div></div>'+sidDesignerExtrasHTML(d,designer)+'<div class="footer" style="background:'+footer+'">'+escapeHtml(labels.footer)+'</div>'+crop+'</div>';
+  return '<div class="print-card '+orientation+' theme-'+escapeHtml(theme)+' sid-rich-design '+cardMode+' '+(designer.theme==='custom'?'sid-designer-custom':'')+'" style="'+customStyle+'"><div class="accent" style="background:'+banner+'"></div>'+logoHtml+title+address+'<div class="body"><div class="details" style="font-size:'+detailSize+';--sid-label-color:'+labelColor+';--sid-detail-color:'+detailColor+'"><div class="sid-details-content">'+details+'</div></div><div class="photo-slot" style="border-color:'+border+'">'+photo+'</div></div>'+sidDesignerExtrasHTML(d,designer)+'<div class="footer" style="background:'+footer+'">'+escapeHtml(labels.footer)+'</div>'+crop+'</div>';
  }
  function printableCardHTML(d,useCurrent=false){
   const design=getCardDesign(d,useCurrent),designer=design.designer||{},themeMap={navy:'navy',royal:'blue',green:'green',maroon:'purple',minimal:'blue',custom:'navy'};
@@ -2409,6 +2409,10 @@ async function loadSchoolIdCardHistory(){
   const sizeMap={xs:'.88em',sm:'.96em',md:'1em',lg:'1.12em',xl:'1.25em'};
   card.classList.toggle('multi-color',d.multiColor);card.classList.toggle('extra-bold',d.extraBold);
   card.classList.remove('template-modern','template-simple');card.classList.add(d.templateMode==='modern'?'template-modern':d.templateMode==='simple'?'template-simple':'template-classic');
+  card.style.backgroundImage=d.templateMode==='uploaded'&&cardTemplates[d.orientation]?'url("'+cardTemplates[d.orientation]+'")':'';
+  card.style.backgroundSize='100% 100%';card.style.backgroundPosition='center';card.style.backgroundRepeat='no-repeat';
+  const detailFont={xs:'7px',sm:'7.5px',md:'8.2px',lg:'9px',xl:'10px'};card.querySelector('.sid-d-details').style.fontSize=detailFont[d.studentNameSize]||'8.2px';
+
   card.style.setProperty('--sid-banner',d.banner);card.style.setProperty('--sid-footer',d.footer);card.style.setProperty('--sid-border',d.borderColor);
   card.style.setProperty('--sid-school-name',d.wordColors.schoolName);card.style.setProperty('--sid-student-name',d.wordColors.studentName);card.style.setProperty('--sid-class-roll',d.wordColors.classRoll);card.style.setProperty('--sid-label',d.wordColors.label);card.style.setProperty('--sid-detail',d.wordColors.detail);card.style.setProperty('--sid-student-address',d.wordColors.studentAddress);
   card.style.setProperty('--sid-school-size',sizeMap[d.schoolNameSize]||'1.1em');card.style.setProperty('--sid-student-size',sizeMap[d.studentNameSize]||'1.35em');

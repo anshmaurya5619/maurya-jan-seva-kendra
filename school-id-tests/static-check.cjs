@@ -91,7 +91,66 @@ assert.ok(html.includes('sidDesignerSave') && html.includes('wordColors:colors')
 assert.ok(html.includes('sid-field-studentName') && html.includes('sid-rich-design') && html.includes('sid-crop-marks'), 'Saved typography, word colors and crop marks must reach generated cards');
 assert.ok(html.includes('sidDesignerPreviewPrincipal') && html.includes('sidDesignerPreviewSession'), 'Principal name, designation and academic year must appear in live designer preview');
 assert.ok(rules.includes("'templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'"), 'Firestore must permit the complete designer settings');
-assert.ok(rules.includes("wordColors.schoolName.matches('^#[0-9A-Fa-f]{6}')") && rules.includes("studentNameSize in ['xs','sm','md','lg','xl']"), 'Firestore must validate color and font settings');
+assert.ok(rules.includes("wordColors.schoolName.matches('^#[0-9A-Fa-f]{6} && rules.includes("studentNameSize in ['xs','sm','md','lg','xl']"), 'Firestore must validate color and font settings');
+assert.ok(rules.includes('match /cscKendraLinks/{linkId}'), 'Multi-link CSC rules must be present');
+assert.ok(rules.includes('match /history/{historyId}'), 'Immutable school and website history rules must be present');
+assert.ok(schoolRules.includes("request.resource.data.schoolId is string"), 'Cards should be associated with a school');
+assert.equal(schoolRules.includes('request.resource.data.studentName.size() > 0'), false, 'Student name must be optional');
+assert.equal(schoolRules.includes('request.resource.data.schoolName.size() > 0'), false, 'School name must be optional');
+assert.ok(schoolRules.includes('allow delete: if admin() && resource.data.deleted == true;'), 'Only admins may permanently delete already soft-deleted cards');
+assert.ok(rules.includes('match /{document=**} { allow read, write: if false; }'), 'Default-deny rule must remain');
+
+assert.ok(html.includes("createdAtLocal:createdAtLocal"), 'Bill creation must persist the already-serialized local ISO timestamp');
+assert.ok(html.includes('function dateInputValue()') && !html.includes("new Date().toLocaleDateString('en-CA')"), 'HTML date inputs must use a stable YYYY-MM-DD date in India time');
+assert.ok(html.includes('function storedDateKey(value)') && html.includes('return storedDateKey(b.billDate)'), 'Legacy bill dates in DD/MM/YYYY format must be normalized without inventing missing dates');
+assert.equal(html.includes('createdAtLocal.toISOString()'), false, 'Do not call toISOString on the local ISO timestamp string');
+assert.ok(html.includes("तारीख: '+date+' · समय (IST): '+time"), 'Bill lists must show explicit full date and time');
+assert.ok(html.includes("activityDateTime(b.createdAt)||activityDateTime(b.createdAtLocal)"), 'Activity and receipt views must fall back to the local timestamp');
+assert.ok(html.includes('id="sidCardTopColor"') && html.includes('id="sidCardBottomColor"'), 'School ID cards must support independent top/bottom colors');
+assert.ok(schoolRules.includes("'cardTopColor','cardBottomColor'"), 'Firestore rules must allow custom card colors');
+assert.ok(rules.includes("'createdAtLocal'"), 'Firestore rules must allow the local bill timestamp');
+
+
+const storedDateSource = html.match(/function storedDateKey\(value\)\{[^\n]*\}/)?.[0];
+assert.ok(storedDateSource, 'Date normalization helper must be present');
+const storedDateKey = new Function(storedDateSource + '; return storedDateKey;')();
+assert.equal(storedDateKey('2026-10-20'), '2026-10-20');
+assert.equal(storedDateKey('20/10/2026'), '2026-10-20');
+assert.equal(storedDateKey('31-02-2026'), '');
+assert.equal(storedDateKey('20'), '', 'Do not invent month/year when an old bill only has a day number');
+
+console.log('PASS: School ID static checks');
+)") && rules.includes("studentNameSize in ['xs','sm','md','lg','xl']"), 'Firestore must validate color and font settings');
+
+assert.ok(rules.includes('match /cscKendraLinks/{linkId}'), 'Multi-link CSC rules must be present');
+assert.ok(rules.includes('match /history/{historyId}'), 'Immutable school and website history rules must be present');
+assert.ok(schoolRules.includes("request.resource.data.schoolId is string"), 'Cards should be associated with a school');
+assert.equal(schoolRules.includes('request.resource.data.studentName.size() > 0'), false, 'Student name must be optional');
+assert.equal(schoolRules.includes('request.resource.data.schoolName.size() > 0'), false, 'School name must be optional');
+assert.ok(schoolRules.includes('allow delete: if admin() && resource.data.deleted == true;'), 'Only admins may permanently delete already soft-deleted cards');
+assert.ok(rules.includes('match /{document=**} { allow read, write: if false; }'), 'Default-deny rule must remain');
+
+assert.ok(html.includes("createdAtLocal:createdAtLocal"), 'Bill creation must persist the already-serialized local ISO timestamp');
+assert.ok(html.includes('function dateInputValue()') && !html.includes("new Date().toLocaleDateString('en-CA')"), 'HTML date inputs must use a stable YYYY-MM-DD date in India time');
+assert.ok(html.includes('function storedDateKey(value)') && html.includes('return storedDateKey(b.billDate)'), 'Legacy bill dates in DD/MM/YYYY format must be normalized without inventing missing dates');
+assert.equal(html.includes('createdAtLocal.toISOString()'), false, 'Do not call toISOString on the local ISO timestamp string');
+assert.ok(html.includes("तारीख: '+date+' · समय (IST): '+time"), 'Bill lists must show explicit full date and time');
+assert.ok(html.includes("activityDateTime(b.createdAt)||activityDateTime(b.createdAtLocal)"), 'Activity and receipt views must fall back to the local timestamp');
+assert.ok(html.includes('id="sidCardTopColor"') && html.includes('id="sidCardBottomColor"'), 'School ID cards must support independent top/bottom colors');
+assert.ok(schoolRules.includes("'cardTopColor','cardBottomColor'"), 'Firestore rules must allow custom card colors');
+assert.ok(rules.includes("'createdAtLocal'"), 'Firestore rules must allow the local bill timestamp');
+
+
+const storedDateSource = html.match(/function storedDateKey\(value\)\{[^\n]*\}/)?.[0];
+assert.ok(storedDateSource, 'Date normalization helper must be present');
+const storedDateKey = new Function(storedDateSource + '; return storedDateKey;')();
+assert.equal(storedDateKey('2026-10-20'), '2026-10-20');
+assert.equal(storedDateKey('20/10/2026'), '2026-10-20');
+assert.equal(storedDateKey('31-02-2026'), '');
+assert.equal(storedDateKey('20'), '', 'Do not invent month/year when an old bill only has a day number');
+
+console.log('PASS: School ID static checks');
+)") && rules.includes("studentNameSize in ['xs','sm','md','lg','xl']"), 'Firestore must validate color and font settings');
 assert.ok(rules.includes('match /cscKendraLinks/{linkId}'), 'Multi-link CSC rules must be present');
 assert.ok(rules.includes('match /history/{historyId}'), 'Immutable school and website history rules must be present');
 assert.ok(schoolRules.includes("request.resource.data.schoolId is string"), 'Cards should be associated with a school');

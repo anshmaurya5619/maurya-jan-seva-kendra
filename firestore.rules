@@ -333,29 +333,7 @@ service cloud.firestore {
           && request.resource.data.idCardDesigner.font in ['small','medium','large']
           && request.resource.data.idCardDesigner.bold is bool
           && (!('templateMode' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.templateMode in ['classic','modern','simple','uploaded'])
-          && (!('academicYear' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.academicYear is string && request.resource.data.idCardDesigner.academicYear.size() <= 20))
-          && (!('principalName' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.principalName is string && request.resource.data.idCardDesigner.principalName.size() <= 100))
-          && (!('principalTitle' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.principalTitle is string && request.resource.data.idCardDesigner.principalTitle.size() <= 80))
-          && (!('schoolNameSize' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.schoolNameSize in ['xs','sm','md','lg','xl'])
-          && (!('studentNameSize' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.studentNameSize in ['xs','sm','md','lg','xl'])
-          && (!('extraBold' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.extraBold is bool)
-          && (!('multiColor' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.multiColor is bool)
-          && (!('cropMarks' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.cropMarks is bool)
-          && (!('border' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.border in ['navy','maroon','emerald','black','minimal'])
-          && (!('banner' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.banner is string && request.resource.data.idCardDesigner.banner.size() == 7))
-          && (!('footer' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.footer is string && request.resource.data.idCardDesigner.footer.size() == 7))
-          && (!('borderColor' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.borderColor is string && request.resource.data.idCardDesigner.borderColor.size() == 7))
-          && (!('wordColors' in request.resource.data.idCardDesigner) || (
-            request.resource.data.idCardDesigner.wordColors is map
-            && request.resource.data.idCardDesigner.wordColors.keys().hasOnly(['schoolName','studentName','classRoll','label','detail','studentAddress'])
-            && request.resource.data.idCardDesigner.wordColors.keys().hasAll(['schoolName','studentName','classRoll','label','detail','studentAddress'])
-            && request.resource.data.idCardDesigner.wordColors.schoolName is string && request.resource.data.idCardDesigner.wordColors.schoolName.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.studentName is string && request.resource.data.idCardDesigner.wordColors.studentName.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.classRoll is string && request.resource.data.idCardDesigner.wordColors.classRoll.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.label is string && request.resource.data.idCardDesigner.wordColors.label.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.detail is string && request.resource.data.idCardDesigner.wordColors.detail.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.studentAddress is string && request.resource.data.idCardDesigner.wordColors.studentAddress.size() == 7
-          ))
+          && (!('wordColors' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.wordColors is map)
         ))
         && request.resource.data.createdByUid == request.auth.uid
         && request.resource.data.createdByName is string
@@ -410,29 +388,7 @@ service cloud.firestore {
           && request.resource.data.idCardDesigner.font in ['small','medium','large']
           && request.resource.data.idCardDesigner.bold is bool
           && (!('templateMode' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.templateMode in ['classic','modern','simple','uploaded'])
-          && (!('academicYear' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.academicYear is string && request.resource.data.idCardDesigner.academicYear.size() <= 20))
-          && (!('principalName' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.principalName is string && request.resource.data.idCardDesigner.principalName.size() <= 100))
-          && (!('principalTitle' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.principalTitle is string && request.resource.data.idCardDesigner.principalTitle.size() <= 80))
-          && (!('schoolNameSize' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.schoolNameSize in ['xs','sm','md','lg','xl'])
-          && (!('studentNameSize' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.studentNameSize in ['xs','sm','md','lg','xl'])
-          && (!('extraBold' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.extraBold is bool)
-          && (!('multiColor' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.multiColor is bool)
-          && (!('cropMarks' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.cropMarks is bool)
-          && (!('border' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.border in ['navy','maroon','emerald','black','minimal'])
-          && (!('banner' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.banner is string && request.resource.data.idCardDesigner.banner.size() == 7))
-          && (!('footer' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.footer is string && request.resource.data.idCardDesigner.footer.size() == 7))
-          && (!('borderColor' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.borderColor is string && request.resource.data.idCardDesigner.borderColor.size() == 7))
-          && (!('wordColors' in request.resource.data.idCardDesigner) || (
-            request.resource.data.idCardDesigner.wordColors is map
-            && request.resource.data.idCardDesigner.wordColors.keys().hasOnly(['schoolName','studentName','classRoll','label','detail','studentAddress'])
-            && request.resource.data.idCardDesigner.wordColors.keys().hasAll(['schoolName','studentName','classRoll','label','detail','studentAddress'])
-            && request.resource.data.idCardDesigner.wordColors.schoolName is string && request.resource.data.idCardDesigner.wordColors.schoolName.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.studentName is string && request.resource.data.idCardDesigner.wordColors.studentName.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.classRoll is string && request.resource.data.idCardDesigner.wordColors.classRoll.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.label is string && request.resource.data.idCardDesigner.wordColors.label.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.detail is string && request.resource.data.idCardDesigner.wordColors.detail.size() == 7
-            && request.resource.data.idCardDesigner.wordColors.studentAddress is string && request.resource.data.idCardDesigner.wordColors.studentAddress.size() == 7
-          ))
+          && (!('wordColors' in request.resource.data.idCardDesigner) || request.resource.data.idCardDesigner.wordColors is map)
         ))
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedByUid == request.auth.uid

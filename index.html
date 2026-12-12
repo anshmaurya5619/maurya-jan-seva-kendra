@@ -2625,3 +2625,163 @@ async function loadSchoolIdCardHistory(){
 </style>
 
 </body></html>
+
+
+<style id="mjk-unified-school-id-card-styles">
+/* Unified School ID Card workspace. Scoped to the ID-card module only. */
+#page-school-id-studio{background:#f7f9fc;color:#172b4d;border:1px solid #e3eaf3;border-radius:18px;padding:clamp(12px,2vw,22px);min-width:0;overflow:hidden}
+#page-school-id-studio .sid-studio-head{align-items:center;margin-bottom:16px}
+#page-school-id-studio .sid-studio-head h2{color:#172b4d;margin:3px 0 6px}
+#page-school-id-studio .sid-studio-head .muted{color:#64748b}
+#page-school-id-studio .sid-studio-tabs{display:flex;flex-wrap:wrap;gap:8px;overflow:visible;border-bottom:1px solid #dce4ef;padding:8px 0 13px;margin:12px 0 16px}
+#page-school-id-studio .sid-studio-tabs button{background:#fff;color:#334155;border:1px solid #d7e0eb;border-radius:11px;padding:10px 14px;font-weight:650;white-space:normal;line-height:1.35;transition:background .25s ease,border-color .25s ease,transform .25s ease}
+#page-school-id-studio .sid-studio-tabs button.active{background:#203f86;color:#fff;border-color:#203f86;box-shadow:0 4px 12px #203f8620}
+#page-school-id-studio .sid-studio-tabs button:active{transform:translateY(1px)}
+#page-school-id-studio .sid-studio-panel{display:grid;gap:14px;min-width:0;animation:sidStudioPanelIn .35s ease both}
+#page-school-id-studio .sid-studio-card,
+#page-school-id-studio #page-school-cards>.panel,
+#page-school-id-studio #page-school-card-history>.card{background:#fff;color:#172b4d;border:1px solid #e0e7f0;border-radius:15px;box-shadow:0 5px 18px #172b4d0a;padding:clamp(12px,2vw,20px);min-width:0}
+#page-school-id-studio .sid-studio-card h3,
+#page-school-id-studio #page-school-cards h2,
+#page-school-id-studio #page-school-card-history h2{color:#203f86}
+#page-school-id-studio .sid-studio-card .muted,
+#page-school-id-studio #page-school-cards .muted,
+#page-school-id-studio #page-school-card-history .muted{color:#64748b}
+#page-school-id-studio .sid-studio-school-filter{max-width:520px;margin:10px 0}
+#page-school-id-studio input:not([type=checkbox]):not([type=color]),
+#page-school-id-studio select,#page-school-id-studio textarea{background:#fff;color:#172b4d;border:1px solid #cbd5e1;border-radius:9px;max-width:100%;min-width:0}
+#page-school-id-studio label{color:#334155;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+#page-school-id-studio #schoolIdList{overflow-x:auto}
+#page-school-id-studio .sid-studio-stats article{background:#fff;border:1px solid #e0e7f0;box-shadow:none}
+#page-school-id-studio #page-school-id-designer{display:block;background:transparent;color:#172b4d;padding:0;border:0;box-shadow:none;min-width:0}
+#page-school-id-studio #page-school-id-designer .sid-designer-grid{grid-template-columns:minmax(0,1fr) minmax(260px,.85fr)}
+#page-school-id-studio #page-school-id-designer .sid-designer-card{background:#fff;color:#172b4d;border:1px solid #e0e7f0;box-shadow:0 4px 15px #172b4d0a}
+#page-school-id-studio #page-school-id-designer .sid-designer-card h4{color:#203f86}
+#page-school-id-studio #page-school-id-designer .sid-designer-card label{color:#334155}
+#page-school-id-studio #page-school-id-designer .sid-designer-card input:not([type=checkbox]):not([type=color]),
+#page-school-id-studio #page-school-id-designer .sid-designer-card select{background:#fff;color:#172b4d}
+#page-school-id-studio #page-school-id-designer .sid-designer-stage{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:14px}
+#page-school-id-studio #page-school-id-designer .sid-designer-preview-head{color:#172b4d}
+#page-school-id-studio #page-school-id-designer .sid-designer-preview-head .muted{color:#64748b}
+#page-school-id-studio #page-school-id-designer .sid-designer-notice{overflow-wrap:anywhere}
+#page-school-id-studio .sid-studio-school-filter select{width:100%;min-height:42px;padding:9px 12px}
+#page-school-id-studio .sid-studio-head .sid-studio-actions{flex-wrap:wrap}
+#page-school-id-studio .sid-studio-head .sid-studio-actions button{white-space:normal}
+@keyframes sidStudioPanelIn{from{opacity:.78;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){
+ #page-school-id-studio #page-school-id-designer .sid-designer-grid{grid-template-columns:minmax(0,1fr)}
+ #page-school-id-studio #page-school-id-designer .sid-designer-preview-wrap{position:static}
+}
+@media(max-width:560px){
+ #page-school-id-studio{padding:10px;border-radius:12px}
+ #page-school-id-studio .sid-studio-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page-school-id-studio .sid-studio-tabs button{min-width:0;padding:10px 8px;font-size:12px}
+ #page-school-id-studio .sid-studio-head .sid-studio-actions{width:100%}
+ #page-school-id-studio .sid-studio-head .sid-studio-actions button{flex:1 1 130px}
+ #page-school-id-studio #page-school-id-designer .sid-designer-upload-row{grid-template-columns:minmax(0,1fr)}
+ #page-school-id-studio #page-school-id-designer .sid-designer-colors{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#dashboardStats:has(~ #page-school-id-studio:not(.hidden)){display:none!important}
+</style>
+<script id="mjk-unified-school-id-card-system">
+(function(){
+ function initUnifiedSchoolId(){
+  const studio=document.getElementById('page-school-id-studio');
+  const recordsPage=document.getElementById('page-school-cards');
+  const designerPage=document.getElementById('page-school-id-designer');
+  const historyPage=document.getElementById('page-school-card-history');
+  if(!studio||!recordsPage||!designerPage||!historyPage||studio.dataset.unified==='1')return;
+  studio.dataset.unified='1';
+  const tabBar=studio.querySelector('.sid-studio-tabs');
+  const oldOverview=studio.querySelector('[data-sid-studio-panel="overview"]');
+  const recordsPanel=document.createElement('section');
+  recordsPanel.className='sid-studio-panel';recordsPanel.dataset.sidStudioPanel='records';
+  const designPanel=document.createElement('section');
+  designPanel.className='sid-studio-panel hidden';designPanel.dataset.sidStudioPanel='design';
+  const historyPanel=document.createElement('section');
+  historyPanel.className='sid-studio-panel hidden';historyPanel.dataset.sidStudioPanel='history';
+  const recordsContent=recordsPage.querySelector(':scope > .panel');
+  const historyContent=historyPage.querySelector(':scope > .card');
+  if(recordsContent)recordsPanel.appendChild(recordsContent);
+  designerPage.classList.remove('page','hidden');
+  designerPage.classList.add('sid-studio-designer');
+  designPanel.appendChild(designerPage);
+  if(historyContent)historyPanel.appendChild(historyContent);
+  if(oldOverview)oldOverview.replaceWith(recordsPanel);
+  else studio.insertBefore(recordsPanel,tabBar.nextSibling);
+  const dataPanel=studio.querySelector('[data-sid-studio-panel="data"]');
+  const photosPanel=studio.querySelector('[data-sid-studio-panel="photos"]');
+  const printPanel=studio.querySelector('[data-sid-studio-panel="print"]');
+  const addTab=(key,label,first=false)=>{
+   const b=document.createElement('button');b.type='button';b.dataset.sidStudioTab=key;b.textContent=label;
+   if(first)b.classList.add('active');tabBar.appendChild(b);return b;
+  };
+  tabBar.replaceChildren();
+  addTab('records','👩‍🎓 विद्यार्थी रिकॉर्ड',true);
+  addTab('design','🎨 स्कूल कार्ड डिजाइन');
+  addTab('history','📚 ID Card इतिहास');
+  addTab('data','📊 Excel / CSV');
+  addTab('photos','📷 Bulk Photo');
+  addTab('print','🖨️ Print & PDF');
+  tabBar.setAttribute('aria-label','School ID Card के सभी विकल्प');
+  const panels=[recordsPanel,designPanel,historyPanel,dataPanel,photosPanel,printPanel].filter(Boolean);
+  function openTab(key,scroll=true){
+   panels.forEach(p=>p.classList.toggle('hidden',p.dataset.sidStudioPanel!==key));
+   tabBar.querySelectorAll('[data-sid-studio-tab]').forEach(b=>b.classList.toggle('active',b.dataset.sidStudioTab===key));
+   if(key==='design'&&window.loadSchoolIdDesigner)window.loadSchoolIdDesigner();
+   if(key==='history'&&window.loadSchoolIdCardHistory)window.loadSchoolIdCardHistory();
+   if(scroll)studio.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  tabBar.addEventListener('click',e=>{
+   const b=e.target.closest('[data-sid-studio-tab]');if(!b)return;
+   openTab(b.dataset.sidStudioTab,false);
+  });
+  studio.querySelectorAll('[data-go="school-cards"]').forEach(b=>{b.dataset.go='school-id-studio';b.dataset.sidOpenTab='records'});
+  studio.querySelectorAll('[data-go="school-id-designer"]').forEach(b=>{b.dataset.go='school-id-studio';b.dataset.sidOpenTab='design'});
+  studio.querySelectorAll('[data-go="school-card-history"]').forEach(b=>{b.dataset.go='school-id-studio';b.dataset.sidOpenTab='history'});
+  const studioNav=document.getElementById('schoolIdStudioNav');
+  if(studioNav){studioNav.textContent='🪪 School ID Card';studioNav.setAttribute('aria-label','School ID Card पूरा सिस्टम');}
+  ['school-cards','school-id-designer','school-card-history'].forEach(page=>{
+   const nav=document.querySelector('.sidebar [data-page="'+page+'"]');if(nav)nav.remove();
+  });
+  const oldTitle='ID Card Studio';
+  const originalShow=window.showPage;
+  if(typeof originalShow==='function'){
+   window.showPage=function(page){
+    const map={'school-cards':'records','school-id-designer':'design','school-card-history':'history'};
+    if(map[page]){
+     originalShow('school-id-studio');
+     const title=document.getElementById('pageTitle');if(title)title.textContent='School ID Card';
+     openTab(map[page],false);return;
+    }
+    originalShow(page);
+    if(page==='school-id-studio'){
+     const title=document.getElementById('pageTitle');if(title)title.textContent='School ID Card';
+     openTab('records',false);
+    }
+   };
+  }
+  studio.querySelectorAll('[data-go="school-id-studio"]').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.sidOpenTab||'records',false)));
+  const schoolFilter=document.getElementById('sidStudioSchoolSelect');
+  if(schoolFilter){
+   schoolFilter.addEventListener('change',()=>{
+    const dselect=document.getElementById('sidDesignerSchoolSelect');
+    if(dselect){dselect.value=schoolFilter.value;dselect.dispatchEvent(new Event('change',{bubbles:true}));}
+   });
+  }
+  const designerSchool=document.getElementById('sidDesignerSchoolSelect');
+  if(designerSchool){
+   designerSchool.addEventListener('change',()=>{
+    if(schoolFilter)schoolFilter.value=designerSchool.value;
+   });
+  }
+  openTab('records',false);
+  const pageTitle=document.getElementById('pageTitle');
+  if(pageTitle&&document.getElementById('page-school-id-studio').classList.contains('hidden')===false)pageTitle.textContent='School ID Card';
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initUnifiedSchoolId,{once:true});
+ else initUnifiedSchoolId();
+})();
+</script>
+
+</body></html>

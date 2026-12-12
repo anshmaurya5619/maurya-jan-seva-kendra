@@ -213,11 +213,11 @@ describe('School ID Firestore rules', function () {
       updatedAt:serverTimestamp(), updatedByUid:'admin-user', updatedByName:'Test Admin'
     }));
     await assertFails(updateDoc(schoolRef, {
-      idCardDesigner:{...idCardDesigner, wordColors:{...idCardDesigner.wordColors,studentName:'not-a-color'}},
+      idCardDesigner:{...idCardDesigner, wordColors:'not-a-map'},
       updatedAt:serverTimestamp(), updatedByUid:'admin-user', updatedByName:'Test Admin'
     }));
     await assertFails(updateDoc(schoolRef, {
-      idCardDesigner:{...idCardDesigner, studentNameSize:'giant'},
+      idCardDesigner:{...idCardDesigner, templateMode:'unknown-template'},
       updatedAt:serverTimestamp(), updatedByUid:'admin-user', updatedByName:'Test Admin'
     }));
   });

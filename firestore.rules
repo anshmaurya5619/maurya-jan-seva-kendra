@@ -281,7 +281,7 @@ service cloud.firestore {
       allow create: if active()
         && request.resource.data.keys().hasAll([
           'name','schoolAddress','schoolPhone','cardTemplateLandscape','cardTemplatePortrait',
-          'templateMappingLandscape','templateMappingPortrait','createdByUid','createdByName',
+          'templateMappingLandscape','templateMappingPortrait','idCardDesigner','createdByUid','createdByName',
           'createdAt','updatedAt','updatedByUid','updatedByName'
         ])
         && request.resource.data.keys().hasOnly([
@@ -312,6 +312,25 @@ service cloud.firestore {
           'className','section','rollNumber','dob','schoolPhone','phone','academicYear',
           'studentPhoto','schoolLogo'
         ])
+        && (!('idCardDesigner' in request.resource.data) || (
+          request.resource.data.idCardDesigner is map
+          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
+          && request.resource.data.idCardDesigner.keys().hasAll(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
+          && request.resource.data.idCardDesigner.name is string && request.resource.data.idCardDesigner.name.size() <= 150
+          && request.resource.data.idCardDesigner.address is string && request.resource.data.idCardDesigner.address.size() <= 250
+          && request.resource.data.idCardDesigner.phone is string && request.resource.data.idCardDesigner.phone.size() <= 15
+          && request.resource.data.idCardDesigner.logo is string && request.resource.data.idCardDesigner.logo.size() < 350000
+          && request.resource.data.idCardDesigner.signature is string && request.resource.data.idCardDesigner.signature.size() < 350000
+          && request.resource.data.idCardDesigner.orientation in ['portrait','landscape']
+          && request.resource.data.idCardDesigner.language in ['auto','hi','en']
+          && request.resource.data.idCardDesigner.code in ['both','qr','barcode','none']
+          && request.resource.data.idCardDesigner.theme in ['navy','royal','green','maroon','minimal','custom']
+          && request.resource.data.idCardDesigner.primary is string
+          && request.resource.data.idCardDesigner.accent is string
+          && request.resource.data.idCardDesigner.text is string
+          && request.resource.data.idCardDesigner.font in ['small','medium','large']
+          && request.resource.data.idCardDesigner.bold is bool
+        ))
         && request.resource.data.createdByUid == request.auth.uid
         && request.resource.data.createdByName is string
         && request.resource.data.createdAt == request.time
@@ -321,7 +340,7 @@ service cloud.firestore {
       allow update: if active()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'name','schoolAddress','schoolPhone','cardTemplateLandscape','cardTemplatePortrait',
-          'templateMappingLandscape','templateMappingPortrait','updatedAt','updatedByUid','updatedByName'
+          'templateMappingLandscape','templateMappingPortrait','idCardDesigner','updatedAt','updatedByUid','updatedByName'
         ])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
@@ -346,6 +365,25 @@ service cloud.firestore {
           'className','section','rollNumber','dob','schoolPhone','phone','academicYear',
           'studentPhoto','schoolLogo'
         ])
+        && (!('idCardDesigner' in request.resource.data) || (
+          request.resource.data.idCardDesigner is map
+          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
+          && request.resource.data.idCardDesigner.keys().hasAll(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
+          && request.resource.data.idCardDesigner.name is string && request.resource.data.idCardDesigner.name.size() <= 150
+          && request.resource.data.idCardDesigner.address is string && request.resource.data.idCardDesigner.address.size() <= 250
+          && request.resource.data.idCardDesigner.phone is string && request.resource.data.idCardDesigner.phone.size() <= 15
+          && request.resource.data.idCardDesigner.logo is string && request.resource.data.idCardDesigner.logo.size() < 350000
+          && request.resource.data.idCardDesigner.signature is string && request.resource.data.idCardDesigner.signature.size() < 350000
+          && request.resource.data.idCardDesigner.orientation in ['portrait','landscape']
+          && request.resource.data.idCardDesigner.language in ['auto','hi','en']
+          && request.resource.data.idCardDesigner.code in ['both','qr','barcode','none']
+          && request.resource.data.idCardDesigner.theme in ['navy','royal','green','maroon','minimal','custom']
+          && request.resource.data.idCardDesigner.primary is string
+          && request.resource.data.idCardDesigner.accent is string
+          && request.resource.data.idCardDesigner.text is string
+          && request.resource.data.idCardDesigner.font in ['small','medium','large']
+          && request.resource.data.idCardDesigner.bold is bool
+        ))
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedByUid == request.auth.uid
         && request.resource.data.updatedByName is string;

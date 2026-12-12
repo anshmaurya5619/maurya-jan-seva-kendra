@@ -76,6 +76,14 @@ assert.ok(script.includes('await w.document.fonts.ready'), 'Print should wait fo
 assert.ok(script.includes('img.decode'), 'Print should wait for images');
 
 const schoolRules = getBetween(rules, 'match /schoolIdCards/{cardId}', '// MJK_SCHOOL_ID_SCHOOL_REGISTRY_V1');
+assert.ok(html.includes('id="sidOpenLogoCamera"') && html.includes("openStudentCamera('logo')"), 'School logo must have its own camera capture action');
+assert.ok(html.includes("studentCameraTarget==='logo'") && html.includes("schoolLogo=data"), 'Camera capture must write to the selected student-photo or school-logo target');
+assert.ok(html.includes('xlsx@0.18.5') && html.includes('accept=".csv,.xlsx,.xls'), 'Excel XLSX/XLS and CSV import must be available');
+assert.ok(html.includes('function sidStudioExportXlsx()') && html.includes("XLSX.writeFile(wb,'school-student-records.xlsx')"), 'Excel export must create a real XLSX workbook');
+assert.ok(html.includes('id="sidStudioBackup"') && html.includes('id="sidStudioRestore"') && html.includes("format:'MJK-SCHOOL-ID-BACKUP'"), 'School ID JSON backup and validated restore controls must exist');
+assert.ok(html.includes('एक बार में अधिकतम 1,000 रिकॉर्ड Restore') && html.includes('एक बार में अधिकतम 1,000 विद्यार्थी Import') && html.includes('एक बार में अधिकतम 1,000 कार्ड Print/PDF'), 'Bulk operations must be capped at 1,000 records/cards per batch');
+assert.ok(html.includes("JSON.parse((await file.text()).replace(/^\\uFEFF/,''))"), 'JSON backup restore must safely handle UTF-8 BOM');
+
 assert.ok(rules.includes('match /schoolIdSchools/{schoolId}'), 'School registry rules must be present');
 for (const id of [
   'sidDesignerTemplateMode','sidDesignerTemplateFile','sidDesignerAcademicYear',

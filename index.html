@@ -2590,3 +2590,122 @@ async function loadSchoolIdCardHistory(){
  obs.observe(document.body,{subtree:true,childList:true});
 })();</script>
 </body></html>
+
+
+<style id="mjk-id-designer-mobile-polish">
+/* Scoped exclusively to the ID Card Designer; billing and other pages are untouched. */
+#page-school-id-designer,#page-school-id-designer *{box-sizing:border-box}
+#page-school-id-designer{width:100%;max-width:100%;min-width:0;overflow-x:clip;color:#172b4d}
+#page-school-id-designer .field{min-width:0;width:100%;margin:0 0 14px}
+#page-school-id-designer label{display:block;color:#26364d!important;font-size:13px;font-weight:650;line-height:1.45;margin:0 0 7px;white-space:normal;overflow-wrap:anywhere}
+#page-school-id-designer input:not([type="checkbox"]):not([type="color"]),#page-school-id-designer select,#page-school-id-designer textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;background:#fff!important;background-color:#fff!important;color:#172b4d!important;-webkit-text-fill-color:#172b4d!important;border:1px solid #cbd5e1!important;border-radius:10px!important;padding:10px 12px!important;font:inherit;line-height:1.4;box-shadow:0 1px 2px #0f172a0a}
+#page-school-id-designer input::placeholder{color:#8995a7!important;opacity:1}
+#page-school-id-designer input:focus,#page-school-id-designer select:focus{outline:3px solid #bfdbfe;border-color:#3972c6!important}
+#page-school-id-designer input[type=file]{padding:8px!important;font-size:12px}
+#page-school-id-designer input[type=color]{width:100%;height:46px;min-width:0;padding:4px;background:#fff;border:1px solid #cbd5e1;border-radius:10px}
+#page-school-id-designer .sid-designer-top{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin:12px 0;align-items:center}
+#page-school-id-designer .sid-designer-top h3{color:#172b4d;font-size:20px}
+#page-school-id-designer .sid-designer-top .row{display:flex;flex-wrap:wrap;gap:8px}
+#page-school-id-designer .sid-designer-card{width:100%;min-width:0;background:#fff;border:1px solid #dbe4ef;border-radius:16px;padding:clamp(14px,3vw,22px);box-shadow:0 5px 18px #172b4d0a}
+#page-school-id-designer .sid-designer-card h4{font-size:17px;line-height:1.4;margin:0 0 18px;color:#203f86}
+#page-school-id-designer .sid-designer-upload-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#page-school-id-designer .sid-designer-colors{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#page-school-id-designer .sid-designer-preview-wrap{position:static;width:100%;min-width:0;margin:0}
+#page-school-id-designer .sid-designer-stage{width:100%;min-width:0;min-height:390px;overflow:hidden;padding:18px;background:#f3f6fb}
+#page-school-id-designer .sid-designer-card-preview{flex:0 1 auto;max-width:100%;box-shadow:0 12px 32px #172b4d20}
+#page-school-id-designer .sid-designer-notice,#sidDesignerNotice{display:block;min-height:24px;padding:8px 2px;overflow-wrap:anywhere}
+#page-school-id-designer .sid-wizard-home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+#page-school-id-designer .sid-wizard-tile{display:flex;align-items:flex-start;gap:13px;text-align:left;width:100%;min-width:0;padding:18px;background:#fff;border:1px solid #dbe4ef;border-radius:16px;color:#172b4d;box-shadow:0 5px 18px #172b4d0a;cursor:pointer}
+#page-school-id-designer .sid-wizard-tile:focus-visible{outline:3px solid #93c5fd}
+#page-school-id-designer .sid-wizard-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#eaf1ff;color:#234b91;font-size:20px}
+#page-school-id-designer .sid-wizard-tile b{display:block;font-size:15px;line-height:1.45;margin-bottom:4px}
+#page-school-id-designer .sid-wizard-tile small{display:block;color:#64748b;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+#page-school-id-designer .sid-wizard-tile .sid-wizard-arrow{margin-left:auto;color:#64748b}
+#page-school-id-designer .sid-wizard-page{min-width:0;width:100%}
+#page-school-id-designer .sid-wizard-page-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+#page-school-id-designer .sid-wizard-page-head h3{margin:0;color:#172b4d;font-size:19px}
+#page-school-id-designer .sid-wizard-back{background:#fff!important;color:#234b91!important;border:1px solid #cbd5e1!important;border-radius:10px!important;padding:10px 14px!important}
+#page-school-id-designer .sid-wizard-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+#page-school-id-designer .sid-wizard-school{background:#eef4ff;border:1px solid #d6e3f7;border-radius:14px;padding:14px;margin:12px 0}
+#page-school-id-designer .sid-wizard-school label{color:#234b91!important}
+#page-school-id-designer .sid-designer-check{color:#26364d!important;line-height:1.5;flex-wrap:wrap}
+#page-school-id-designer .sid-designer-check input{width:18px;height:18px;flex:0 0 auto}
+#page-school-id-designer .sid-designer-preview-actions{align-items:flex-start}
+#page-school-id-designer .sid-designer-preview-actions span{line-height:1.5;overflow-wrap:anywhere}
+body:has(#page-school-id-designer:not(.hidden)) #dashboardStats{display:none!important}
+@media(max-width:1100px){
+ #page-school-id-designer .sid-designer-grid{display:block}
+ #page-school-id-designer .sid-designer-controls{display:block}
+ #page-school-id-designer .sid-designer-preview-wrap{position:static}
+}
+@media(max-width:600px){
+ #page-school-id-designer .sid-wizard-home{grid-template-columns:1fr}
+ #page-school-id-designer .sid-designer-upload-row{grid-template-columns:1fr}
+ #page-school-id-designer .sid-designer-colors{grid-template-columns:1fr}
+ #page-school-id-designer .sid-designer-top{padding:13px}
+ #page-school-id-designer .sid-designer-top .row{width:100%}
+ #page-school-id-designer .sid-designer-top .row button{flex:1 1 130px}
+ #page-school-id-designer .sid-designer-stage{min-height:330px;padding:12px}
+ #page-school-id-designer .sid-designer-card-preview{transform:scale(.88);transform-origin:center}
+ #page-school-id-designer .sid-designer-card-preview.landscape{transform:scale(.78)}
+ #page-school-id-designer .sid-wizard-tile{padding:15px}
+}
+</style>
+
+<script id="mjk-id-designer-step-pages">
+(function(){
+ const init=()=>{
+  const root=document.getElementById('page-school-id-designer');
+  if(!root||root.dataset.wizardReady==='1')return;
+  const controls=root.querySelector('.sid-designer-controls');
+  const cards=controls?Array.from(controls.querySelectorAll(':scope > .sid-designer-card')):[];
+  const preview=root.querySelector('.sid-designer-preview-wrap');
+  const top=root.querySelector('.sid-designer-top');
+  const schoolField=root.querySelector('#sidDesignerSchoolSelect')?.closest('.field');
+  const notice=root.querySelector('#sidDesignerNotice');
+  if(cards.length!==3||!preview||!top||!schoolField)return;
+  root.dataset.wizardReady='1';
+  const defs=[
+   {id:'identity',title:'स्कूल की पहचान',desc:'स्कूल का नाम, पता, संपर्क नंबर, लोगो और प्रधानाचार्य के हस्ताक्षर।',icon:'🏫'},
+   {id:'format',title:'कार्ड का आकार और भाषा',desc:'Portrait या Landscape, हिन्दी या English और QR / Barcode चुनें।',icon:'📐'},
+   {id:'style',title:'डिजाइन और रंग',desc:'थीम, रंग, फ़ॉन्ट आकार और विद्यार्थी के नाम की स्टाइल तय करें।',icon:'🎨'},
+   {id:'preview',title:'Live ID Card Preview',desc:'बनाए गए डिजाइन को देखें और Print / PDF का नमूना खोलें।',icon:'🪪'}
+  ];
+  const home=document.createElement('div');home.className='sid-wizard-home';home.setAttribute('aria-label','ID Card Designer के विकल्प');
+  const pages=document.createElement('div');pages.className='sid-wizard-pages';
+  const pageNodes=[];
+  defs.forEach((d,i)=>{
+   const tile=document.createElement('button');tile.type='button';tile.className='sid-wizard-tile';tile.innerHTML='<span class="sid-wizard-icon" aria-hidden="true">'+d.icon+'</span><span><b>'+d.title+'</b><small>'+d.desc+'</small></span><span class="sid-wizard-arrow" aria-hidden="true">›</span>';
+   tile.addEventListener('click',()=>openStep(i));home.appendChild(tile);
+   const panel=document.createElement('section');panel.className='sid-wizard-page';panel.hidden=true;panel.setAttribute('aria-label',d.title);
+   const head=document.createElement('div');head.className='sid-wizard-page-head';
+   const back=document.createElement('button');back.type='button';back.className='sid-wizard-back';back.textContent='← सभी विकल्प';
+   back.addEventListener('click',showHome);
+   const title=document.createElement('h3');title.textContent=d.title;
+   head.append(back,title);panel.appendChild(head);
+   if(i<3)panel.appendChild(cards[i]);else panel.appendChild(preview);
+   const foot=document.createElement('div');foot.className='sid-wizard-footer';
+   const prev=document.createElement('button');prev.type='button';prev.className='secondary';prev.textContent=i===0?'विकल्पों पर वापस':'← पिछला चरण';prev.addEventListener('click',()=>i===0?showHome():openStep(i-1));
+   const next=document.createElement('button');next.type='button';next.className='gold';next.textContent=i===3?'डिजाइन सेव करें':'अगला चरण →';next.addEventListener('click',()=>{if(i===3){document.getElementById('sidDesignerSave')?.click()}else openStep(i+1)});
+   foot.append(prev,next);panel.appendChild(foot);pages.appendChild(panel);pageNodes.push(panel);
+  });
+  const intro=document.createElement('div');intro.className='sid-wizard-intro';
+  intro.innerHTML='<div class="eyebrow">SCHOOL BRANDING & CARD DESIGN</div><h3 style="margin:5px 0;color:#172b4d">ID Card Designer सेटअप</h3><p class="muted small" style="line-height:1.6;margin:0">हर विकल्प अलग पेज में खुलेगा। एक बार स्कूल की सेटिंग सेव करें; फिर विद्यार्थियों के कार्ड में केवल उनकी जानकारी भरें।</p>';
+  const schoolWrap=document.createElement('div');schoolWrap.className='sid-wizard-school';schoolWrap.appendChild(schoolField);
+  controls.remove();
+  const designerHeader=top.querySelector('div');
+  if(designerHeader)designerHeader.remove();
+  const actions=top.querySelector('.row');
+  if(actions){actions.style.marginLeft='auto';}
+  top.prepend(intro);
+  root.insertBefore(schoolWrap,top);
+  root.insertBefore(home,top.nextSibling);
+  root.insertBefore(pages,home.nextSibling);
+  if(notice)root.appendChild(notice);
+  function showHome(){home.hidden=false;pages.hidden=true;pageNodes.forEach(p=>p.hidden=true);window.scrollTo({top:0,behavior:'smooth'})}
+  function openStep(i){home.hidden=true;pages.hidden=false;pageNodes.forEach((p,n)=>p.hidden=n!==i);window.scrollTo({top:0,behavior:'smooth'})}
+  showHome();
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>

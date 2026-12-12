@@ -2282,10 +2282,11 @@ async function loadSchoolIdCardHistory(){
   const d=sidDesignerRead(),html=sidD('sidDesignerCard').outerHTML,css=document.getElementById('sid-designer-styles')?.textContent||'';
   openPrintWindow('ID Card Designer Preview',html,'*{box-sizing:border-box}body{display:flex;justify-content:center;align-items:flex-start;padding:15mm;background:#fff}'+css);
  }
- function sidDesignerLoadSchool(){
+ async function sidDesignerLoadSchool(){
+  await loadSchoolRegistry(selectedSchoolId);
   const select=sidD('sidDesignerSchoolSelect');const school=getSchool(selectedSchoolId),d=school?.idCardDesigner||{};
   sidDesignerApply({...d,name:d.name||school?.name||'',address:d.address||school?.schoolAddress||'',phone:d.phone||school?.schoolPhone||''});
-  if(select){select.innerHTML=schools.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.name||'नाम नहीं')+'</option>').join('');select.value=selectedSchoolId||'';}
+  if(select){select.innerHTML='<option value="">स्कूल चुनें</option>'+schools.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.name||'नाम नहीं')+'</option>').join('');select.value=selectedSchoolId||'';}
  }
  ['sidDesignerSchoolName','sidDesignerAddress','sidDesignerPhone','sidDesignerOrientation','sidDesignerLanguage','sidDesignerCode','sidDesignerTheme','sidDesignerPrimary','sidDesignerAccent','sidDesignerText','sidDesignerFont','sidDesignerBold'].forEach(id=>sidD(id).addEventListener('input',sidDesignerRender));
  sidD('sidDesignerLogo').addEventListener('change',e=>sidDesignerFile(e.target,'logo'));sidD('sidDesignerSign').addEventListener('change',e=>sidDesignerFile(e.target,'signature'));

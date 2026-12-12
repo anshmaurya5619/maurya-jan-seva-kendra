@@ -445,6 +445,16 @@ body {
 .print-card .sid-designer-custom{color:var(--sid-text)}
 .print-card.sid-designer-custom .accent{background:var(--sid-accent)}
 @media screen{#schoolIdCardPreview .sid-card-extras{position:absolute;left:8px;right:8px;bottom:23px;height:35px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:4;pointer-events:none}#schoolIdCardPreview .sid-code-qr{width:34px;height:34px;padding:2px}#schoolIdCardPreview .sid-code-bar{max-width:110px;max-height:28px}#schoolIdCardPreview .sid-code-bar svg{height:26px}#schoolIdCardPreview .sid-principal-sign{max-width:90px;max-height:30px}}
+</style><style id="mjk-school-id-quick-modal-styles">
+.sid-quick-modal{position:fixed;inset:0;z-index:10050;background:rgba(12,22,39,.58);display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)}
+.sid-quick-modal.hidden{display:none!important}
+.sid-quick-modal-shell{width:min(980px,100%);max-height:calc(100vh - 28px);background:#f7f9fc;border:1px solid #d8e1ed;border-radius:18px;box-shadow:0 24px 80px #06152b55;display:flex;flex-direction:column;overflow:hidden}
+.sid-quick-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#fff;border-bottom:1px solid #e2e8f0}
+.sid-quick-modal-head b{display:block;color:#172b4d;font-size:16px}.sid-quick-modal-head small{display:block;color:#64748b;margin-top:3px}
+.sid-quick-modal-content{overflow:auto;padding:14px;overscroll-behavior:contain}
+.sid-quick-modal-content>#schoolIdEditor,.sid-quick-modal-content>.panel{margin:0 0 12px}
+.sid-quick-modal-content #schoolIdEditor>.row:first-child [data-go="school-cards"]{display:none}
+@media(max-width:640px){.sid-quick-modal{padding:0;align-items:stretch}.sid-quick-modal-shell{max-height:100vh;height:100vh;border-radius:0}.sid-quick-modal-head{padding:12px}.sid-quick-modal-content{padding:9px}.sid-quick-modal-content .formgrid{grid-template-columns:1fr}.sid-quick-modal-content .school-id-photo-row{grid-template-columns:1fr}}
 </style></head><body>
 <header class="topbar"><div class="topinner"><a class="brand" href="#home" id="brandHome"><span class="logo">MJ</span><span>Maurya Jan Seva Kendra<small>DIGITAL SERVICE • TRUST • CARE</small></span></a><nav class="nav"><a class="nav-link" href="#services">सेवाएँ</a><a class="nav-link" href="#contact">संपर्क</a><button class="gold" id="openLogin">Admin Login</button><button type="button" class="language-toggle" id="languageToggle" aria-label="Switch language">हिंदी | English</button></nav></div></header>
 <main id="publicSite">
@@ -1863,7 +1873,8 @@ async function addSchool(){
   byId('schoolIdFormTitle').textContent=id?'छात्र का ID कार्ड Edit करें':'नया छात्र ID कार्ड';
   notice('');
   updateCardPreview();
-  byId('schoolIdEditor').scrollIntoView({behavior:'smooth',block:'start'});
+  sidOpenQuickEntry();
+  byId('schoolIdEditor').scrollIntoView({behavior:'instant',block:'start'});
  }
  function fmtTime(v){
   if(!v)return 'समय उपलब्ध नहीं';
@@ -2339,6 +2350,24 @@ async function loadSchoolIdCardHistory(){
  sidD('sidDesignerSave').addEventListener('click',sidDesignerSave);sidD('sidDesignerReset').addEventListener('click',sidDesignerReset);sidD('sidDesignerPreviewPrint').addEventListener('click',sidDesignerPrint);
   /* END MJK_STANDALONE_ID_DESIGNER_V1 */
 
+
+ /* MJK_SCHOOL_ID_QUICK_ENTRY_MODAL_V1 */
+ const sidEditPage=byId('page-school-card-edit');
+ let sidQuickModal=null;
+ if(sidEditPage&&!byId('sidQuickEntryModal')){
+  sidQuickModal=document.createElement('div');sidQuickModal.id='sidQuickEntryModal';sidQuickModal.className='sid-quick-modal hidden';sidQuickModal.setAttribute('role','dialog');sidQuickModal.setAttribute('aria-modal','true');sidQuickModal.setAttribute('aria-label','विद्यार्थी विवरण और ID Card Preview');
+  const shell=document.createElement('div');shell.className='sid-quick-modal-shell';
+  const head=document.createElement('div');head.className='sid-quick-modal-head';head.innerHTML='<div><b>विद्यार्थी विवरण व ID Card प्रीव्यू</b><small>स्कूल का डिजाइन पहले से लागू है — केवल विद्यार्थी की जानकारी भरें।</small></div><button type="button" class="secondary" id="sidQuickModalClose" aria-label="बंद करें">✕</button>';
+  const content=document.createElement('div');content.className='sid-quick-modal-content';
+  while(sidEditPage.firstChild)content.appendChild(sidEditPage.firstChild);
+  shell.append(head,content);sidQuickModal.appendChild(shell);sidEditPage.appendChild(sidQuickModal);
+  const close=()=>{sidQuickModal.classList.add('hidden');showPage('school-cards')};
+  head.querySelector('#sidQuickModalClose').addEventListener('click',close);
+  sidQuickModal.addEventListener('click',e=>{if(e.target===sidQuickModal)close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sidQuickModal.classList.contains('hidden'))close()});
+ }
+ function sidOpenQuickEntry(){if(sidQuickModal)sidQuickModal.classList.remove('hidden')}
+ /* END MJK_SCHOOL_ID_QUICK_ENTRY_MODAL_V1 */
  window.loadSchoolIdCards=loadSchoolIdCards;
  window.loadSchoolIdCardHistory=loadSchoolIdCardHistory;
  updateCardPreview();

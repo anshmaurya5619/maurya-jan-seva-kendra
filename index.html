@@ -2080,10 +2080,10 @@ async function loadSchoolIdCardHistory(){
  const sidStudioFields=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','academicYear'];
  function sidStudioCsvParse(text){
   const rows=[];let row=[],cell='',quoted=false;
-  for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\\n'){row.push(cell.replace(/\\r$/,''));rows.push(row);row=[];cell=''}else cell+=c}
-  if(cell.length||row.length){row.push(cell.replace(/\\r$/,''));rows.push(row)}
+  for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell=''}else cell+=c}
+  if(cell.length||row.length){row.push(cell.replace(/\r$/,''));rows.push(row)}
   if(rows.length<2)return [];
-  const headers=rows.shift().map(x=>x.trim().replace(/^\\uFEFF/,''));
+  const headers=rows.shift().map(x=>x.trim().replace(/^\uFEFF/,''));
   return rows.filter(r=>r.some(x=>String(x||'').trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,String(r[i]??'').trim()])));
  }
  function sidStudioRenderStats(){
@@ -2092,12 +2092,12 @@ async function loadSchoolIdCardHistory(){
   put('sidStudioTotal',active.length);put('sidStudioSchools',schools.length);put('sidStudioDeleted',records.filter(x=>x.deleted).length);put('sidStudioPhotos',active.filter(x=>x.studentPhoto).length);
  }
  function sidStudioDownload(name,content,type='text/csv;charset=utf-8'){
-  const blob=new Blob(['\\uFEFF',content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const blob=new Blob(['\uFEFF',content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
  function sidStudioExport(){
   if(!staff())return;
   const rows=records.filter(x=>!x.deleted),headers=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','academicYear','orientation','language'];
-  const csv=[headers.join(','),...rows.map(d=>headers.map(k=>'"'+String(d[k]??'').replace(/"/g,'""')+'"').join(','))].join('\\r\\n');
+  const csv=[headers.join(','),...rows.map(d=>headers.map(k=>'"'+String(d[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
   sidStudioDownload('school-student-records.csv',csv);
  }
  async function sidStudioPreviewCsv(){
@@ -2127,7 +2127,7 @@ async function loadSchoolIdCardHistory(){
     const batch=writeBatch(db);
     fresh.slice(start,start+200).forEach(x=>{
      const school=getSchool(selectedSchoolId),schoolName=x.schoolName||school?.name||'',ref=doc(collection(db,'schoolIdCards'));
-     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId||'',language:'hi',schoolName:String(schoolName).slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:(/^\\d{2}\\/\\d{2}\\/\\d{4}$/.test(String(x.dob||''))?String(x.dob).split('/').reverse().join('-'):String(x.dob||'')).slice(0,30),phone:String(x.phone||'').slice(0,15),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:'',schoolLogo:'',orientation:'portrait',cardTheme:'navy',cardTopColor:'#1d3b63',cardBottomColor:'#ffffff',createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
+     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId||'',language:'hi',schoolName:String(schoolName).slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:(/^\d{2}\/\d{2}\/\d{4}$/.test(String(x.dob||''))?String(x.dob).split('/').reverse().join('-'):String(x.dob||'')).slice(0,30),phone:String(x.phone||'').slice(0,15),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:'',schoolLogo:'',orientation:'portrait',cardTheme:'navy',cardTopColor:'#1d3b63',cardBottomColor:'#ffffff',createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
      batch.set(ref,d);audit(batch,ref,'created','CSV Import से विद्यार्थी ID कार्ड बनाया गया');
     });
     await batch.commit();
@@ -2141,7 +2141,7 @@ async function loadSchoolIdCardHistory(){
   if(!files.length)return notice.textContent='पहले फोटो चुनें।';
   const active=records.filter(x=>!x.deleted),used=new Set();
   for(const file of files){
-   const stem=file.name.replace(/\\.[^.]+$/,'').trim().toLowerCase(),match=active.find(x=>String(x.rollNumber||'').trim().toLowerCase()===stem||String(x.studentId||'').trim().toLowerCase()===stem);
+   const stem=file.name.replace(/\.[^.]+$/,'').trim().toLowerCase(),match=active.find(x=>String(x.rollNumber||'').trim().toLowerCase()===stem||String(x.studentId||'').trim().toLowerCase()===stem);
    if(match&&!used.has(match.id)&&file.size<400000&&file.type.startsWith('image/')){used.add(match.id);sidStudioPhotoMatches.push({file,record:match})}
   }
   area.innerHTML=sidStudioPhotoMatches.map(x=>'<div class="sid-studio-match"><span><b>'+escapeHtml(x.record.studentName||'नाम नहीं')+'</b><br><small>Roll: '+escapeHtml(x.record.rollNumber||'—')+' · '+escapeHtml(x.file.name)+'</small></span></div>').join('');

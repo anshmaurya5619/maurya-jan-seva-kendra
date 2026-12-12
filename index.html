@@ -1661,7 +1661,7 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
   if(photo){if(studentPhoto){photo.src=studentPhoto;photo.classList.remove('hidden')}else{photo.removeAttribute('src');photo.classList.add('hidden')}}
   if(photoPlaceholder){photoPlaceholder.textContent=labels.photoSlot;photoPlaceholder.classList.add('hidden')}
   if(logo){if(effectiveLogo){logo.src=effectiveLogo;logo.classList.remove('hidden')}else{logo.removeAttribute('src');logo.classList.add('hidden')}}
-  const template=cardTemplates[orientation]||'',mapping=templatePositions[orientation]||{},previewData=effectiveLogo?{...d,schoolLogo:effectiveLogo}:d;preview.classList.toggle('has-template',!!template);preview.style.backgroundImage=template?'url("'+template+'")':'';
+  const template=(designer.templateMode?designer.templateMode==='uploaded':true)?(cardTemplates[orientation]||''):'',mapping=templatePositions[orientation]||{},previewData=effectiveLogo?{...d,schoolLogo:effectiveLogo}:d;preview.classList.toggle('has-template',!!template);preview.style.backgroundImage=template?'url("'+template+'")':'';
   const layer=byId('sidTemplateLayer'),content=byId('sidDefaultCardContent');if(content)content.classList.toggle('hidden',!!template);
   if(layer){layer.innerHTML=template?renderTemplateLayer(previewData,orientation,mapping,templateMappingMode):'';layer.classList.toggle('hidden',!template)}
   byId('sidPreviewFooter').textContent=labels.footer;
@@ -1981,11 +1981,11 @@ async function addSchool(){
  }
  function getCardDesign(d,useCurrent=false){
   const school=getSchool(d.schoolId)||schools.find(s=>String(s.name||'').trim().toLowerCase()===String(d.schoolName||'').trim().toLowerCase());
-  const orientation=school?.idCardDesigner?.orientation||(d.orientation==='portrait'?'portrait':'landscape'),suffix=orientation==='portrait'?'Portrait':'Landscape';
+  const designer=school?.idCardDesigner||{},orientation=designer.orientation||(d.orientation==='portrait'?'portrait':'landscape'),suffix=orientation==='portrait'?'Portrait':'Landscape',templateAllowed=designer.templateMode?designer.templateMode==='uploaded':true;
   if(useCurrent&&(!d.schoolId||d.schoolId===selectedSchoolId)){
-   return {school,orientation,template:cardTemplates[orientation]||'',mapping:templatePositions[orientation]||{},designer:school?.idCardDesigner||{}};
+   return {school,orientation,template:templateAllowed?(cardTemplates[orientation]||''):'',mapping:templatePositions[orientation]||{},designer};
   }
-  return {school,orientation,template:school?.['cardTemplate'+suffix]||'',mapping:school?.['templateMapping'+suffix]||{},designer:school?.idCardDesigner||{}};
+  return {school,orientation,template:templateAllowed?(school?.['cardTemplate'+suffix]||''):'',mapping:school?.['templateMapping'+suffix]||{},designer};
  }
  function sidSvgData(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
  function sidIdentityCodes(d,designer={}){

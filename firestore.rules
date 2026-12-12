@@ -213,7 +213,7 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'studentName','studentId','fatherName','motherName','schoolId','language',
           'schoolName','schoolAddress','schoolPhone','className',
-          'section','rollNumber','dob','phone','academicYear',
+          'section','rollNumber','dob','phone','studentAddress','academicYear',
           'studentPhoto','schoolLogo','orientation','cardTheme','cardTopColor','cardBottomColor','updatedAt','updatedByUid',
           'updatedByName','deleted','deletedAt','deletedByUid','deletedByName'
         ])

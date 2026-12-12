@@ -1825,7 +1825,7 @@ async function addSchool(){
    await loadSchoolRegistry(selectedSchoolId);
    const snap=await getDocs(collection(db,'schoolIdCards'));
    records=snap.docs.map(x=>({id:x.id,...x.data()}));
-   renderRecords();
+   renderRecords();if(typeof sidStudioRenderStats==='function')sidStudioRenderStats();
   }catch(e){byId('schoolIdListNotice').textContent='रिकॉर्ड नहीं लोड हुए: '+e.message}
  }
  function renderRecords(){

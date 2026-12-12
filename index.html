@@ -416,7 +416,23 @@ body {
 .contact-card input,.contact-card select,.contact-card textarea{background:#09172b!important;color:#ffffff!important;border-color:#527092!important}
 .contact-card input::placeholder,.contact-card textarea::placeholder{color:#c2d0e3!important;opacity:1!important}
 .contact-card button{color:#172039!important;font-weight:850!important}
-.sid-camera-page{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#091426,#142b49);padding:clamp(14px,3vw,28px);display:flex;flex-direction:column;gap:16px}.sid-camera-page.hidden{display:none!important}.sid-camera-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.sid-camera-head h2{margin:0 0 6px}.sid-camera-view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#02050a;border:1px solid #3a5575;border-radius:16px;overflow:hidden}.sid-camera-view video{display:block;width:100%;height:100%;max-height:calc(100dvh - 190px);object-fit:contain}.sid-camera-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.sid-camera-actions button{min-width:145px}@media(max-width:580px){.sid-camera-page{padding:12px}.sid-camera-head h2{font-size:20px}.sid-camera-view video{max-height:calc(100dvh - 170px)}}.sid-camera-option-inner{min-height:94px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px}.sid-camera-option-inner>span{font-size:25px;line-height:1}.sid-camera-option-inner p{margin:0;color:#b8cbe1;font-size:12px;line-height:1.5}.sid-camera-option-inner button{width:100%;margin-top:2px}.school-id-upload>input[type=file]{max-width:100%;font-size:12px}</style></head><body>
+.sid-camera-page{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#091426,#142b49);padding:clamp(14px,3vw,28px);display:flex;flex-direction:column;gap:16px}.sid-camera-page.hidden{display:none!important}.sid-camera-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.sid-camera-head h2{margin:0 0 6px}.sid-camera-view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#02050a;border:1px solid #3a5575;border-radius:16px;overflow:hidden}.sid-camera-view video{display:block;width:100%;height:100%;max-height:calc(100dvh - 190px);object-fit:contain}.sid-camera-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.sid-camera-actions button{min-width:145px}@media(max-width:580px){.sid-camera-page{padding:12px}.sid-camera-head h2{font-size:20px}.sid-camera-view video{max-height:calc(100dvh - 170px)}}.sid-camera-option-inner{min-height:94px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px}.sid-camera-option-inner>span{font-size:25px;line-height:1}.sid-camera-option-inner p{margin:0;color:#b8cbe1;font-size:12px;line-height:1.5}.sid-camera-option-inner button{width:100%;margin-top:2px}.school-id-upload>input[type=file]{max-width:100%;font-size:12px}</style>
+<style id="school-id-studio-styles">
+.sid-studio-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.sid-studio-head h2{margin:4px 0;font-size:clamp(24px,3vw,34px)}
+.sid-studio-tabs{display:flex;gap:8px;overflow:auto;padding:5px 0 14px;margin-bottom:12px}
+.sid-studio-tabs button{white-space:nowrap;background:#edf2fa;color:#263b5e;border:1px solid #d8e1ef;border-radius:10px;padding:10px 15px}
+.sid-studio-tabs button.active{background:#203f86;color:white;border-color:#203f86}
+.sid-studio-panel{display:grid;gap:16px}
+.sid-studio-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sid-studio-stats article,.sid-studio-card{background:#fff;border:1px solid #dfe6f0;border-radius:15px;padding:18px;box-shadow:0 4px 18px #142b4b0a}
+.sid-studio-stats span{display:block;color:#66758c;font-size:13px}.sid-studio-stats strong{display:block;font-size:27px;color:#203f86;margin-top:5px}
+.sid-studio-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sid-studio-card h3{margin:0 0 7px;color:#172b4d}.sid-studio-card p{color:#64748b}.sid-studio-icon{font-size:27px;margin-bottom:10px}
+.sid-studio-card button{margin-top:8px}.sid-studio-match{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #e6ebf2}.sid-studio-match img{width:48px;height:58px;object-fit:cover;border-radius:7px;background:#edf2f7}
+.sid-studio-table{width:100%;border-collapse:collapse;font-size:13px}.sid-studio-table th,.sid-studio-table td{padding:8px;border-bottom:1px solid #e6ebf2;text-align:left}
+@media(max-width:760px){.sid-studio-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sid-studio-grid{grid-template-columns:1fr}.sid-studio-actions{width:100%}.sid-studio-actions button{flex:1}}
+</style></head><body>
 <header class="topbar"><div class="topinner"><a class="brand" href="#home" id="brandHome"><span class="logo">MJ</span><span>Maurya Jan Seva Kendra<small>DIGITAL SERVICE • TRUST • CARE</small></span></a><nav class="nav"><a class="nav-link" href="#services">सेवाएँ</a><a class="nav-link" href="#contact">संपर्क</a><button class="gold" id="openLogin">Admin Login</button><button type="button" class="language-toggle" id="languageToggle" aria-label="Switch language">हिंदी | English</button></nav></div></header>
 <main id="publicSite">
 <section class="wrap hero" id="home"><div class="hero-copy"><div class="eyebrow">आपकी अपनी डिजिटल सेवा केंद्र</div><h1>हर ज़रूरी सेवा,<br><span>एक ही जगह।</span></h1><p class="lead">ऑनलाइन फॉर्म, दस्तावेज़ सहायता, प्रिंट, बिल और डिजिटल सेवाओं की जानकारी। साफ़ रिकॉर्ड और भरोसेमंद सहायता के लिए हमसे संपर्क करें।</p><div class="actions"><a href="https://wa.me/919076855003" target="_blank" rel="noopener"><button class="gold">WhatsApp संपर्क</button></a><a href="#services"><button class="secondary">सेवाएँ देखें</button></a></div><div class="notice">अपना Aadhaar नंबर, OTP, पासवर्ड या मूल दस्तावेज़ की फोटो सार्वजनिक वेबसाइट पर साझा न करें।</div><p class="small muted">यह एक निजी सेवा केंद्र है, सरकारी विभाग की आधिकारिक वेबसाइट नहीं। सेवा और शुल्क की पुष्टि केंद्र से करें।</p></div>
@@ -424,7 +440,7 @@ body {
 <section class="wrap section" id="services"><div class="section-head"><div><div class="eyebrow">Our services</div><h2>हमारी सेवाएँ</h2><p class="muted">अपनी जरूरत बताइए—सेवा उपलब्धता और शुल्क केंद्र से पुष्टि करें।</p></div></div><div class="services">
 <article class="service"><div class="ico" aria-hidden="true">📝</div><h3 data-hi="ऑनलाइन फॉर्म" data-en="Online Forms">ऑनलाइन फॉर्म</h3><div class="service-en" aria-hidden="true">Online Forms</div><p data-hi="ऑनलाइन आवेदन और फॉर्म भरने में सहायता।" data-en="Help with online forms and applications.">ऑनलाइन आवेदन और फॉर्म भरने में सहायता।</p></article><article class="service"><div class="ico" aria-hidden="true">🖨️</div><h3 data-hi="प्रिंट और स्कैन" data-en="Print & Scan">प्रिंट और स्कैन</h3><div class="service-en" aria-hidden="true">Print & Scan</div><p data-hi="दस्तावेज़ प्रिंट, स्कैन और डिजिटल कॉपी।" data-en="Print, scan and digitize documents.">दस्तावेज़ प्रिंट, स्कैन और डिजिटल कॉपी।</p></article><article class="service"><div class="ico" aria-hidden="true">📄</div><h3 data-hi="दस्तावेज़ सहायता" data-en="Document Help">दस्तावेज़ सहायता</h3><div class="service-en" aria-hidden="true">Document Help</div><p data-hi="आवेदन के लिए जरूरी दस्तावेज़ों की सूची में मदद।" data-en="Guidance on documents needed for applications.">आवेदन के लिए जरूरी दस्तावेज़ों की सूची में मदद।</p></article><article class="service"><div class="ico" aria-hidden="true">🧾</div><h3 data-hi="बिल और रसीद" data-en="Bills & Receipts">बिल और रसीद</h3><div class="service-en" aria-hidden="true">Bills & Receipts</div><p data-hi="सेवा शुल्क, भुगतान और बाकी रकम का रिकॉर्ड।" data-en="Track service charges, payments and balances.">सेवा शुल्क, भुगतान और बाकी रकम का रिकॉर्ड।</p></article><article class="service"><div class="ico" aria-hidden="true">🔎</div><h3 data-hi="आवेदन मार्गदर्शन" data-en="Application Help">आवेदन मार्गदर्शन</h3><div class="service-en" aria-hidden="true">Application Help</div><p data-hi="उपलब्ध ऑनलाइन सेवाओं की प्रक्रिया समझने में सहायता।" data-en="Guidance on available online service procedures.">उपलब्ध ऑनलाइन सेवाओं की प्रक्रिया समझने में सहायता।</p></article><article class="service"><div class="ico" aria-hidden="true">🤝</div><h3 data-hi="ग्राहक सहायता" data-en="Customer Support">ग्राहक सहायता</h3><div class="service-en" aria-hidden="true">Customer Support</div><p data-hi="सेवा और स्थिति की जानकारी के लिए संपर्क करें।" data-en="Contact us for service information and updates.">सेवा और स्थिति की जानकारी के लिए संपर्क करें।</p></article><article class="service"><div class="ico" aria-hidden="true">🪪</div><h3 data-hi="आधार सहायता" data-en="Aadhaar Help">आधार सहायता</h3><div class="service-en" aria-hidden="true">Aadhaar Help</div><p data-hi="उपलब्ध आधार-संबंधित सेवाओं की जानकारी और मार्गदर्शन।" data-en="Information about available Aadhaar services.">उपलब्ध आधार-संबंधित सेवाओं की जानकारी और मार्गदर्शन।</p></article><article class="service"><div class="ico" aria-hidden="true">📑</div><h3 data-hi="PAN और प्रमाणपत्र" data-en="PAN & Certificates">PAN और प्रमाणपत्र</h3><div class="service-en" aria-hidden="true">PAN & Certificates</div><p data-hi="PAN कार्ड और उपलब्ध प्रमाणपत्र सेवाओं के लिए सहायता।" data-en="Help with PAN cards and certificate services.">PAN कार्ड और उपलब्ध प्रमाणपत्र सेवाओं के लिए सहायता।</p></article><article class="service"><div class="ico" aria-hidden="true">🎫</div><h3 data-hi="टिकट बुकिंग" data-en="Ticket Booking">टिकट बुकिंग</h3><div class="service-en" aria-hidden="true">Ticket Booking</div><p data-hi="उपलब्ध टिकट बुकिंग सेवाओं की जानकारी।" data-en="Information about available ticket-booking services.">उपलब्ध टिकट बुकिंग सेवाओं की जानकारी।</p></article><article class="service"><div class="ico" aria-hidden="true">🎓</div><h3 data-hi="स्कूल ID कार्ड" data-en="School ID Card">स्कूल ID कार्ड</h3><div class="service-en" aria-hidden="true">School ID Card</div><p data-hi="स्कूल ID कार्ड सेवा की जानकारी के लिए संपर्क करें।" data-en="Contact us for school ID card service information.">स्कूल ID कार्ड सेवा की जानकारी के लिए संपर्क करें।</p></article></div></section>
 <section class="wrap section" id="contact"><div class="section-head"><div><div class="eyebrow">Get in touch</div><h2>केंद्र से संपर्क करें</h2></div></div><div class="contact-grid"><div class="contact-card"><h3>संपर्क विवरण</h3><div class="contact-row"><span>केंद्र संपर्क</span><b>Rajkumar Maurya</b></div><div class="contact-row"><span>फोन</span><a href="tel:9076855003">9076855003</a> · <a href="tel:6392526277">6392526277</a></div><div class="contact-row"><span>Email</span><a href="mailto:mauryarajkumar7398@gmail.com">mauryarajkumar7398@gmail.com</a></div><div class="contact-row"><span>पता</span>Hamjapur Pathan, Kadipur, Sultanpur, Uttar Pradesh — 228145</div><div class="actions"><a href="https://wa.me/919076855003" target="_blank" rel="noopener"><button class="gold">WhatsApp करें</button></a></div></div><div class="contact-card"><div class="eyebrow">Customer care</div><h3>अपनी जरूरत बताइए</h3><p class="muted">किस सेवा की जानकारी चाहिए? नीचे लिखकर WhatsApp पर भेजें।</p><div class="field"><label for="serviceChoice">सेवा चुनें</label><select id="serviceChoice"><option>ऑनलाइन फॉर्म</option><option>प्रिंट और स्कैन</option><option>दस्तावेज़ सहायता</option><option>बिल और रसीद</option><option>आवेदन मार्गदर्शन</option><option>अन्य</option></select></div><div class="field"><label for="serviceQuestion">आपका सवाल</label><textarea id="serviceQuestion" rows="3" maxlength="250" placeholder="अपनी जरूरत लिखें"></textarea></div><button class="gold" id="sendService">WhatsApp पर भेजें</button></div></div></section></main>
-<section class="wrap app-shell hidden" id="appShell"><aside class="sidebar"><div class="user-mini"><img id="sidePhoto" class="avatar" alt="Profile photo" src="" onerror="this.style.display='none';document.getElementById('sideInitial').style.display='grid'"><div id="sideInitial" class="avatar" style="display:none">MJ</div><div style="min-width:0"><b id="sideName">User</b><div id="sideRole" class="muted small">ADMIN</div></div></div><div class="menu-label">WORKSPACE</div><div class="menu"><button class="active" data-page="dashboard">▦ Dashboard</button><button data-page="school-cards">🪪 School ID Card</button><button data-page="school-card-history">📋 ID Card History</button><button data-page="csc-kendra" id="cscKendraNav" type="button" aria-label="Open CSC Kendra link manager">🌐 CSC Kendra</button><button data-page="billing">▤ नया बिल</button><button data-page="bills">▣ बिल रिकॉर्ड</button><button data-page="deleted-history" id="deletedHistoryMenu">▤ Deleted Bills History</button><button data-page="customers">⌕ ग्राहक / बिल खोजें</button><button data-page="expenses">₹ खर्च दर्ज करें</button><button data-page="workers" id="workersMenu">♙ Worker जोड़ें</button></div><div class="menu-label">ACCOUNT</div><div class="menu"><button data-page="profile">◉ Profile</button><button data-page="settings">⚙ Settings</button><button class="logout" id="logoutBtn">↪ Logout</button></div></aside>
+<section class="wrap app-shell hidden" id="appShell"><aside class="sidebar"><div class="user-mini"><img id="sidePhoto" class="avatar" alt="Profile photo" src="" onerror="this.style.display='none';document.getElementById('sideInitial').style.display='grid'"><div id="sideInitial" class="avatar" style="display:none">MJ</div><div style="min-width:0"><b id="sideName">User</b><div id="sideRole" class="muted small">ADMIN</div></div></div><div class="menu-label">WORKSPACE</div><div class="menu"><button class="active" data-page="dashboard">▦ Dashboard</button><button data-page="school-cards">🪪 School ID Card</button><button data-page="school-id-studio" id="schoolIdStudioNav">🎨 ID Card Studio</button><button data-page="school-card-history">📋 ID Card History</button><button data-page="csc-kendra" id="cscKendraNav" type="button" aria-label="Open CSC Kendra link manager">🌐 CSC Kendra</button><button data-page="billing">▤ नया बिल</button><button data-page="bills">▣ बिल रिकॉर्ड</button><button data-page="deleted-history" id="deletedHistoryMenu">▤ Deleted Bills History</button><button data-page="customers">⌕ ग्राहक / बिल खोजें</button><button data-page="expenses">₹ खर्च दर्ज करें</button><button data-page="workers" id="workersMenu">♙ Worker जोड़ें</button></div><div class="menu-label">ACCOUNT</div><div class="menu"><button data-page="profile">◉ Profile</button><button data-page="settings">⚙ Settings</button><button class="logout" id="logoutBtn">↪ Logout</button></div></aside>
 <div class="workspace"><div class="page-head"><div><div class="eyebrow">Private workspace</div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="welcomeName"></div></div><div class="row"><button type="button" class="language-toggle" id="appLanguageToggle">हिंदी | English</button><button class="outline no-print" id="publicBtn">Home Page</button></div></div><div id="appMsg" aria-live="polite"></div>
 <div class="stats" id="dashboardStats"><div class="stat"><span>कुल बिल</span><strong id="statBills">0</strong></div><div class="stat"><span>कुल बिल रकम</span><strong id="statTotal">₹0</strong></div><div class="stat"><span>प्राप्त भुगतान</span><strong id="statPaid">₹0</strong></div><div class="stat"><span>ग्राहकों से बाकी</span><strong id="statDue">₹0</strong></div><div class="stat"><span>इस महीने प्राप्त</span><strong id="monthPaid">₹0</strong></div><div class="stat"><span>इस महीने खर्च</span><strong id="monthExpense">₹0</strong></div><div class="stat"><span>इस महीने शुद्ध</span><strong id="monthNet">₹0</strong></div><div class="stat"><span>आज प्राप्त</span><strong id="todayPaid">₹0</strong></div></div>
 <section class="page" id="page-dashboard"><div class="panel"><div class="section-head"><div><h2>आज का काम</h2><p class="muted small">ग्राहक का नया रिकॉर्ड बनाने के बजाय बिल बनाकर उसका हिसाब रखें।</p></div><button class="gold" data-go="billing">+ नया बिल</button></div><div class="split"><div class="result"><div class="eyebrow">QUICK ACTION</div><h3>ग्राहक का बिल जोड़ें</h3><p class="muted small">नाम या मोबाइल से ग्राहक खोजें, सेवा और रकम भरें, फिर रसीद प्रिंट/WhatsApp करें।</p><button class="gold" data-go="billing">बिल बनाएँ</button></div><div class="result"><div class="eyebrow">PAYMENT TRACKING</div><h3>बाकी भुगतान</h3><p class="muted small">कुल, जमा और बाकी रकम की जाँच करें और भुगतान इतिहास रखें।</p><button class="secondary" data-go="bills">बिल रिकॉर्ड देखें</button></div></div></div><div class="panel"><h2>हाल के बिल</h2><div id="recentBills" class="muted small">लॉगिन के बाद बिल रिकॉर्ड लोड होंगे।</div></div>
@@ -620,6 +636,59 @@ body {
   </div>
 </section>
 
+
+<section class="page hidden" id="page-school-id-studio">
+ <div class="sid-studio-head">
+  <div><div class="eyebrow">SCHOOL IDENTITY MANAGEMENT</div><h2>School ID Card Studio</h2><p class="muted">विद्यार्थी डेटा, कार्ड डिजाइन, फोटो, प्रिंट और बैकअप — एक ही जगह।</p></div>
+  <div class="row sid-studio-actions">
+   <button class="gold" type="button" data-go="school-card-edit" id="sidStudioAddStudent">＋ नया विद्यार्थी</button>
+   <button class="secondary" type="button" data-go="school-cards">विद्यार्थी रिकॉर्ड</button>
+   <button class="secondary" type="button" data-go="school-card-history">ID Card इतिहास</button>
+  </div>
+ </div>
+ <div class="sid-studio-tabs" role="navigation" aria-label="ID Card Studio sections">
+  <button class="active" type="button" data-sid-studio-tab="overview">Overview</button>
+  <button type="button" data-sid-studio-tab="data">Excel / CSV डेटा</button>
+  <button type="button" data-sid-studio-tab="photos">Bulk Photo</button>
+  <button type="button" data-sid-studio-tab="print">Print & PDF</button>
+ </div>
+ <section class="sid-studio-panel" data-sid-studio-panel="overview">
+  <div class="sid-studio-stats">
+   <article><span>कुल विद्यार्थी कार्ड</span><strong id="sidStudioTotal">—</strong></article>
+   <article><span>सक्रिय स्कूल</span><strong id="sidStudioSchools">—</strong></article>
+   <article><span>हटाए गए कार्ड</span><strong id="sidStudioDeleted">—</strong></article>
+   <article><span>फोटो उपलब्ध</span><strong id="sidStudioPhotos">—</strong></article>
+  </div>
+  <div class="sid-studio-grid">
+   <article class="sid-studio-card"><div class="sid-studio-icon">🧑‍🎓</div><h3>विद्यार्थी रिकॉर्ड</h3><p>स्कूल, कक्षा, रोल नंबर और विद्यार्थी विवरण का प्रबंधन करें।</p><button class="secondary" type="button" data-go="school-cards">रिकॉर्ड खोलें →</button></article>
+   <article class="sid-studio-card"><div class="sid-studio-icon">🪪</div><h3>कार्ड डिजाइन</h3><p>Portrait, Landscape, रंग, Logo और Custom Template सेट करें।</p><button class="secondary" type="button" data-go="school-card-edit">डिजाइन / कार्ड खोलें →</button></article>
+   <article class="sid-studio-card"><div class="sid-studio-icon">📚</div><h3>स्कूल इतिहास</h3><p>स्कूल और विद्यार्थी कार्ड से जुड़े बदलावों का रिकॉर्ड देखें।</p><button class="secondary" type="button" data-go="school-card-history">इतिहास खोलें →</button></article>
+  </div>
+ </section>
+ <section class="sid-studio-panel hidden" data-sid-studio-panel="data">
+  <div class="sid-studio-card"><h3>01. Excel / CSV से विद्यार्थी डेटा Import</h3><p class="muted small">CSV फाइल में studentName, rollNumber, className, fatherName, dob, phone, schoolName, schoolAddress, academicYear जैसे कॉलम रखें। पहले Preview होगा; फिर पुष्टि के बाद रिकॉर्ड जोड़े जाएँगे।</p>
+   <div class="field"><label for="sidStudioCsvFile">CSV फाइल चुनें</label><input id="sidStudioCsvFile" type="file" accept=".csv,text/csv"></div>
+   <div class="row"><button class="gold" type="button" id="sidStudioCsvPreview">डेटा Preview करें</button><button class="secondary" type="button" id="sidStudioCsvImport" disabled>Preview किए डेटा Import करें</button></div>
+   <div id="sidStudioCsvNotice" class="muted small" aria-live="polite"></div><div id="sidStudioCsvPreviewArea"></div>
+  </div>
+  <div class="sid-studio-card"><h3>02. विद्यार्थी डेटा Export</h3><p class="muted small">वर्तमान अनुमति के अंतर्गत उपलब्ध विद्यार्थी कार्ड CSV में डाउनलोड करें। निजी विद्यार्थी डेटा सुरक्षित रखें।</p><button class="secondary" type="button" id="sidStudioCsvExport">CSV Export डाउनलोड करें</button></div>
+ </section>
+ <section class="sid-studio-panel hidden" data-sid-studio-panel="photos">
+  <div class="sid-studio-card"><h3>विद्यार्थियों की फोटो Bulk Upload</h3><p class="muted small">फोटो का नाम विद्यार्थी के Roll Number से मिलाएँ। उदाहरण: 201.jpg, 202.png। फोटो सही विद्यार्थी से जुड़ने से पहले मिलान की Preview दिखाई जाएगी।</p>
+   <div class="field"><label for="sidStudioPhotoFiles">एक साथ कई फोटो चुनें</label><input id="sidStudioPhotoFiles" type="file" accept="image/*" multiple></div>
+   <button class="gold" type="button" id="sidStudioPhotoPreview">फोटो का मिलान जाँचें</button>
+   <button class="secondary" type="button" id="sidStudioPhotoApply" disabled>मिलान सही है — फोटो सेव करें</button>
+   <div id="sidStudioPhotoNotice" class="muted small" aria-live="polite"></div><div id="sidStudioPhotoMatches"></div>
+  </div>
+ </section>
+ <section class="sid-studio-panel hidden" data-sid-studio-panel="print">
+  <div class="sid-studio-card"><h3>Bulk Print / PDF</h3><p class="muted small">विद्यार्थी रिकॉर्ड से एक PDF प्रिंट जॉब तैयार करें। कार्ड की दिशा के अनुसार मौजूदा प्रिंट लेआउट लागू होगा।</p>
+   <div class="field"><label for="sidStudioPrintCount">Landscape कार्ड प्रति A4 पेज</label><select id="sidStudioPrintCount"><option value="8">8 कार्ड</option><option value="10">10 कार्ड</option></select></div>
+   <button class="gold" type="button" id="sidStudioBulkPrint">सभी फ़िल्टर किए कार्ड Print / Save PDF</button>
+   <p class="muted small">अलग कार्ड आकार, Portrait और Landscape का पेज-फिट प्रिंटर सेटिंग में जाँचें।</p>
+  </div>
+ </section>
+</section>
 <section class="page hidden" id="page-school-card-history">
   <div class="card">
     <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><div><h2>School ID Card History</h2><p class="muted">सेव किए गए और हटाए गए ID कार्ड यहाँ खोजें।</p></div><button class="secondary" type="button" data-go="school-cards">← School ID Card</button></div>
@@ -820,7 +889,7 @@ $('cscKendraLinksList').addEventListener('click',e=>{
  if(history)loadCscKendraLinkHistory(history.dataset.cscHistory);
 });
 function setPublic(){ $('publicSite').classList.remove('hidden');$('appShell').classList.add('hidden');$('footer').classList.remove('hidden');$('openLogin').classList.remove('hidden');window.scrollTo(0,0)}function setApp(){ $('publicSite').classList.add('hidden');$('appShell').classList.remove('hidden');$('footer').classList.add('hidden');$('openLogin').classList.add('hidden');showPage('dashboard');}
-function showPage(page){if((page==='workers'||page==='deleted-history')&&!admin())page='dashboard';if((page==='school-cards'||page==='school-card-history'||page==='school-card-edit')&&!staff())page='dashboard';if($('deletedHistoryMenu'))$('deletedHistoryMenu').style.display=admin()?'':'none';document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+page)?.classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const titles={dashboard:'Dashboard',billing:'नया बिल',bills:'बिल रिकॉर्ड','deleted-history':'Deleted Bills History',customers:'ग्राहक खोजें',workers:'Worker जोड़ें',profile:'Profile',settings:'Settings',expenses:'दुकान का खर्च',receipt:'बिल / रसीद',editbill:'बिल Edit करें',payment:'भुगतान जमा करें','school-cards':'School ID Card','school-card-history':'ID Card History','school-card-edit':'School ID Card Edit','csc-kendra':'CSC Kendra Websites'};$('pageTitle').textContent=titles[page]||'Dashboard';if(page==='bills')loadBills();if(page==='billing'||page==='receipt')loadReceiptDesign();if(page==='deleted-history')loadDeletedBillsHistory();if(page==='dashboard')loadBills(true);if(page==='expenses')loadExpenses();if(page==='workers')loadWorkerList();if(page==='school-cards'&&window.loadSchoolIdCards)window.loadSchoolIdCards();if($('cscKendraLinkEditor'))$('cscKendraLinkEditor').classList.toggle('hidden',!admin());if(page==='csc-kendra')loadCscKendraLinks();if(page==='school-card-history'&&window.loadSchoolIdCardHistory)window.loadSchoolIdCardHistory();window.scrollTo(0,0)}
+function showPage(page){if((page==='workers'||page==='deleted-history')&&!admin())page='dashboard';if((page==='school-cards'||page==='school-card-history'||page==='school-card-edit'||page==='school-id-studio')&&!staff())page='dashboard';if($('deletedHistoryMenu'))$('deletedHistoryMenu').style.display=admin()?'':'none';document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+page)?.classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const titles={dashboard:'Dashboard',billing:'नया बिल',bills:'बिल रिकॉर्ड','deleted-history':'Deleted Bills History',customers:'ग्राहक खोजें',workers:'Worker जोड़ें',profile:'Profile',settings:'Settings',expenses:'दुकान का खर्च',receipt:'बिल / रसीद',editbill:'बिल Edit करें',payment:'भुगतान जमा करें','school-cards':'School ID Card','school-id-studio':'ID Card Studio','school-card-history':'ID Card History','school-card-edit':'School ID Card Edit','csc-kendra':'CSC Kendra Websites'};$('pageTitle').textContent=titles[page]||'Dashboard';if(page==='bills')loadBills();if(page==='billing'||page==='receipt')loadReceiptDesign();if(page==='deleted-history')loadDeletedBillsHistory();if(page==='dashboard')loadBills(true);if(page==='expenses')loadExpenses();if(page==='workers')loadWorkerList();if((page==='school-cards'||page==='school-id-studio')&&window.loadSchoolIdCards)window.loadSchoolIdCards();if(page==='school-id-studio'&&window.loadSchoolIdStudio)window.loadSchoolIdStudio();if($('cscKendraLinkEditor'))$('cscKendraLinkEditor').classList.toggle('hidden',!admin());if(page==='csc-kendra')loadCscKendraLinks();if(page==='school-card-history'&&window.loadSchoolIdCardHistory)window.loadSchoolIdCardHistory();window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));$('openLogin').onclick=()=>{$('email').focus();$('loginPanel').scrollIntoView({behavior:'smooth',block:'center'})};$('publicBtn').onclick=setPublic;$('brandHome').onclick=()=>{if(user&&profile){setApp();showPage('dashboard')}else setPublic()};
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;msg('loginMsg','');try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(err){console.error('MJK login failed',err.code,err.message);let m='Login असफल: '+(err.code||'अनजान त्रुटि')+'. '+(err.message||'');if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(err.code))m=window.mjkLang==='en'?'Email or password is incorrect.':'Email या Password गलत है।';else if(err.code==='auth/network-request-failed')m=window.mjkLang==='en'?'Internet connection failed.':'इंटरनेट कनेक्शन जाँचें।';else if(err.code==='auth/too-many-requests')m=window.mjkLang==='en'?'Too many attempts. Wait a while and try again.':'कई बार कोशिश हुई है। कुछ देर बाद दोबारा करें।';else if(err.code==='auth/operation-not-allowed')m='Firebase Console में Email/Password sign-in बंद है। Authentication → Sign-in method जाँचें।';else if(err.code==='auth/unauthorized-domain')m='Firebase Authentication में इस वेबसाइट का domain Authorized domains में जोड़ना होगा।';msg('loginMsg',m)}finally{$('loginBtn').disabled=false}};
 $('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg('loginMsg',window.mjkLang==='en'?'Enter your email first.':'पहले Email लिखें।');try{await sendPasswordResetEmail(auth,email);msg('loginMsg',window.mjkLang==='en'?'Password reset email sent. Check Inbox and Spam.':'Password reset email भेजा गया। Inbox और Spam देखें।',true)}catch(e){msg('loginMsg',window.mjkLang==='en'?'Could not send the reset email. Check the email and try again.':'Reset email नहीं भेजा जा सका। Email जाँचकर दोबारा कोशिश करें।')}};
@@ -2005,6 +2074,111 @@ async function loadSchoolIdCardHistory(){
    }
   }
  });
+
+ /* MJK_SCHOOL_ID_STUDIO_V1 */
+ let sidStudioCsvRows=[],sidStudioPhotoMatches=[];
+ const sidStudioFields=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','academicYear'];
+ function sidStudioCsvParse(text){
+  const rows=[];let row=[],cell='',quoted=false;
+  for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\\n'){row.push(cell.replace(/\\r$/,''));rows.push(row);row=[];cell=''}else cell+=c}
+  if(cell.length||row.length){row.push(cell.replace(/\\r$/,''));rows.push(row)}
+  if(rows.length<2)return [];
+  const headers=rows.shift().map(x=>x.trim().replace(/^\\uFEFF/,''));
+  return rows.filter(r=>r.some(x=>String(x||'').trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,String(r[i]??'').trim()])));
+ }
+ function sidStudioRenderStats(){
+  const active=records.filter(x=>!x.deleted);
+  const put=(id,v)=>{const el=byId(id);if(el)el.textContent=String(v)};
+  put('sidStudioTotal',active.length);put('sidStudioSchools',schools.length);put('sidStudioDeleted',records.filter(x=>x.deleted).length);put('sidStudioPhotos',active.filter(x=>x.studentPhoto).length);
+ }
+ function sidStudioDownload(name,content,type='text/csv;charset=utf-8'){
+  const blob=new Blob(['\\uFEFF',content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }
+ function sidStudioExport(){
+  if(!staff())return;
+  const rows=records.filter(x=>!x.deleted),headers=['studentName','rollNumber','className','section','fatherName','motherName','dob','phone','schoolName','schoolAddress','schoolPhone','academicYear','orientation','language'];
+  const csv=[headers.join(','),...rows.map(d=>headers.map(k=>'"'+String(d[k]??'').replace(/"/g,'""')+'"').join(','))].join('\\r\\n');
+  sidStudioDownload('school-student-records.csv',csv);
+ }
+ async function sidStudioPreviewCsv(){
+  const file=byId('sidStudioCsvFile').files?.[0],notice=byId('sidStudioCsvNotice'),area=byId('sidStudioCsvPreviewArea'),apply=byId('sidStudioCsvImport');
+  apply.disabled=true;sidStudioCsvRows=[];area.innerHTML='';
+  if(!file)return notice.textContent='पहले CSV फाइल चुनें।';
+  try{
+   const parsed=sidStudioCsvParse(await file.text());
+   const normalized=parsed.map(row=>{const out={};Object.entries(row).forEach(([k,v])=>{const key=k.trim();const map={name:'studentName',student_name:'studentName',roll_no:'rollNumber',roll:'rollNumber',class:'className',father_name:'fatherName',mother_name:'motherName',mobile:'phone',parent_mobile:'phone',dob:'dob',school:'schoolName',school_name:'schoolName',address:'schoolAddress',year:'academicYear'};out[map[key.toLowerCase()]||key]=v});return out});
+   const valid=normalized.filter(x=>x.studentName&&x.rollNumber);
+   sidStudioCsvRows=valid;
+   const dup=new Set(records.filter(x=>!x.deleted).map(x=>(x.schoolId||'')+'|'+String(x.rollNumber||'').toLowerCase()));
+   const duplicates=valid.filter(x=>dup.has((selectedSchoolId||'')+'|'+x.rollNumber.toLowerCase())).length;
+   area.innerHTML='<p><b>कुल पंक्तियाँ:</b> '+normalized.length+' · <b>आयात योग्य:</b> '+valid.length+' · <b>पहले से मौजूद Roll No.:</b> '+duplicates+'</p><div class="table-wrap"><table class="sid-studio-table"><thead><tr><th>नाम</th><th>रोल नं.</th><th>कक्षा</th><th>पिता का नाम</th></tr></thead><tbody>'+valid.slice(0,8).map(x=>'<tr><td>'+escapeHtml(x.studentName)+'</td><td>'+escapeHtml(x.rollNumber)+'</td><td>'+escapeHtml(x.className||'—')+'</td><td>'+escapeHtml(x.fatherName||'—')+'</td></tr>').join('')+'</tbody></table></div>';
+   notice.textContent=valid.length?'Preview तैयार है। Import करने पर केवल नए Roll Number जोड़े जाएँगे; मौजूदा रिकॉर्ड overwrite नहीं होंगे।':'कोई वैध रिकॉर्ड नहीं मिला। studentName और rollNumber कॉलम जरूरी हैं।';
+   apply.disabled=!valid.length;
+  }catch(e){notice.textContent='CSV पढ़ने में त्रुटि: '+e.message}
+ }
+ async function sidStudioImportCsv(){
+  if(!staff()||!user||!sidStudioCsvRows.length)return;
+  const btn=byId('sidStudioCsvImport');btn.disabled=true;
+  try{
+   const seen=new Set(records.filter(x=>!x.deleted).map(x=>(x.schoolId||'')+'|'+String(x.rollNumber||'').toLowerCase()));
+   const fresh=sidStudioCsvRows.filter(x=>!seen.has((selectedSchoolId||'')+'|'+x.rollNumber.toLowerCase()));
+   if(!fresh.length)throw Error('कोई नया Roll Number नहीं मिला।');
+   for(let start=0;start<fresh.length;start+=350){
+    const batch=writeBatch(db);
+    fresh.slice(start,start+350).forEach(x=>{
+     const school=getSchool(selectedSchoolId),schoolName=x.schoolName||school?.name||'',ref=doc(collection(db,'schoolIdCards'));
+     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId||'',language:'hi',schoolName:String(schoolName).slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:String(x.dob||'').slice(0,30),phone:String(x.phone||'').slice(0,15),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:'',schoolLogo:'',orientation:'portrait',cardTheme:'navy',cardTopColor:'#1d3b63',cardBottomColor:'#ffffff',createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
+     batch.set(ref,d);audit(batch,ref,'created','CSV Import से विद्यार्थी ID कार्ड बनाया गया');
+    });
+    await batch.commit();
+   }
+   sidStudioCsvRows=[];byId('sidStudioCsvFile').value='';byId('sidStudioCsvPreviewArea').innerHTML='';byId('sidStudioCsvNotice').textContent=fresh.length+' नए विद्यार्थी रिकॉर्ड सफलतापूर्वक जोड़े गए।';await loadSchoolIdCards();sidStudioRenderStats();
+  }catch(e){byId('sidStudioCsvNotice').textContent='Import विफल: '+e.message;btn.disabled=false}
+ }
+ async function sidStudioPreviewPhotos(){
+  const files=Array.from(byId('sidStudioPhotoFiles').files||[]),area=byId('sidStudioPhotoMatches'),notice=byId('sidStudioPhotoNotice');
+  sidStudioPhotoMatches=[];byId('sidStudioPhotoApply').disabled=true;area.innerHTML='';
+  if(!files.length)return notice.textContent='पहले फोटो चुनें।';
+  const active=records.filter(x=>!x.deleted),used=new Set();
+  for(const file of files){
+   const stem=file.name.replace(/\\.[^.]+$/,'').trim().toLowerCase(),match=active.find(x=>String(x.rollNumber||'').trim().toLowerCase()===stem||String(x.studentId||'').trim().toLowerCase()===stem);
+   if(match&&!used.has(match.id)&&file.size<400000&&file.type.startsWith('image/')){used.add(match.id);sidStudioPhotoMatches.push({file,record:match})}
+  }
+  area.innerHTML=sidStudioPhotoMatches.map(x=>'<div class="sid-studio-match"><span><b>'+escapeHtml(x.record.studentName||'नाम नहीं')+'</b><br><small>Roll: '+escapeHtml(x.record.rollNumber||'—')+' · '+escapeHtml(x.file.name)+'</small></span></div>').join('');
+  notice.textContent='कुल फोटो: '+files.length+' · सही मिलान: '+sidStudioPhotoMatches.length+' · बाकी फोटो छोड़ी गईं। प्रत्येक फोटो 400 KB से कम होनी चाहिए।';
+  byId('sidStudioPhotoApply').disabled=!sidStudioPhotoMatches.length;
+ }
+ async function sidStudioApplyPhotos(){
+  if(!staff()||!user||!sidStudioPhotoMatches.length)return;
+  const btn=byId('sidStudioPhotoApply');btn.disabled=true;
+  try{
+   const prepared=await Promise.all(sidStudioPhotoMatches.map(x=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve({...x,data:String(reader.result||'')});reader.onerror=()=>reject(reader.error||Error('फोटो पढ़ने में समस्या'));reader.readAsDataURL(x.file)})));
+   for(let start=0;start<prepared.length;start+=350){
+    const batch=writeBatch(db);
+    prepared.slice(start,start+350).forEach(x=>{if(x.data.length>=400000)throw Error(x.file.name+' बहुत बड़ी है।');const ref=doc(db,'schoolIdCards',x.record.id);batch.update(ref,{studentPhoto:x.data,updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName()});audit(batch,ref,'updated','Bulk Photo Upload: '+x.file.name)});
+    await batch.commit();
+   }
+   byId('sidStudioPhotoNotice').textContent=prepared.length+' विद्यार्थी फोटो सेव हो गईं।';sidStudioPhotoMatches=[];await loadSchoolIdCards();sidStudioRenderStats();
+  }catch(e){byId('sidStudioPhotoNotice').textContent='फोटो सेव नहीं हुईं: '+e.message;btn.disabled=false}
+ }
+ function loadSchoolIdStudio(){
+  if(!staff())return;sidStudioRenderStats();
+ }
+ document.querySelectorAll('[data-sid-studio-tab]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-sid-studio-tab]').forEach(x=>x.classList.toggle('active',x===btn));
+  document.querySelectorAll('[data-sid-studio-panel]').forEach(x=>x.classList.toggle('hidden',x.dataset.sidStudioPanel!==btn.dataset.sidStudioTab));
+ }));
+ byId('sidStudioCsvPreview').addEventListener('click',sidStudioPreviewCsv);
+ byId('sidStudioCsvImport').addEventListener('click',sidStudioImportCsv);
+ byId('sidStudioCsvExport').addEventListener('click',sidStudioExport);
+ byId('sidStudioPhotoPreview').addEventListener('click',sidStudioPreviewPhotos);
+ byId('sidStudioPhotoApply').addEventListener('click',sidStudioApplyPhotos);
+ byId('sidStudioBulkPrint').addEventListener('click',()=>{
+  byId('schoolIdBulkCount').value=byId('sidStudioPrintCount').value;
+  showPage('school-cards');setTimeout(()=>byId('schoolIdBulkPrintBtn').click(),0);
+ });
+ window.loadSchoolIdStudio=loadSchoolIdStudio;
+ /* END MJK_SCHOOL_ID_STUDIO_V1 */
  window.loadSchoolIdCards=loadSchoolIdCards;
  window.loadSchoolIdCardHistory=loadSchoolIdCardHistory;
  updateCardPreview();

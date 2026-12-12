@@ -281,12 +281,12 @@ service cloud.firestore {
       allow create: if active()
         && request.resource.data.keys().hasAll([
           'name','schoolAddress','schoolPhone','cardTemplateLandscape','cardTemplatePortrait',
-          'templateMappingLandscape','templateMappingPortrait','idCardDesigner','createdByUid','createdByName',
+          'templateMappingLandscape','templateMappingPortrait','createdByUid','createdByName',
           'createdAt','updatedAt','updatedByUid','updatedByName'
         ])
         && request.resource.data.keys().hasOnly([
           'name','schoolAddress','schoolPhone','cardTemplateLandscape','cardTemplatePortrait',
-          'templateMappingLandscape','templateMappingPortrait','createdByUid','createdByName',
+          'templateMappingLandscape','templateMappingPortrait','idCardDesigner','createdByUid','createdByName',
           'createdAt','updatedAt','updatedByUid','updatedByName'
         ])
         && request.resource.data.name is string

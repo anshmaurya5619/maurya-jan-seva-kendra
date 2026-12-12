@@ -2328,7 +2328,7 @@ async function loadSchoolIdCardHistory(){
   sidStudioRestoreRows=[];btn.disabled=true;
   if(!file)return notice.textContent='पहले JSON backup file चुनें।';
   try{
-   const data=JSON.parse(await file.text());
+   const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
    if(data.format!=='MJK-SCHOOL-ID-BACKUP'||data.version!==1||!Array.isArray(data.records))throw Error('यह मान्य MJK School ID backup नहीं है।');
    if(data.records.length>1000)throw Error('एक बार में अधिकतम 1,000 रिकॉर्ड Restore किए जा सकते हैं।');
    sidStudioRestoreRows=data.records.filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
@@ -2342,12 +2342,18 @@ async function loadSchoolIdCardHistory(){
   try{
    const seen=new Set(records.filter(x=>!x.deleted&&x.schoolId===selectedSchoolId).map(x=>String(x.rollNumber||'').trim().toLowerCase()).filter(Boolean));
    const fresh=sidStudioRestoreRows.filter(x=>{const roll=String(x.rollNumber||'').trim().toLowerCase();if(!roll||seen.has(roll))return false;seen.add(roll);return true;});
+   const oversized=fresh.find(x=>String(x.studentPhoto||'').length>=400000||String(x.schoolLogo||'').length>=200000);
+   if(oversized)throw Error('Backup में '+(oversized.rollNumber||'एक विद्यार्थी')+' की फोटो वर्तमान सुरक्षित सीमा से बड़ी है। पहले फोटो छोटी करें।');
    if(!fresh.length)throw Error('कोई नया Roll Number नहीं मिला।');
    const school=getSchool(selectedSchoolId);
+   const backupSchool=JSON.parse((await byId('sidStudioBackupFile').files[0].text()).replace(/^\uFEFF/,'' )).school;
+   if(backupSchool&&backupSchool.id===selectedSchoolId&&confirm('इस backup की School ID Designer settings भी वर्तमान स्कूल पर लागू करें? इससे मौजूदा designer settings बदलेंगी।')){
+    await updateDoc(doc(db,'schoolIdSchools',selectedSchoolId),{name:String(backupSchool.name||school?.name||'').slice(0,150),schoolAddress:String(backupSchool.schoolAddress||'').slice(0,250),schoolPhone:String(backupSchool.schoolPhone||'').slice(0,15),idCardDesigner:backupSchool.idCardDesigner||{},cardTemplatePortrait:backupSchool.cardTemplatePortrait||'',cardTemplateLandscape:backupSchool.cardTemplateLandscape||'',templateMappingPortrait:backupSchool.templateMappingPortrait||{},templateMappingLandscape:backupSchool.templateMappingLandscape||{},updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName()});
+   }
    for(let start=0;start<fresh.length;start+=200){
     const batch=writeBatch(db);
     fresh.slice(start,start+200).forEach(x=>{
-     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId,language:x.language==='en'?'en':'hi',schoolName:String(x.schoolName||school?.name||'').slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:String(x.dob||'').slice(0,30),phone:String(x.phone||'').slice(0,15),studentAddress:String(x.studentAddress||'').slice(0,250),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:String(x.studentPhoto||'').slice(0,399999),schoolLogo:String(x.schoolLogo||'').slice(0,199999),orientation:x.orientation==='landscape'?'landscape':'portrait',cardTheme:String(x.cardTheme||'navy'),cardTopColor:String(x.cardTopColor||'#1d3b63'),cardBottomColor:String(x.cardBottomColor||'#ffffff'),createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
+     const d={studentName:String(x.studentName||'').slice(0,100),studentId:'',fatherName:String(x.fatherName||'').slice(0,100),motherName:String(x.motherName||'').slice(0,100),schoolId:selectedSchoolId,language:x.language==='en'?'en':'hi',schoolName:String(x.schoolName||school?.name||'').slice(0,150),schoolAddress:String(x.schoolAddress||school?.schoolAddress||'').slice(0,250),schoolPhone:String(x.schoolPhone||school?.schoolPhone||'').slice(0,15),className:String(x.className||'').slice(0,30),section:String(x.section||'').slice(0,20),rollNumber:String(x.rollNumber||'').slice(0,30),dob:String(x.dob||'').slice(0,30),phone:String(x.phone||'').slice(0,15),studentAddress:String(x.studentAddress||'').slice(0,250),academicYear:String(x.academicYear||'').slice(0,20),studentPhoto:String(x.studentPhoto||''),schoolLogo:String(x.schoolLogo||''),orientation:x.orientation==='landscape'?'landscape':'portrait',cardTheme:String(x.cardTheme||'navy'),cardTopColor:String(x.cardTopColor||'#1d3b63'),cardBottomColor:String(x.cardBottomColor||'#ffffff'),createdByUid:user.uid,createdByName:actorName(),createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:user.uid,updatedByName:actorName(),deleted:false};
      const ref=doc(collection(db,'schoolIdCards'));batch.set(ref,d);audit(batch,ref,'created','School ID Backup Restore से रिकॉर्ड जोड़ा गया');
     });
     await batch.commit();
@@ -2362,7 +2368,7 @@ async function loadSchoolIdCardHistory(){
   if(!selectedSchoolId)return notice.textContent='पहले जिस स्कूल के विद्यार्थियों का डेटा जोड़ना है, वह स्कूल चुनें。';
   if(!file)return notice.textContent='पहले CSV फाइल चुनें।';
   try{
-   const parsed=/\.xlsx?$/i.test(file.name)&&window.XLSX?XLSX.utils.sheet_to_json(XLSX.read(await file.arrayBuffer(),{type:'array'}).Sheets[XLSX.read(await file.arrayBuffer(),{type:'array'}).SheetNames[0]],{defval:''}):sidStudioCsvParse(await file.text());
+   let parsed;if(/\.xlsx?$/i.test(file.name)){if(!window.XLSX)throw Error('Excel library load नहीं हुई।');const workbook=XLSX.read(await file.arrayBuffer(),{type:'array'});parsed=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{defval:''});}else parsed=sidStudioCsvParse(await file.text());
    const normalized=parsed.map(row=>{const out={};Object.entries(row).forEach(([k,v])=>{const key=k.trim();const map={name:'studentName',studentname:'studentName',student_name:'studentName',rollnumber:'rollNumber',roll_no:'rollNumber',roll:'rollNumber',classname:'className',class:'className',fathername:'fatherName',father_name:'fatherName',mothername:'motherName',mother_name:'motherName',mobile:'phone',parent_mobile:'phone',dob:'dob',school:'schoolName',schoolname:'schoolName',school_name:'schoolName',schooladdress:'schoolAddress',address:'studentAddress',studentaddress:'studentAddress',student_address:'studentAddress',schoolphone:'schoolPhone',year:'academicYear',academicyear:'academicYear'};out[map[key.toLowerCase()]||key]=v});return out});
    const valid=normalized.filter(x=>x.studentName&&x.rollNumber);
    if(valid.length>1000)throw Error('एक बार में अधिकतम 1,000 विद्यार्थी Import करें।');

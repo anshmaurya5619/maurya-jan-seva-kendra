@@ -456,6 +456,7 @@ body {
 .sid-quick-modal-content.sid-designer-configured label[for="sidSchoolSelect"],.sid-quick-modal-content.sid-designer-configured label[for="sidOrientation"],.sid-quick-modal-content.sid-designer-configured label[for="sidLanguage"],.sid-quick-modal-content.sid-designer-configured label[for="sidSchoolName"],.sid-quick-modal-content.sid-designer-configured label[for="sidSchoolPhone"],.sid-quick-modal-content.sid-designer-configured label[for="sidSchoolAddress"]{display:none!important}
 .sid-quick-modal-content.sid-designer-configured #sidSchoolSelect,.sid-quick-modal-content.sid-designer-configured #sidOrientation,.sid-quick-modal-content.sid-designer-configured #sidLanguage{display:none!important}
 .sid-quick-modal-content.sid-designer-configured .school-id-upload:last-child{display:none!important}
+.sid-quick-modal-content.sid-designer-configured.sid-designer-language-auto .field:has(>#sidLanguage){display:block!important}.sid-quick-modal-content.sid-designer-configured.sid-designer-language-auto #sidLanguage,.sid-quick-modal-content.sid-designer-configured.sid-designer-language-auto label[for="sidLanguage"]{display:block!important}
 .sid-quick-modal-content.sid-designer-configured #sidSchoolName,.sid-quick-modal-content.sid-designer-configured #sidSchoolPhone,.sid-quick-modal-content.sid-designer-configured #sidSchoolAddress{display:none!important}
 .sid-quick-modal-content{overflow:auto;padding:14px;overscroll-behavior:contain}
 .sid-quick-modal-content>#schoolIdEditor,.sid-quick-modal-content>.panel{margin:0 0 12px}
@@ -1855,7 +1856,7 @@ async function addSchool(){
   populateSchoolSelects();
   loadSelectedSchoolDesign(getSchool(selectedSchoolId));
   const school=getSchool(selectedSchoolId),schoolDesign=school?.idCardDesigner||{};
-  const quickContent=byId('sidQuickEntryModal')?.querySelector('.sid-quick-modal-content');if(quickContent)quickContent.classList.toggle('sid-designer-configured',!!school?.idCardDesigner);
+  const quickContent=byId('sidQuickEntryModal')?.querySelector('.sid-quick-modal-content');if(quickContent){quickContent.classList.toggle('sid-designer-configured',!!school?.idCardDesigner);quickContent.classList.toggle('sid-designer-language-auto',school?.idCardDesigner?.language==='auto')}
   Object.entries(fields).filter(([field])=>field!=='sidOrientation').forEach(([field,key])=>byId(field).value=d[key]||'');
   const designerThemeMap={navy:'navy',royal:'blue',green:'green',maroon:'purple',minimal:'blue',custom:'custom'};
   byId('sidCardTopColor').value=d.cardTopColor||schoolDesign.primary||'#1d3b63';

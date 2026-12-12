@@ -455,6 +455,8 @@ body {
 .print-card.custom.sid-rich-design .school-id-template-item[data-template-item="studentName"]{color:var(--sid-student-name-color)!important}
 .print-card.custom.sid-rich-design .school-id-template-item[data-template-item="className"],.print-card.custom.sid-rich-design .school-id-template-item[data-template-item="rollNumber"]{color:var(--sid-class-roll-color)!important}
 .print-card.custom.sid-rich-design .school-id-template-item[data-template-item="schoolAddress"]{color:var(--sid-address-color)!important}
+#schoolIdCardPreview .sid-principal-meta{display:inline-flex;flex-direction:column;gap:1px;text-align:right;font-size:9px;line-height:1.15;color:#172b4d}
+#schoolIdCardPreview .sid-principal-meta small{font-size:8px}
 </style><script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script><style id="mjk-id-card-designer-output-styles">
 .print-card .sid-card-extras{position:absolute;left:2mm;right:2mm;bottom:5mm;height:8mm;display:flex;align-items:center;justify-content:space-between;gap:2mm;z-index:3;pointer-events:none}
 .print-card .sid-code-qr{width:8mm;height:8mm;object-fit:contain;background:#fff;padding:.3mm}
@@ -1643,7 +1645,7 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
   const schoolTitle=byId('sidPreviewSchool'),address=byId('sidPreviewAddress');
   const validColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v):f,wc=designer.wordColors||{};
   preview.style.setProperty('--sid-banner',validColor(designer.banner,designer.primary||topColor));preview.style.setProperty('--sid-footer',validColor(designer.footer,designer.primary||topColor));preview.style.setProperty('--sid-border',validColor(designer.borderColor,designer.primary||topColor));
-  preview.style.borderColor=validColor(designer.borderColor,designer.primary||topColor);
+  preview.style.borderColor=validColor(designer.borderColor,designer.primary||topColor);preview.style.borderStyle=designer.border==='black'?'double':'solid';preview.style.borderWidth=designer.border==='minimal'?'1px':'3px';
   preview.style.background='linear-gradient(180deg,'+validColor(designer.banner,designer.primary||topColor)+' 0%, '+validColor(designer.banner,designer.primary||topColor)+' 23%, #ffffff 23%, #ffffff 91%, '+validColor(designer.footer,designer.primary||topColor)+' 91%, '+validColor(designer.footer,designer.primary||topColor)+' 100%)';
   preview.querySelectorAll('.school-id-details').forEach(el=>{el.style.background='#ffffffed';el.style.color=validColor(wc.detail,'#172b4d');el.style.borderColor=validColor(designer.borderColor,designer.primary||topColor)});
   preview.querySelectorAll('.school-id-photo-slot').forEach(el=>{el.style.borderColor=validColor(designer.borderColor,designer.primary||topColor)});
@@ -2017,9 +2019,9 @@ async function addSchool(){
   const design=getCardDesign(d),designer=design.designer||{},orientation=design.orientation,labels=cardLabels(designer.language&&designer.language!=='auto'?designer.language:d.language);
   const validColor=(v,f)=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v):f;
   const wc=designer.wordColors||{},schoolColor=validColor(wc.schoolName,designer.primary||'#203f86'),studentColor=validColor(wc.studentName,designer.text||'#172b4d'),classColor=validColor(wc.classRoll,designer.primary||'#203f86'),labelColor=validColor(wc.label,'#526176'),detailColor=validColor(wc.detail,designer.text||'#172b4d'),addressColor=validColor(wc.studentAddress,'#526176');
-  const sizeMap={xs:'5.5pt',sm:'6pt',md:'7pt',lg:'8pt',xl:'9pt'},detailSize={xs:'5.5pt',sm:'6pt',md:'6.4pt',lg:'7.2pt',xl:'8pt'}[designer.studentNameSize]||'6.4pt',schoolSize=sizeMap[designer.schoolNameSize]||'9pt',studentSize=sizeMap[designer.studentNameSize]||'8pt';
+  const sizeMap={xs:'5.5pt',sm:'6pt',md:'7pt',lg:'8pt',xl:'9pt'},detailSize={xs:'5.5pt',sm:'6pt',md:'6.4pt',lg:'7.2pt',xl:'8pt'}[designer.studentNameSize]||'6.4pt',schoolSize=sizeMap[designer.schoolNameSize]||'9pt',studentSize=sizeMap[designer.studentNameSize]||'8pt',studentWeight=designer.extraBold?'900':designer.bold===false?'500':'700';
   const extraBold=designer.extraBold?'font-weight:900;':'',multi=designer.multiColor?'background:linear-gradient(90deg,#dc3545,#e59a22,#16865c,#2458c5,#8b3ab4);-webkit-background-clip:text;background-clip:text;color:transparent;':'';
-  const row=(key,value)=>String(value||'').trim()?'<div class="sid-field-row sid-field-'+key+'"><b class="sid-field-label" style="color:'+labelColor+'">'+escapeHtml(labels[key])+':</b> <span class="sid-field-value" style="color:'+(key==='studentName'?studentColor:['className','section','rollNumber'].includes(key)?classColor:key==='studentAddress'?addressColor:detailColor)+';'+(key==='studentName'?'font-size:'+studentSize+';'+extraBold+multi:'')+'">'+escapeHtml(value)+'</span></div>':'';
+  const row=(key,value)=>String(value||'').trim()?'<div class="sid-field-row sid-field-'+key+'"><b class="sid-field-label" style="color:'+labelColor+'">'+escapeHtml(labels[key])+':</b> <span class="sid-field-value" style="color:'+(key==='studentName'?studentColor:['className','section','rollNumber'].includes(key)?classColor:key==='studentAddress'?addressColor:detailColor)+';'+(key==='studentName'?'font-size:'+studentSize+';font-weight:'+studentWeight+';'+multi:'')+'">'+escapeHtml(value)+'</span></div>':'';
   const logo=d.schoolLogo||designer.logo||'';
   const photo=d.studentPhoto?'<img class="photo-image" src="'+escapeHtml(d.studentPhoto)+'" alt="Student photo">':'<div class="photo-placeholder">'+escapeHtml(labels.photoSlot)+'</div>';
   const title=d.schoolName?'<h3 class="sid-school-title" style="background:'+banner+';color:'+schoolColor+';font-size:'+schoolSize+';'+extraBold+multi+'">'+escapeHtml(d.schoolName)+'</h3>':'';

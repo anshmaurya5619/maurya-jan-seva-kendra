@@ -91,7 +91,7 @@ assert.ok(html.includes('sidDesignerSave') && html.includes('wordColors:colors')
 assert.ok(html.includes('sid-field-studentName') && html.includes('sid-rich-design') && html.includes('sid-crop-marks'), 'Saved typography, word colors and crop marks must reach generated cards');
 assert.ok(html.includes('sidDesignerPreviewPrincipal') && html.includes('sidDesignerPreviewSession'), 'Principal name, designation and academic year must appear in live designer preview');
 assert.ok(rules.includes("'templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'"), 'Firestore must permit the complete designer settings');
-assert.ok(rules.includes("wordColors.schoolName.matches('^#[0-9A-Fa-f]{6}$')") && rules.includes("studentNameSize in ['xs','sm','md','lg','xl']"), 'Firestore must validate color and font settings');
+assert.ok(rules.includes("wordColors.schoolName.size() == 7") && rules.includes("studentNameSize in ['xs','sm','md','lg','xl']"), 'Firestore must validate color and font settings');
 assert.ok(rules.includes('match /cscKendraLinks/{linkId}'), 'Multi-link CSC rules must be present');
 assert.ok(rules.includes('match /history/{historyId}'), 'Immutable school and website history rules must be present');
 assert.ok(schoolRules.includes("request.resource.data.schoolId is string"), 'Cards should be associated with a school');

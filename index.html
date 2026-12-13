@@ -1338,6 +1338,23 @@ async function exportBillsExcel(){
 @media(max-width:760px){#page-school-cards .sid-records-actions{justify-content:flex-start;width:100%}#page-school-cards .sid-records-actions button{flex:1 1 145px}}
 @media(max-width:480px){#page-school-cards .sid-record-filters{grid-template-columns:1fr 1fr}#page-school-cards .sid-record-filters .field:first-child{grid-column:1/-1}}
 </style>
+
+<style id="mjk-standalone-records-table-style">
+#page-school-cards .sid-record-table{width:100%;min-width:1040px;border-collapse:separate;border-spacing:0;background:#fff;color:#26364c;font-size:13px}
+#page-school-cards .sid-record-table th{position:sticky;top:0;background:#f7f9fc;color:#526176;font-weight:750;white-space:nowrap;border-bottom:1px solid #dfe7f1;padding:12px 9px;text-align:left}
+#page-school-cards .sid-record-table td{padding:9px;border-bottom:1px solid #edf1f6;vertical-align:middle;max-width:190px;overflow-wrap:anywhere}
+#page-school-cards .sid-record-table tr:hover td{background:#f8fbff}
+#page-school-cards .sid-record-photo-wrap{position:relative;width:48px;height:54px}
+#page-school-cards .sid-record-photo{width:48px;height:54px;object-fit:cover;border-radius:7px;display:block;background:#e8eef6}
+#page-school-cards .sid-record-photo-empty{width:48px;height:54px;border-radius:7px;background:#eef2f7;color:#64748b;display:grid;place-items:center;font-size:9px;text-align:center}
+#page-school-cards .sid-record-actions{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#page-school-cards .sid-record-action{width:30px;height:30px;border:1px solid #e0e7f0;border-radius:7px;background:#fff;color:#294b83;cursor:pointer;display:grid;place-items:center;font-size:14px}
+#page-school-cards .sid-record-select,#page-school-cards #schoolIdSelectAll{width:16px;height:16px;accent-color:#203f86}
+#page-school-cards .sid-record-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 2px}
+#page-school-cards .sid-record-pagination label{display:flex;align-items:center;gap:6px}
+#page-school-cards .sid-record-pagination select{width:auto;min-width:65px}
+@media(max-width:700px){#page-school-cards .sid-record-table{font-size:12px}#page-school-cards .sid-record-table th,#page-school-cards .sid-record-table td{padding:8px 7px}}
+</style>
 </body></html>';
   const blob=new Blob(['\uFEFF',table],{type:'application/vnd.ms-excel;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='MJK-Bill-Register-'+(start||'all')+'-to-'+(end||'all')+'.xls';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);

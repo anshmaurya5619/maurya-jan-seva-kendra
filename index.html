@@ -861,7 +861,7 @@ body {
 <footer class="wrap footer" id="footer">© <span id="year"></span> Maurya Jan Seva Kendra · Private service centre, not a government website.</footer><div id="toast" class="toast hidden" role="status"></div><section id="sidCameraPage" class="sid-camera-page hidden" role="dialog" aria-modal="true" aria-labelledby="sidCameraPageTitle"><header class="sid-camera-head"><div><h2 id="sidCameraPageTitle">छात्र की फोटो खींचें</h2><p id="sidCameraStatus" class="muted small" aria-live="polite">कैमरा शुरू हो रहा है…</p></div><button id="sidCameraPageClose" class="outline" type="button">✕ बंद करें</button></header><div class="sid-camera-view"><video id="sidStudentCamera" autoplay playsinline muted></video><canvas id="sidStudentCameraCanvas" class="hidden"></canvas></div><div class="sid-camera-actions"><button class="gold" id="sidCapturePhoto" type="button">📸 फोटो खींचें</button><button class="secondary" type="button" id="sidCloseCamera">वापस जाएँ</button></div></section>
 <script>
 window.__mjkActorName=window.__mjkActorName||'Staff';var actornam=function(){return String(window.__mjkActorName||'Staff').slice(0,100)};window.actornam=actornam;var actorName=window.actorName||actornam;window.actorName=actorName;
-window.addEventListener('error',function(e){var p=document.getElementById('loginMsg');if(p){var detail=(e&&e.message?String(e.message):'Script load error');var source=e&&e.filename?String(e.filename).split('/').pop():'';var line=e&&e.lineno?':'+e.lineno:'';p.innerHTML='<div class="msg">वेबसाइट स्क्रिप्ट Error: '+detail.replace(/[&<>"]/g,function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]})+(source?' ('+source+line+')':'')+'. यदि Firebase CDN लोड नहीं हुआ तो इंटरनेट/ब्राउज़र जाँचें।</div>';}});
+window.addEventListener('error',function(e){var p=document.getElementById('loginMsg');if(p){var detail=(e&&e.message?String(e.message):'Script load error');var source=e&&e.filename?String(e.filename).split('/').pop():'';var line=e&&e.lineno?':'+e.lineno:'';p.innerHTML='<div class="msg">वेबसाइट स्क्रिप्ट Error: '+detail.replace(/[&<>"]/g,function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]})+(source?' ('+source+line+')':'')+'. कृपया पेज रीफ्रेश करें और इंटरनेट कनेक्शन जाँचें।</div>';}});
 window.addEventListener('unhandledrejection',function(e){var p=document.getElementById('loginMsg');if(p){var m=e.reason&&e.reason.message?e.reason.message:'अनजान त्रुटि';p.innerHTML='<div class="msg">वेबसाइट शुरू नहीं हो पाई: '+String(m).replace(/[&<>"]/g,function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]})+'</div>'; }});
 </script>
 <script type="module">
@@ -1013,7 +1013,7 @@ async function saveCscKendraLink(e){
   toast(editingId?'वेबसाइट बदलाव सेव हो गया।':'वेबसाइट जुड़ गई।');
  }catch(err){
   message.textContent='सेव नहीं हुआ: '+err.message;
-  toast('वेबसाइट सेव नहीं हुई। Firebase में नई Firestore Rules प्रकाशित हैं या नहीं, जाँचें।');
+  toast('वेबसाइट सेव नहीं हो सकी। थोड़ी देर बाद दोबारा प्रयास करें।');
  }finally{button.disabled=false}
 }
 async function loadCscKendraLinkHistory(id){

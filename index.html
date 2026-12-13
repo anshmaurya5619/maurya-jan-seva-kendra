@@ -1297,7 +1297,29 @@ async function exportBillsExcel(){
   rows.push([]);
   rows.push(['कुल योग','','','','','',Number(totalSum.toFixed(2)),Number(paidSum.toFixed(2)),Number(dueSum.toFixed(2)),'','','','']);
   const htmlEscape=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const table='<html><head><meta charset="UTF-8"><style>@page{size:landscape;margin:10mm}body{font-family:Arial,"Nirmala UI",sans-serif;font-size:10pt}table{border-collapse:collapse;table-layout:fixed;width:100%}th,td{border:1px solid #9aa8bc;padding:6px;mso-number-format:"\\@";white-space:normal;overflow-wrap:anywhere;vertical-align:top}th{background:#dce8f8;font-weight:bold}.num{mso-number-format:"0.00";text-align:right;white-space:nowrap}.total{background:#fff0c2;font-weight:bold}col.id{width:9%}col.customer{width:8%}col.phone{width:8%}col.service{width:10%}col.date{width:8%}col.time{width:12%}col.money{width:5%}col.history{width:18%}col.small{width:4%}</style></head><body><h2>Maurya Jan Seva Kendra - Bill Register</h2><p>अवधि: '+htmlEscape(start||'सभी उपलब्ध रिकॉर्ड')+' से '+htmlEscape(end||'सभी')+' | बिलों की संख्या: '+list.length+'</p><table><colgroup>'+rows[0].map((_,i)=>'<col class="'+([0].includes(i)?'id':[1].includes(i)?'customer':[2].includes(i)?'phone':[3].includes(i)?'service':[4].includes(i)?'date':[5].includes(i)?'time':[6,7,8].includes(i)?'money':[9].includes(i)?'history':'small')+'">').join('')+'</colgroup><thead><tr>'+rows[0].map(v=>'<th>'+htmlEscape(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr'+(row[0]==='कुल योग'?' class="total"':'')+'>'+row.map((v,i)=>'<td'+([6,7,8].includes(i)?' class="num"':'')+'>'+htmlEscape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>';
+  const table='<html><head><meta charset="UTF-8"><style>@page{size:landscape;margin:10mm}body{font-family:Arial,"Nirmala UI",sans-serif;font-size:10pt}table{border-collapse:collapse;table-layout:fixed;width:100%}th,td{border:1px solid #9aa8bc;padding:6px;mso-number-format:"\\@";white-space:normal;overflow-wrap:anywhere;vertical-align:top}th{background:#dce8f8;font-weight:bold}.num{mso-number-format:"0.00";text-align:right;white-space:nowrap}.total{background:#fff0c2;font-weight:bold}col.id{width:9%}col.customer{width:8%}col.phone{width:8%}col.service{width:10%}col.date{width:8%}col.time{width:12%}col.money{width:5%}col.history{width:18%}col.small{width:4%}</style></head><body><h2>Maurya Jan Seva Kendra - Bill Register</h2><p>अवधि: '+htmlEscape(start||'सभी उपलब्ध रिकॉर्ड')+' से '+htmlEscape(end||'सभी')+' | बिलों की संख्या: '+list.length+'</p><table><colgroup>'+rows[0].map((_,i)=>'<col class="'+([0].includes(i)?'id':[1].includes(i)?'customer':[2].includes(i)?'phone':[3].includes(i)?'service':[4].includes(i)?'date':[5].includes(i)?'time':[6,7,8].includes(i)?'money':[9].includes(i)?'history':'small')+'">').join('')+'</colgroup><thead><tr>'+rows[0].map(v=>'<th>'+htmlEscape(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr'+(row[0]==='कुल योग'?' class="total"':'')+'>'+row.map((v,i)=>'<td'+([6,7,8].includes(i)?' class="num"':'')+'>'+htmlEscape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>
+<style id="mjk-student-records-reference-ui">
+#page-school-id-studio{background:#f7f9fc;border:0;border-radius:0;padding:clamp(12px,2vw,22px);box-shadow:none}
+#page-school-id-studio .sid-studio-head,#page-school-id-studio .sid-studio-tabs{display:none!important}
+#page-school-id-studio .sid-records-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+#page-school-id-studio .sid-records-title h2{margin:0 0 5px;color:#172b4d;font-size:22px}
+#page-school-id-studio .sid-records-title p{margin:0;color:#64748b;font-size:13px}
+#page-school-id-studio .sid-records-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#page-school-id-studio .sid-records-actions button,#page-school-id-studio .sid-design-back button{border:1px solid #d6e0ed;border-radius:9px;background:#fff;color:#294b83;padding:9px 12px;font-size:12px;font-weight:650;cursor:pointer}
+#page-school-id-studio .sid-records-actions button:first-child{background:#eef4ff;border-color:#cfe0ff}
+#page-school-id-studio .sid-records-actions button:nth-child(3){background:#effbf5;border-color:#c8f0dc;color:#08734d}
+#page-school-id-studio .sid-records-actions button:nth-child(4),#page-school-id-studio .sid-records-actions .sid-add-student{background:#203f86;border-color:#203f86;color:#fff}
+#page-school-id-studio .sid-design-back{margin:0 0 14px}
+#page-school-id-studio [data-sid-studio-panel="records"]>.panel{margin:0}
+#page-school-id-studio .sid-record-filters{grid-template-columns:minmax(220px,2fr) repeat(3,minmax(135px,1fr));background:#fff;border:1px solid #e0e7f0;border-radius:13px;padding:14px;margin:12px 0 18px}
+#page-school-id-studio #schoolIdList{background:#fff;border:1px solid #e0e7f0;border-radius:13px;overflow-x:auto}
+#page-school-id-studio .sid-record-table{min-width:1000px}
+#page-school-id-studio .sid-record-table th{background:#f7f9fc}
+#page-school-id-studio .sid-studio-panel{animation:none}
+@media(max-width:760px){#page-school-id-studio .sid-records-heading{align-items:flex-start}#page-school-id-studio .sid-records-actions{justify-content:flex-start;width:100%}#page-school-id-studio .sid-records-actions button{flex:1 1 145px}}
+@media(max-width:480px){#page-school-id-studio .sid-record-filters{grid-template-columns:1fr 1fr}#page-school-id-studio .sid-record-filters .field:first-child{grid-column:1/-1}}
+</style>
+</body></html>';
   const blob=new Blob(['\uFEFF',table],{type:'application/vnd.ms-excel;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='MJK-Bill-Register-'+(start||'all')+'-to-'+(end||'all')+'.xls';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
   $('billExportNotice').textContent='Excel रिपोर्ट तैयार: '+list.length+' बिल। UTF-8 हिन्दी, पूरा मोबाइल नंबर, तारीख/समय और कुल/जमा/बाकी शामिल हैं। Excel में .xls फाइल खोलें।';
@@ -2931,15 +2953,44 @@ async function loadSchoolIdCardHistory(){
   addTab('data','📊 Excel / CSV');
   addTab('photos','📷 Bulk Photo');
   addTab('print','🖨️ Print & PDF');
-  tabBar.setAttribute('aria-label','School ID Card के सभी विकल्प');
-  const panels=[recordsPanel,designPanel,historyPanel,dataPanel,photosPanel,printPanel].filter(Boolean);
+  tabBar.setAttribute('aria-label','विद्यार्थी रिकॉर्ड');
+  const panels=[recordsPanel,designPanel].filter(Boolean);
+  const recordsHeading=document.createElement('div');
+  recordsHeading.className='sid-records-heading';
+  recordsHeading.innerHTML='<div class="sid-records-title"><h2>विद्यार्थी रिकॉर्ड व प्रबंधन</h2><p>कक्षा और रोल नंबर के अनुसार रिकॉर्ड खोजें, जोड़ें, एडिट या प्रिंट करें।</p></div><div class="sid-records-actions"><button type="button" data-sid-action="template">▧ ID Card डिजाइन अपलोड</button><button type="button" data-sid-action="branding">⚙ Logo व Principal Sign</button><button type="button" data-sid-action="sheet">▦ A4 पेज (10 कार्ड) शीट</button><button type="button" data-sid-action="print">▣ सभी A4 प्रिंट (10/पेज)</button><button type="button" class="sid-add-student" data-sid-action="add">＋ नया विद्यार्थी</button></div>';
+  recordsPanel.insertBefore(recordsHeading,recordsPanel.firstChild);
+  const legacySchoolTools=recordsPanel.querySelector('.school-id-school-tools');
+  const legacySchoolEditor=recordsPanel.querySelector('#schoolIdSchoolEditor');
+  const legacyBulkTools=recordsPanel.querySelector('.school-id-bulk-tools');
+  if(legacySchoolTools)legacySchoolTools.hidden=true;
+  if(legacySchoolEditor)legacySchoolEditor.hidden=true;
+  if(legacyBulkTools)legacyBulkTools.hidden=true;
+  tabBar.hidden=true;
+  if(dataPanel)dataPanel.remove();if(photosPanel)photosPanel.remove();if(printPanel)printPanel.remove();if(historyPanel)historyPanel.remove();
+  const designBack=document.createElement('div');designBack.className='sid-design-back';designBack.innerHTML='<button type="button" data-sid-action="back">← विद्यार्थी रिकॉर्ड पर वापस जाएँ</button>';
+  designPanel.insertBefore(designBack,designPanel.firstChild);
   function openTab(key,scroll=true){
-   panels.forEach(p=>p.classList.toggle('hidden',p.dataset.sidStudioPanel!==key));
-   tabBar.querySelectorAll('[data-sid-studio-tab]').forEach(b=>b.classList.toggle('active',b.dataset.sidStudioTab===key));
+   recordsPanel.classList.toggle('hidden',key!=='records');
+   designPanel.classList.toggle('hidden',key!=='design');
    if(key==='design'&&window.loadSchoolIdDesigner)window.loadSchoolIdDesigner();
-   if(key==='history'&&window.loadSchoolIdCardHistory)window.loadSchoolIdCardHistory();
    if(scroll)studio.scrollIntoView({behavior:'smooth',block:'start'});
   }
+  studio.addEventListener('click',e=>{
+   const b=e.target.closest('[data-sid-action]');if(!b)return;
+   const action=b.dataset.sidAction;
+   if(action==='add'){window.showPage('school-card-edit');return}
+   if(action==='back'){openTab('records');return}
+   if(action==='template'||action==='branding'){
+    openTab('design');
+    setTimeout(()=>{const target=document.getElementById(action==='template'?'sidDesignerTemplateFile':'sidDesignerLogo');target?.closest('.sid-designer-card')?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus({preventScroll:true})},80);
+    return;
+   }
+   if(action==='sheet'||action==='print'){
+    const count=document.getElementById('schoolIdBulkCount');if(count)count.value='10';
+    if(action==='print'){document.getElementById('schoolIdBulkPrintBtn')?.click();}
+    else{const note=document.getElementById('schoolIdListNotice');if(note)note.textContent='A4 शीट के लिए 10 आड़े कार्ड प्रति पेज चुने गए हैं।'}
+   }
+  });
   window.mjkOpenSchoolIdTab=openTab;
   tabBar.addEventListener('click',e=>{
    const b=e.target.closest('[data-sid-studio-tab]');if(!b)return;

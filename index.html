@@ -2295,7 +2295,7 @@ async function loadSchoolIdCardHistory(){
    updateCardPreview();
   },0);
  });
- byId('schoolIdNewBtn').addEventListener('click',()=>setEditor());
+ byId('schoolIdNewBtn').addEventListener('click',()=>{showPage('school-card-edit');setEditor()});
  byId('schoolIdSearch').addEventListener('input',()=>{sidRecordPage=1;renderRecords()});
  byId('schoolIdHistorySearch').addEventListener('input',loadSchoolIdCardHistory);
  byId('schoolIdHistoryRefresh').addEventListener('click',loadSchoolIdCardHistory);
@@ -2346,7 +2346,7 @@ async function loadSchoolIdCardHistory(){
  document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-card-action]');if(!b)return;
   const id=b.dataset.cardId,action=b.dataset.cardAction;
-  if(action==='edit'){const d=records.find(x=>x.id===id);if(d)setEditor(d,id)}
+  if(action==='edit'){const d=records.find(x=>x.id===id);if(d){showPage('school-card-edit');setEditor(d,id)}}
   if(action==='delete')await changeDeleted(id,false);
   if(action==='restore')await changeDeleted(id,true);
   if(action==='download'){const d=records.find(x=>x.id===id);if(d)await downloadSchoolIdCardPNG(d)}

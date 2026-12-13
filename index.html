@@ -1991,7 +1991,8 @@ async function addSchool(){
   const d=typeof v.toDate==='function'?v.toDate():new Date(v);
   return Number.isNaN(d.getTime())?'समय उपलब्ध नहीं':d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata'});
  }
- const selectedSchoolCardIds=new Set();\n let sidRecordPage=1,sidRecordPageSize=10;
+ const selectedSchoolCardIds=new Set();
+ let sidRecordPage=1,sidRecordPageSize=10;
  function cardMarkup(d,id){
   const photo=d.studentPhoto?'<img class="sid-record-photo" src="'+escapeHtml(d.studentPhoto)+'" alt="विद्यार्थी फोटो">':'<span class="sid-record-photo-empty">फोटो नहीं</span>';
   const action=(key,label,icon)=>'<button type="button" class="sid-record-action" title="'+label+'" aria-label="'+label+'" data-card-action="'+key+'" data-card-id="'+escapeHtml(id)+'">'+icon+'</button>';

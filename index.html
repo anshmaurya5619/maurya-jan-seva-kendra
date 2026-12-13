@@ -1299,63 +1299,11 @@ async function exportBillsExcel(){
   rows.push(['कुल योग','','','','','',Number(totalSum.toFixed(2)),Number(paidSum.toFixed(2)),Number(dueSum.toFixed(2)),'','','','']);
   const htmlEscape=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const table='<html><head><meta charset="UTF-8"><style>@page{size:landscape;margin:10mm}body{font-family:Arial,"Nirmala UI",sans-serif;font-size:10pt}table{border-collapse:collapse;table-layout:fixed;width:100%}th,td{border:1px solid #9aa8bc;padding:6px;mso-number-format:"\\@";white-space:normal;overflow-wrap:anywhere;vertical-align:top}th{background:#dce8f8;font-weight:bold}.num{mso-number-format:"0.00";text-align:right;white-space:nowrap}.total{background:#fff0c2;font-weight:bold}col.id{width:9%}col.customer{width:8%}col.phone{width:8%}col.service{width:10%}col.date{width:8%}col.time{width:12%}col.money{width:5%}col.history{width:18%}col.small{width:4%}</style></head><body><h2>Maurya Jan Seva Kendra - Bill Register</h2><p>अवधि: '+htmlEscape(start||'सभी उपलब्ध रिकॉर्ड')+' से '+htmlEscape(end||'सभी')+' | बिलों की संख्या: '+list.length+'</p><table><colgroup>'+rows[0].map((_,i)=>'<col class="'+([0].includes(i)?'id':[1].includes(i)?'customer':[2].includes(i)?'phone':[3].includes(i)?'service':[4].includes(i)?'date':[5].includes(i)?'time':[6,7,8].includes(i)?'money':[9].includes(i)?'history':'small')+'">').join('')+'</colgroup><thead><tr>'+rows[0].map(v=>'<th>'+htmlEscape(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr'+(row[0]==='कुल योग'?' class="total"':'')+'>'+row.map((v,i)=>'<td'+([6,7,8].includes(i)?' class="num"':'')+'>'+htmlEscape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>
-<style id="mjk-student-records-reference-ui">
-#page-school-id-studio{background:#f7f9fc;border:0;border-radius:0;padding:clamp(12px,2vw,22px);box-shadow:none}
-#page-school-id-studio .sid-studio-head,#page-school-id-studio .sid-studio-tabs{display:none!important}
-#page-school-id-studio .sid-records-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
-#page-school-id-studio .sid-records-title h2{margin:0 0 5px;color:#172b4d;font-size:22px}
-#page-school-id-studio .sid-records-title p{margin:0;color:#64748b;font-size:13px}
-#page-school-id-studio .sid-records-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-#page-school-id-studio .sid-records-actions button,#page-school-id-studio .sid-design-back button{border:1px solid #d6e0ed;border-radius:9px;background:#fff;color:#294b83;padding:9px 12px;font-size:12px;font-weight:650;cursor:pointer}
-#page-school-id-studio .sid-records-actions button:first-child{background:#eef4ff;border-color:#cfe0ff}
-#page-school-id-studio .sid-records-actions button:nth-child(3){background:#effbf5;border-color:#c8f0dc;color:#08734d}
-#page-school-id-studio .sid-records-actions button:nth-child(4),#page-school-id-studio .sid-records-actions .sid-add-student{background:#203f86;border-color:#203f86;color:#fff}
-#page-school-id-studio .sid-design-back{margin:0 0 14px}
-#page-school-id-studio [data-sid-studio-panel="records"]>.panel{margin:0}
-#page-school-id-studio .sid-record-filters{grid-template-columns:minmax(220px,2fr) repeat(3,minmax(135px,1fr));background:#fff;border:1px solid #e0e7f0;border-radius:13px;padding:14px;margin:12px 0 18px}
-#page-school-id-studio #schoolIdList{background:#fff;border:1px solid #e0e7f0;border-radius:13px;overflow-x:auto}
-#page-school-id-studio .sid-record-table{min-width:1000px}
-#page-school-id-studio .sid-record-table th{background:#f7f9fc}
-#page-school-id-studio .sid-studio-panel{animation:none}
-@media(max-width:760px){#page-school-id-studio .sid-records-heading{align-items:flex-start}#page-school-id-studio .sid-records-actions{justify-content:flex-start;width:100%}#page-school-id-studio .sid-records-actions button{flex:1 1 145px}}
-@media(max-width:480px){#page-school-id-studio .sid-record-filters{grid-template-columns:1fr 1fr}#page-school-id-studio .sid-record-filters .field:first-child{grid-column:1/-1}}
-</style>
 
-<style id="mjk-standalone-student-records-page">
-#page-school-cards{background:#f7f9fc;color:#172b4d;border:0;border-radius:0;padding:clamp(12px,2vw,22px);min-width:0}
-#page-school-cards>.panel{background:transparent;border:0;box-shadow:none;padding:0}
-#page-school-cards .sid-records-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
-#page-school-cards .sid-records-title h2{margin:0 0 5px;color:#172b4d;font-size:22px}
-#page-school-cards .sid-records-title p{margin:0;color:#64748b;font-size:13px}
-#page-school-cards .sid-records-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-#page-school-cards .sid-records-actions button{border:1px solid #d6e0ed;border-radius:9px;background:#fff;color:#294b83;padding:9px 12px;font-size:12px;font-weight:650;cursor:pointer}
-#page-school-cards .sid-records-actions button:first-child{background:#eef4ff;border-color:#cfe0ff}
-#page-school-cards .sid-records-actions button:nth-child(3){background:#effbf5;border-color:#c8f0dc;color:#08734d}
-#page-school-cards .sid-records-actions button:nth-child(4){background:#203f86;border-color:#203f86;color:#fff}
-#page-school-cards .sid-record-filters{background:#fff;border:1px solid #e0e7f0;border-radius:13px;padding:14px;margin:12px 0 18px}
-#page-school-cards #schoolIdList{background:#fff;border:1px solid #e0e7f0;border-radius:13px;overflow-x:auto}
-#page-school-cards .sid-record-table{min-width:1000px}
-#page-school-cards .sid-record-table th{background:#f7f9fc}
-@media(max-width:760px){#page-school-cards .sid-records-actions{justify-content:flex-start;width:100%}#page-school-cards .sid-records-actions button{flex:1 1 145px}}
-@media(max-width:480px){#page-school-cards .sid-record-filters{grid-template-columns:1fr 1fr}#page-school-cards .sid-record-filters .field:first-child{grid-column:1/-1}}
-</style>
 
-<style id="mjk-standalone-records-table-style">
-#page-school-cards .sid-record-table{width:100%;min-width:1040px;border-collapse:separate;border-spacing:0;background:#fff;color:#26364c;font-size:13px}
-#page-school-cards .sid-record-table th{position:sticky;top:0;background:#f7f9fc;color:#526176;font-weight:750;white-space:nowrap;border-bottom:1px solid #dfe7f1;padding:12px 9px;text-align:left}
-#page-school-cards .sid-record-table td{padding:9px;border-bottom:1px solid #edf1f6;vertical-align:middle;max-width:190px;overflow-wrap:anywhere}
-#page-school-cards .sid-record-table tr:hover td{background:#f8fbff}
-#page-school-cards .sid-record-photo-wrap{position:relative;width:48px;height:54px}
-#page-school-cards .sid-record-photo{width:48px;height:54px;object-fit:cover;border-radius:7px;display:block;background:#e8eef6}
-#page-school-cards .sid-record-photo-empty{width:48px;height:54px;border-radius:7px;background:#eef2f7;color:#64748b;display:grid;place-items:center;font-size:9px;text-align:center}
-#page-school-cards .sid-record-actions{display:flex;align-items:center;gap:5px;white-space:nowrap}
-#page-school-cards .sid-record-action{width:30px;height:30px;border:1px solid #e0e7f0;border-radius:7px;background:#fff;color:#294b83;cursor:pointer;display:grid;place-items:center;font-size:14px}
-#page-school-cards .sid-record-select,#page-school-cards #schoolIdSelectAll{width:16px;height:16px;accent-color:#203f86}
-#page-school-cards .sid-record-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 2px}
-#page-school-cards .sid-record-pagination label{display:flex;align-items:center;gap:6px}
-#page-school-cards .sid-record-pagination select{width:auto;min-width:65px}
-@media(max-width:700px){#page-school-cards .sid-record-table{font-size:12px}#page-school-cards .sid-record-table th,#page-school-cards .sid-record-table td{padding:8px 7px}}
-</style>
+
+
+
 </body></html>';
   const blob=new Blob(['\uFEFF',table],{type:'application/vnd.ms-excel;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='MJK-Bill-Register-'+(start||'all')+'-to-'+(end||'all')+'.xls';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
@@ -3103,4 +3051,59 @@ async function loadSchoolIdCardHistory(){
 })();
 </script>
 
+<style id="mjk-student-records-reference-ui">
+#page-school-id-studio{background:#f7f9fc;border:0;border-radius:0;padding:clamp(12px,2vw,22px);box-shadow:none}
+#page-school-id-studio .sid-studio-head,#page-school-id-studio .sid-studio-tabs{display:none!important}
+#page-school-id-studio .sid-records-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+#page-school-id-studio .sid-records-title h2{margin:0 0 5px;color:#172b4d;font-size:22px}
+#page-school-id-studio .sid-records-title p{margin:0;color:#64748b;font-size:13px}
+#page-school-id-studio .sid-records-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#page-school-id-studio .sid-records-actions button,#page-school-id-studio .sid-design-back button{border:1px solid #d6e0ed;border-radius:9px;background:#fff;color:#294b83;padding:9px 12px;font-size:12px;font-weight:650;cursor:pointer}
+#page-school-id-studio .sid-records-actions button:first-child{background:#eef4ff;border-color:#cfe0ff}
+#page-school-id-studio .sid-records-actions button:nth-child(3){background:#effbf5;border-color:#c8f0dc;color:#08734d}
+#page-school-id-studio .sid-records-actions button:nth-child(4),#page-school-id-studio .sid-records-actions .sid-add-student{background:#203f86;border-color:#203f86;color:#fff}
+#page-school-id-studio .sid-design-back{margin:0 0 14px}
+#page-school-id-studio [data-sid-studio-panel="records"]>.panel{margin:0}
+#page-school-id-studio .sid-record-filters{grid-template-columns:minmax(220px,2fr) repeat(3,minmax(135px,1fr));background:#fff;border:1px solid #e0e7f0;border-radius:13px;padding:14px;margin:12px 0 18px}
+#page-school-id-studio #schoolIdList{background:#fff;border:1px solid #e0e7f0;border-radius:13px;overflow-x:auto}
+#page-school-id-studio .sid-record-table{min-width:1000px}
+#page-school-id-studio .sid-record-table th{background:#f7f9fc}
+#page-school-id-studio .sid-studio-panel{animation:none}
+@media(max-width:760px){#page-school-id-studio .sid-records-heading{align-items:flex-start}#page-school-id-studio .sid-records-actions{justify-content:flex-start;width:100%}#page-school-id-studio .sid-records-actions button{flex:1 1 145px}}
+@media(max-width:480px){#page-school-id-studio .sid-record-filters{grid-template-columns:1fr 1fr}#page-school-id-studio .sid-record-filters .field:first-child{grid-column:1/-1}}
+</style>
+<style id="mjk-standalone-student-records-page">
+#page-school-cards{background:#f7f9fc;color:#172b4d;border:0;border-radius:0;padding:clamp(12px,2vw,22px);min-width:0}
+#page-school-cards>.panel{background:transparent;border:0;box-shadow:none;padding:0}
+#page-school-cards .sid-records-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+#page-school-cards .sid-records-title h2{margin:0 0 5px;color:#172b4d;font-size:22px}
+#page-school-cards .sid-records-title p{margin:0;color:#64748b;font-size:13px}
+#page-school-cards .sid-records-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#page-school-cards .sid-records-actions button{border:1px solid #d6e0ed;border-radius:9px;background:#fff;color:#294b83;padding:9px 12px;font-size:12px;font-weight:650;cursor:pointer}
+#page-school-cards .sid-records-actions button:first-child{background:#eef4ff;border-color:#cfe0ff}
+#page-school-cards .sid-records-actions button:nth-child(3){background:#effbf5;border-color:#c8f0dc;color:#08734d}
+#page-school-cards .sid-records-actions button:nth-child(4){background:#203f86;border-color:#203f86;color:#fff}
+#page-school-cards .sid-record-filters{background:#fff;border:1px solid #e0e7f0;border-radius:13px;padding:14px;margin:12px 0 18px}
+#page-school-cards #schoolIdList{background:#fff;border:1px solid #e0e7f0;border-radius:13px;overflow-x:auto}
+#page-school-cards .sid-record-table{min-width:1000px}
+#page-school-cards .sid-record-table th{background:#f7f9fc}
+@media(max-width:760px){#page-school-cards .sid-records-actions{justify-content:flex-start;width:100%}#page-school-cards .sid-records-actions button{flex:1 1 145px}}
+@media(max-width:480px){#page-school-cards .sid-record-filters{grid-template-columns:1fr 1fr}#page-school-cards .sid-record-filters .field:first-child{grid-column:1/-1}}
+</style>
+<style id="mjk-standalone-records-table-style">
+#page-school-cards .sid-record-table{width:100%;min-width:1040px;border-collapse:separate;border-spacing:0;background:#fff;color:#26364c;font-size:13px}
+#page-school-cards .sid-record-table th{position:sticky;top:0;background:#f7f9fc;color:#526176;font-weight:750;white-space:nowrap;border-bottom:1px solid #dfe7f1;padding:12px 9px;text-align:left}
+#page-school-cards .sid-record-table td{padding:9px;border-bottom:1px solid #edf1f6;vertical-align:middle;max-width:190px;overflow-wrap:anywhere}
+#page-school-cards .sid-record-table tr:hover td{background:#f8fbff}
+#page-school-cards .sid-record-photo-wrap{position:relative;width:48px;height:54px}
+#page-school-cards .sid-record-photo{width:48px;height:54px;object-fit:cover;border-radius:7px;display:block;background:#e8eef6}
+#page-school-cards .sid-record-photo-empty{width:48px;height:54px;border-radius:7px;background:#eef2f7;color:#64748b;display:grid;place-items:center;font-size:9px;text-align:center}
+#page-school-cards .sid-record-actions{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#page-school-cards .sid-record-action{width:30px;height:30px;border:1px solid #e0e7f0;border-radius:7px;background:#fff;color:#294b83;cursor:pointer;display:grid;place-items:center;font-size:14px}
+#page-school-cards .sid-record-select,#page-school-cards #schoolIdSelectAll{width:16px;height:16px;accent-color:#203f86}
+#page-school-cards .sid-record-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 2px}
+#page-school-cards .sid-record-pagination label{display:flex;align-items:center;gap:6px}
+#page-school-cards .sid-record-pagination select{width:auto;min-width:65px}
+@media(max-width:700px){#page-school-cards .sid-record-table{font-size:12px}#page-school-cards .sid-record-table th,#page-school-cards .sid-record-table td{padding:8px 7px}}
+</style>
 </body></html>

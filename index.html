@@ -879,12 +879,12 @@ function friendlyError(error,context=''){
  if(safeValidation)return raw;
  if(name==='NotAllowedError')return 'ब्राउज़र में अनुमति दें और दोबारा प्रयास करें।';
  if(name==='NotFoundError')return 'ज़रूरी डिवाइस उपलब्ध नहीं है। डिवाइस जाँचकर दोबारा प्रयास करें।';
- if(code==='timeout'||/timeout|deadline-exceeded/.test(code+' '+raw.toLowerCase()))return 'जवाब मिलने में अधिक समय लग रहा है। अपना नेटवर्क जाँचें और थोड़ी देर बाद दोबारा प्रयास करें।';
- if(/network|unavailable|fetch|offline|connection/.test(code+' '+raw.toLowerCase()))return 'कनेक्शन नहीं बन पा रहा। अपना नेटवर्क जाँचकर दोबारा प्रयास करें।';
- if(/permission-denied|unauthenticated|auth\//.test(code))return 'आपकी अनुमति या लॉगिन की जाँच नहीं हो सकी। दोबारा लॉगिन करें; समस्या रहे तो Admin से संपर्क करें।';
  if(/too-many-requests/.test(code))return 'बहुत बार कोशिश हुई है। कुछ देर रुककर फिर प्रयास करें।';
  if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(code))return 'दी गई जानकारी सही नहीं है। जाँचकर दोबारा प्रयास करें।';
- if(/storage\/|quota|resource-exhausted/.test(code+' '+raw.toLowerCase()))return 'जगह या सीमा पूरी होने के कारण काम पूरा नहीं हुआ। Admin से संपर्क करें।';
+ if(code==='timeout'||/timeout|deadline-exceeded/.test(code+' '+raw.toLowerCase()))return 'जवाब मिलने में अधिक समय लग रहा है। अपना नेटवर्क जाँचें और थोड़ी देर बाद दोबारा प्रयास करें।';
+ if(/network|unavailable|fetch|offline|connection/.test(code+' '+raw.toLowerCase()))return 'कनेक्शन नहीं बन पा रहा। अपना नेटवर्क जाँचकर दोबारा प्रयास करें।';
+ if(/permission-denied|unauthenticated|auth\\//.test(code))return 'आपकी अनुमति या लॉगिन की जाँच नहीं हो सकी। दोबारा लॉगिन करें; समस्या रहे तो Admin से संपर्क करें।';
+ if(/storage\\/|quota|resource-exhausted/.test(code+' '+raw.toLowerCase()))return 'जगह या सीमा पूरी होने के कारण काम पूरा नहीं हुआ। Admin से संपर्क करें।';
  if(/invalid|unsupported|file|image|pdf|csv|parse/.test(code+' '+raw.toLowerCase()))return 'चुनी गई फ़ाइल या जानकारी पढ़ी नहीं जा सकी। सही फ़ाइल चुनकर दोबारा प्रयास करें।';
  return 'अभी यह काम पूरा नहीं हो सका। थोड़ी देर बाद दोबारा प्रयास करें। समस्या बनी रहे तो Admin से संपर्क करें।';
 }

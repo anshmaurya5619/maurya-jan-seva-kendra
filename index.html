@@ -1065,7 +1065,7 @@ $('cscKendraLinksList').addEventListener('click',e=>{
  if(history)loadCscKendraLinkHistory(history.dataset.cscHistory);
 });
 function setPublic(){ $('publicSite').classList.remove('hidden');$('appShell').classList.add('hidden');$('footer').classList.remove('hidden');$('openLogin').classList.remove('hidden');window.scrollTo(0,0)}function setApp(){ $('publicSite').classList.add('hidden');$('appShell').classList.remove('hidden');$('footer').classList.add('hidden');$('openLogin').classList.add('hidden');showPage('dashboard');}
-function showPage(page){const requestedPage=page;const sidRouteTabs={'school-cards':'records','school-id-records':'records','school-id-print':'print','school-id-history':'history','school-id-data':'data','school-id-design':'design','school-id-designer':'design','school-card-history':'history'};if(sidRouteTabs[page]){window.mjkPendingSchoolIdTab=sidRouteTabs[page];page='school-id-studio'}else if(page==='school-id-studio'){window.mjkPendingSchoolIdTab='records'}if((page==='workers'||page==='deleted-history')&&!admin())page='dashboard';if((page==='school-cards'||page==='school-card-history'||page==='school-card-edit'||page==='school-id-studio'||page==='school-id-designer')&&!staff())page='dashboard';if($('deletedHistoryMenu'))$('deletedHistoryMenu').style.display=admin()?'':'none';document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+page)?.classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page||b.dataset.page===requestedPage));const titles={dashboard:'Dashboard',billing:'नया बिल',bills:'बिल रिकॉर्ड','deleted-history':'Deleted Bills History',customers:'ग्राहक खोजें',workers:'Worker जोड़ें',profile:'Profile',settings:'Settings',expenses:'दुकान का खर्च',receipt:'बिल / रसीद',editbill:'बिल Edit करें',payment:'भुगतान जमा करें','school-cards':'School ID Card','school-id-studio':'School ID Card','school-id-designer':'ID Card Designer','school-card-history':'ID Card History','school-card-edit':'School ID Card Edit','csc-kendra':'CSC Kendra Websites'};const sidTitles={'school-id-records':'विद्यार्थी रिकॉर्ड व प्रबंधन','school-id-print':'ID Card व A4 प्रिंट','school-id-history':'स्कूल कार्ड इतिहास','school-id-data':'Excel इम्पोर्ट व बैकअप','school-id-design':'डिजाइन, Logo व Sign'};$('pageTitle').textContent=sidTitles[requestedPage]||titles[page]||'Dashboard';if(page==='bills')loadBills();if(page==='billing'||page==='receipt')loadReceiptDesign();if(page==='deleted-history')loadDeletedBillsHistory();if(page==='dashboard')loadBills(true);if(page==='expenses')loadExpenses();if(page==='workers')loadWorkerList();if((page==='school-cards'||page==='school-id-studio')&&window.loadSchoolIdCards)window.loadSchoolIdCards();if(page==='school-id-studio'&&window.loadSchoolIdStudio)window.loadSchoolIdStudio();if(page==='school-id-studio'&&window.mjkOpenSchoolIdTab)window.mjkOpenSchoolIdTab(window.mjkPendingSchoolIdTab||'records');if(page==='school-id-designer'&&window.loadSchoolIdDesigner)window.loadSchoolIdDesigner();if($('cscKendraLinkEditor'))$('cscKendraLinkEditor').classList.toggle('hidden',!admin());if(page==='csc-kendra')loadCscKendraLinks();if(page==='school-card-history'&&window.loadSchoolIdCardHistory)window.loadSchoolIdCardHistory();window.scrollTo(0,0)}
+function showPage(page){const requestedPage=page;const sidRouteTabs={'school-id-records':'school-cards'};if(sidRouteTabs[page])page=sidRouteTabs[page];if((page==='workers'||page==='deleted-history')&&!admin())page='dashboard';if((page==='school-cards'||page==='school-card-history'||page==='school-card-edit'||page==='school-id-studio'||page==='school-id-designer')&&!staff())page='dashboard';if($('deletedHistoryMenu'))$('deletedHistoryMenu').style.display=admin()?'':'none';document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+page)?.classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page||b.dataset.page===requestedPage));const titles={dashboard:'Dashboard',billing:'नया बिल',bills:'बिल रिकॉर्ड','deleted-history':'Deleted Bills History',customers:'ग्राहक खोजें',workers:'Worker जोड़ें',profile:'Profile',settings:'Settings',expenses:'दुकान का खर्च',receipt:'बिल / रसीद',editbill:'बिल Edit करें',payment:'भुगतान जमा करें','school-cards':'School ID Card','school-id-studio':'School ID Card','school-id-designer':'ID Card Designer','school-card-history':'ID Card History','school-card-edit':'School ID Card Edit','csc-kendra':'CSC Kendra Websites'};const sidTitles={'school-id-records':'विद्यार्थी रिकॉर्ड व प्रबंधन','school-id-print':'ID Card व A4 प्रिंट','school-id-history':'स्कूल कार्ड इतिहास','school-id-data':'Excel इम्पोर्ट व बैकअप','school-id-design':'डिजाइन, Logo व Sign'};$('pageTitle').textContent=sidTitles[requestedPage]||titles[page]||'Dashboard';if(page==='bills')loadBills();if(page==='billing'||page==='receipt')loadReceiptDesign();if(page==='deleted-history')loadDeletedBillsHistory();if(page==='dashboard')loadBills(true);if(page==='expenses')loadExpenses();if(page==='workers')loadWorkerList();if((page==='school-cards'||page==='school-id-studio')&&window.loadSchoolIdCards)window.loadSchoolIdCards();if(page==='school-id-studio'&&window.loadSchoolIdStudio)window.loadSchoolIdStudio();if(page==='school-id-studio'&&window.mjkOpenSchoolIdTab)window.mjkOpenSchoolIdTab(window.mjkPendingSchoolIdTab||'records');if(page==='school-id-designer'&&window.loadSchoolIdDesigner)window.loadSchoolIdDesigner();if($('cscKendraLinkEditor'))$('cscKendraLinkEditor').classList.toggle('hidden',!admin());if(page==='csc-kendra')loadCscKendraLinks();if(page==='school-card-history'&&window.loadSchoolIdCardHistory)window.loadSchoolIdCardHistory();window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));$('openLogin').onclick=()=>{$('email').focus();$('loginPanel').scrollIntoView({behavior:'smooth',block:'center'})};$('publicBtn').onclick=setPublic;$('brandHome').onclick=()=>{if(user&&profile){setApp();showPage('dashboard')}else setPublic()};
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;msg('loginMsg','');try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(err){console.error('MJK login failed',err.code,err.message);let m=window.mjkLang==='en'?'Login could not be completed. Please try again.':'लॉगिन नहीं हो सका। कृपया दोबारा प्रयास करें।';if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(err.code))m=window.mjkLang==='en'?'Email or password is incorrect.':'Email या Password गलत है।';else if(err.code==='auth/network-request-failed')m=window.mjkLang==='en'?'Internet connection failed.':'इंटरनेट कनेक्शन जाँचें।';else if(err.code==='auth/too-many-requests')m=window.mjkLang==='en'?'Too many attempts. Wait a while and try again.':'कई बार कोशिश हुई है। कुछ देर बाद दोबारा करें।';else if(err.code==='auth/operation-not-allowed')m='यह लॉगिन तरीका अभी उपलब्ध नहीं है। कृपया Admin से संपर्क करें।';else if(err.code==='auth/unauthorized-domain')m='इस वेबसाइट पर लॉगिन सेवा अभी सही तरह से सेट नहीं है। कृपया Admin से संपर्क करें।';msg('loginMsg',m)}finally{$('loginBtn').disabled=false}};
 $('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg('loginMsg',window.mjkLang==='en'?'Enter your email first.':'पहले Email लिखें।');try{await sendPasswordResetEmail(auth,email);msg('loginMsg',window.mjkLang==='en'?'Password reset email sent. Check Inbox and Spam.':'Password reset email भेजा गया। Inbox और Spam देखें।',true)}catch(e){msg('loginMsg',window.mjkLang==='en'?'Could not send the reset email. Check the email and try again.':'Reset email नहीं भेजा जा सका। Email जाँचकर दोबारा कोशिश करें।')}};
@@ -1318,6 +1318,25 @@ async function exportBillsExcel(){
 #page-school-id-studio .sid-studio-panel{animation:none}
 @media(max-width:760px){#page-school-id-studio .sid-records-heading{align-items:flex-start}#page-school-id-studio .sid-records-actions{justify-content:flex-start;width:100%}#page-school-id-studio .sid-records-actions button{flex:1 1 145px}}
 @media(max-width:480px){#page-school-id-studio .sid-record-filters{grid-template-columns:1fr 1fr}#page-school-id-studio .sid-record-filters .field:first-child{grid-column:1/-1}}
+</style>
+
+<style id="mjk-standalone-student-records-page">
+#page-school-cards{background:#f7f9fc;color:#172b4d;border:0;border-radius:0;padding:clamp(12px,2vw,22px);min-width:0}
+#page-school-cards>.panel{background:transparent;border:0;box-shadow:none;padding:0}
+#page-school-cards .sid-records-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+#page-school-cards .sid-records-title h2{margin:0 0 5px;color:#172b4d;font-size:22px}
+#page-school-cards .sid-records-title p{margin:0;color:#64748b;font-size:13px}
+#page-school-cards .sid-records-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#page-school-cards .sid-records-actions button{border:1px solid #d6e0ed;border-radius:9px;background:#fff;color:#294b83;padding:9px 12px;font-size:12px;font-weight:650;cursor:pointer}
+#page-school-cards .sid-records-actions button:first-child{background:#eef4ff;border-color:#cfe0ff}
+#page-school-cards .sid-records-actions button:nth-child(3){background:#effbf5;border-color:#c8f0dc;color:#08734d}
+#page-school-cards .sid-records-actions button:nth-child(4){background:#203f86;border-color:#203f86;color:#fff}
+#page-school-cards .sid-record-filters{background:#fff;border:1px solid #e0e7f0;border-radius:13px;padding:14px;margin:12px 0 18px}
+#page-school-cards #schoolIdList{background:#fff;border:1px solid #e0e7f0;border-radius:13px;overflow-x:auto}
+#page-school-cards .sid-record-table{min-width:1000px}
+#page-school-cards .sid-record-table th{background:#f7f9fc}
+@media(max-width:760px){#page-school-cards .sid-records-actions{justify-content:flex-start;width:100%}#page-school-cards .sid-records-actions button{flex:1 1 145px}}
+@media(max-width:480px){#page-school-cards .sid-record-filters{grid-template-columns:1fr 1fr}#page-school-cards .sid-record-filters .field:first-child{grid-column:1/-1}}
 </style>
 </body></html>';
   const blob=new Blob(['\uFEFF',table],{type:'application/vnd.ms-excel;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -2922,6 +2941,31 @@ async function loadSchoolIdCardHistory(){
   const historyPage=document.getElementById('page-school-card-history');
   if(!studio||!recordsPage||!designerPage||!historyPage||studio.dataset.unified==='1')return;
   studio.dataset.unified='1';
+  /* Student Records is a standalone page, not a nested Studio tab. */
+  const recordsPanel=recordsPage.querySelector(':scope > .panel');
+  if(recordsPanel&&!recordsPanel.querySelector('.sid-records-heading')){
+   const heading=document.createElement('div');heading.className='sid-records-heading';
+   heading.innerHTML='<div class="sid-records-title"><h2>विद्यार्थी रिकॉर्ड व प्रबंधन</h2><p>कक्षा और रोल नंबर के अनुसार विद्यार्थी रिकॉर्ड खोजें और प्रबंधित करें।</p></div><div class="sid-records-actions"><button type="button" data-sid-action="template">▧ ID Card डिजाइन अपलोड</button><button type="button" data-sid-action="branding">⚙ Logo व Principal Sign</button><button type="button" data-sid-action="sheet">▦ A4 पेज (10 कार्ड) शीट</button><button type="button" data-sid-action="print">▣ सभी A4 प्रिंट (10/पेज)</button></div>';
+   recordsPanel.insertBefore(heading,recordsPanel.firstChild);
+   const schoolTools=recordsPanel.querySelector('.school-id-school-tools');if(schoolTools)schoolTools.hidden=true;
+   const schoolEditor=recordsPanel.querySelector('#schoolIdSchoolEditor');if(schoolEditor)schoolEditor.hidden=true;
+   const bulkTools=recordsPanel.querySelector('.school-id-bulk-tools');if(bulkTools)bulkTools.hidden=true;
+   recordsPanel.addEventListener('click',e=>{
+    const b=e.target.closest('[data-sid-action]');if(!b)return;
+    const action=b.dataset.sidAction;
+    if(action==='template'||action==='branding'){
+     window.showPage('school-id-designer');
+     setTimeout(()=>{const target=document.getElementById(action==='template'?'sidDesignerTemplateFile':'sidDesignerLogo');target?.closest('.sid-designer-card')?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus({preventScroll:true})},100);
+    }else if(action==='sheet'){
+     const count=document.getElementById('schoolIdBulkCount');if(count)count.value='10';
+     const note=document.getElementById('schoolIdListNotice');if(note)note.textContent='A4 शीट के लिए 10 कार्ड प्रति पेज चुने गए हैं।';
+    }else if(action==='print'){
+     const count=document.getElementById('schoolIdBulkCount');if(count)count.value='10';
+     document.getElementById('schoolIdBulkPrintBtn')?.click();
+    }
+   });
+  }
+  return;
   const tabBar=studio.querySelector('.sid-studio-tabs');
   const oldOverview=studio.querySelector('[data-sid-studio-panel="overview"]');
   const recordsPanel=document.createElement('section');
@@ -3003,7 +3047,7 @@ async function loadSchoolIdCardHistory(){
   const originalShow=window.showPage;
   if(typeof originalShow==='function'){
    window.showPage=function(page){
-    const map={'school-id-records':'records','school-id-print':'records','school-id-history':'records','school-id-data':'records','school-id-design':'design','school-cards':'records','school-id-designer':'design','school-card-history':'records'};
+    const map={};
     if(map[page]){
      originalShow('school-id-studio');
      const title=document.getElementById('pageTitle');if(title)title.textContent='School ID Card';

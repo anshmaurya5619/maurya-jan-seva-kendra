@@ -2940,7 +2940,7 @@ async function loadSchoolIdCardHistory(){
     const b=e.target.closest('[data-sid-action]');if(!b)return;
     const action=b.dataset.sidAction;
     if(action==='template'||action==='branding'){
-     window.showPage('school-id-designer');
+     document.querySelector('.sidebar [data-page="school-id-design"]')?.click();
      setTimeout(()=>{const target=document.getElementById(action==='template'?'sidDesignerTemplateFile':'sidDesignerLogo');target?.closest('.sid-designer-card')?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus({preventScroll:true})},100);
     }else if(action==='sheet'){
      const count=document.getElementById('schoolIdBulkCount');if(count)count.value='10';

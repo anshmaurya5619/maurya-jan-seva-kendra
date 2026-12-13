@@ -2311,10 +2311,14 @@ async function loadSchoolIdCardHistory(){
   finally{btn.disabled=false}
  });
  byId('schoolIdBulkPrintBtn').addEventListener('click',printSchoolIdCardsBulk);
- byId('sidRecordUploadTemplate').addEventListener('click',()=>{showPage('school-id-design');setTimeout(()=>byId('sidDesignerTemplateFile')?.click(),250)});
- byId('sidRecordLogoSign').addEventListener('click',()=>{showPage('school-id-design');setTimeout(()=>byId('sidDesignerLogo')?.scrollIntoView({behavior:'smooth',block:'center'}),250)});
+ byId('sidRecordUploadTemplate').addEventListener('click',()=>{showPage('school-id-design');byId('sidDesignerTemplateFile')?.click()});
+ byId('sidRecordLogoSign').addEventListener('click',()=>{showPage('school-id-design');byId('sidDesignerLogo')?.scrollIntoView({behavior:'smooth',block:'center'})});
  byId('sidRecordA4Sheet').addEventListener('click',()=>{byId('schoolIdBulkCount').value='10';printSchoolIdCardsBulk()});
  byId('sidRecordPrintAll').addEventListener('click',()=>{selectedSchoolCardIds.clear();printSchoolIdCardsBulk()});
+ document.addEventListener('click',e=>{
+  if(e.target.closest('#sidRecordPrev')){sidRecordPage=Math.max(1,sidRecordPage-1);renderRecords();return}
+  if(e.target.closest('#sidRecordNext')){sidRecordPage++;renderRecords();return}
+ });
 
  document.addEventListener('change',e=>{
   if(e.target.id==='schoolIdSelectAll'){const pageRows=filterRecords(false).slice((sidRecordPage-1)*sidRecordPageSize,sidRecordPage*sidRecordPageSize);pageRows.forEach(d=>e.target.checked?selectedSchoolCardIds.add(d.id):selectedSchoolCardIds.delete(d.id));renderRecords();return}

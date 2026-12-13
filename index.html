@@ -1656,7 +1656,7 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
    const snap=await getDocs(collection(db,'schoolIdSchools'));schools=snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
    if(preferredId&&schools.some(s=>s.id===preferredId))selectedSchoolId=preferredId;
    if(selectedSchoolId&&!getSchool(selectedSchoolId))selectedSchoolId='';
-   populateSchoolSelects();loadSelectedSchoolDesign(getSchool(selectedSchoolId));
+   populateSchoolSelects();loadSelectedSchoolDesign(getSchool(selectedSchoolId));window.__mjkUpdateRecordsHeader?.();
   }catch(e){templateNotice('स्कूल सूची लोड नहीं हुई: '+friendlyError(e))}
  }
  function applySelectedSchool(id,options={}){
@@ -1664,7 +1664,7 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
   byId('sidTemplateMapToggle').textContent='फ़ील्ड की जगह तय करें';populateSchoolSelects();
   const school=getSchool(selectedSchoolId);loadSelectedSchoolDesign(school);
   if(fill&&school){byId('sidSchoolName').value=school.name||'';byId('sidSchoolAddress').value=school.schoolAddress||'';byId('sidSchoolPhone').value=school.schoolPhone||''}
-  if(options.render!==false)renderRecords();updateCardPreview();
+  window.__mjkUpdateRecordsHeader?.();if(options.render!==false)renderRecords();updateCardPreview();
  }
  function readFields(){
   const d={};Object.entries(fields).forEach(([id,key])=>{if(byId(id))d[key]=val(id)});
@@ -2916,6 +2916,7 @@ async function loadSchoolIdCardHistory(){
     header.querySelector('[data-records-school]').textContent=school?.name||'स्कूल चुनें';
     header.querySelector('[data-records-count]').textContent=String(filterRecords(false).length);
    };
+   window.__mjkUpdateRecordsHeader=updateHeader;
    updateHeader();
    header.querySelector('#sidRecordsSchoolPicker')?.addEventListener('change',e=>{applySelectedSchool(e.target.value,{fill:true});window.__mjkSelectedSchoolId=selectedSchoolId;updateHeader();});
    document.getElementById('schoolIdSchoolFilter')?.addEventListener('change',updateHeader);
@@ -3252,6 +3253,6 @@ async function loadSchoolIdCardHistory(){
 #page-school-cards .sid-record-photo-wrap{width:48px;height:54px}
 #page-school-cards .sid-record-photo-empty{width:48px;height:54px;border-radius:7px;background:#f1f5f9;color:#64748b;display:grid;place-items:center;font-size:10px}
 #page-school-cards .sid-record-actions{gap:8px}
-#page-school-cards .sid-record-action[ data-card-action="delete"]{color:#7b8798}
+#page-school-cards .sid-record-action[data-card-action="delete"]{color:#7b8798}
 </style>
 </body></html>

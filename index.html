@@ -2010,8 +2010,9 @@ async function addSchool(){
  let sidRecordPage=1,sidRecordPageSize=10;
  function cardMarkup(d,id){
   const photo=d.studentPhoto?'<img class="sid-record-photo" src="'+escapeHtml(d.studentPhoto)+'" alt="विद्यार्थी फोटो">':'<span class="sid-record-photo-empty">फोटो नहीं</span>';
-  const action=(key,label,icon)=>'<button type="button" class="sid-record-action" title="'+label+'" aria-label="'+label+'" data-card-action="'+key+'" data-card-id="'+escapeHtml(id)+'">'+icon+'</button>';
-  return '<tr class="sid-record-row"><td><input type="checkbox" class="sid-record-select" aria-label="विद्यार्थी चुनें" data-select-card="'+escapeHtml(id)+'" '+(selectedSchoolCardIds.has(id)?'checked':'')+'></td><td><div class="sid-record-photo-wrap">'+photo+action('photo','फोटो बदलें','📷')+'</div></td><td>'+escapeHtml(d.rollNumber||'—')+'</td><td><strong>'+escapeHtml(d.studentName||'नाम नहीं')+'</strong></td><td>'+escapeHtml((d.className||'—')+(d.section?'-'+d.section:''))+'</td><td>'+escapeHtml(d.fatherName||'—')+'</td><td>'+escapeHtml(d.dob||'—')+'</td><td>'+escapeHtml(d.phone||'—')+'</td><td>'+escapeHtml(d.studentAddress||'—')+'</td><td><div class="sid-record-actions">'+action('print','ID Card प्रिंट करें','🖨️')+action('download','PNG डाउनलोड करें','⬇️')+action('photo','फोटो बदलें','🖼️')+action('edit','Edit करें','✏️')+action('delete','हटाएँ','🗑️')+'</div></td></tr>';
+  const icons={print:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>',download:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>',photo:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-5-5L5 19"/></svg>',edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l11.8-11.8a2.1 2.1 0 0 0-3-3L5 17"/><path d="m14.5 6.5 3 3"/></svg>',delete:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>'};
+  const action=(key,label)=>'<button type="button" class="sid-record-action" title="'+label+'" aria-label="'+label+'" data-card-action="'+key+'" data-card-id="'+escapeHtml(id)+'">'+icons[key]+'</button>';
+  return '<tr class="sid-record-row"><td><input type="checkbox" class="sid-record-select" aria-label="विद्यार्थी चुनें" data-select-card="'+escapeHtml(id)+'" '+(selectedSchoolCardIds.has(id)?'checked':'')+'></td><td><div class="sid-record-photo-wrap">'+photo+'</div></td><td>'+escapeHtml(d.rollNumber||'—')+'</td><td><strong>'+escapeHtml(d.studentName||'नाम नहीं')+'</strong></td><td>'+escapeHtml((d.className||'—')+(d.section?'-'+d.section:''))+'</td><td>'+escapeHtml(d.fatherName||'—')+'</td><td>'+escapeHtml(d.dob||'—')+'</td><td>'+escapeHtml(d.phone||'—')+'</td><td>'+escapeHtml(d.studentAddress||'—')+'</td><td><div class="sid-record-actions">'+action('print','प्रिंट')+action('download','डाउनलोड')+action('photo','फोटो बदलें')+action('edit','Edit')+action('delete','Delete')+'</div></td></tr>';
  }
  function searchMatches(d,q){
   const text=[d.studentName,d.studentId,d.phone,d.fatherName,d.motherName,d.studentAddress,d.schoolName,d.schoolAddress,d.schoolPhone,d.className,d.section,d.rollNumber].join(' ').toLowerCase();
@@ -2033,7 +2034,7 @@ async function addSchool(){
    await loadSchoolRegistry(selectedSchoolId);
    const snap=await getDocs(collection(db,'schoolIdCards'));
    records=snap.docs.map(x=>({id:x.id,...x.data()}));
-    const liveCount=byId('schoolIdRecordCount');if(liveCount)liveCount.textContent=String(records.filter(x=>!x.deleted).length);
+    const liveCount=byId('schoolIdRecordCount');if(liveCount)liveCount.textContent=String(records.filter(x=>!x.deleted&&!!selectedSchoolId&&x.schoolId===selectedSchoolId).length);
    renderRecords();if(typeof sidStudioRenderStats==='function')sidStudioRenderStats();
   }catch(e){byId('schoolIdListNotice').textContent='रिकॉर्ड नहीं लोड हुए: '+friendlyError(e)}
  }
@@ -3244,5 +3245,13 @@ async function loadSchoolIdCardHistory(){
  #page-school-cards .sid-record-filters{grid-template-columns:1fr}
  #page-school-cards .sid-record-filters .field:first-child{grid-column:auto}
 }
+</style>
+
+<style id="mjk-record-action-icons">
+#page-school-cards .sid-record-action svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+#page-school-cards .sid-record-photo-wrap{width:48px;height:54px}
+#page-school-cards .sid-record-photo-empty{width:48px;height:54px;border-radius:7px;background:#f1f5f9;color:#64748b;display:grid;place-items:center;font-size:10px}
+#page-school-cards .sid-record-actions{gap:8px}
+#page-school-cards .sid-record-action[ data-card-action="delete"]{color:#7b8798}
 </style>
 </body></html>

@@ -2034,8 +2034,8 @@ async function addSchool(){
    await loadSchoolRegistry(selectedSchoolId);
    const snap=await getDocs(collection(db,'schoolIdCards'));
    records=snap.docs.map(x=>({id:x.id,...x.data()}));
-    const liveCount=byId('schoolIdRecordCount');if(liveCount)liveCount.textContent=String(records.filter(x=>!x.deleted&&!!selectedSchoolId&&x.schoolId===selectedSchoolId).length);
-   renderRecords();if(typeof sidStudioRenderStats==='function')sidStudioRenderStats();
+    const liveCount=byId('schoolIdRecordCount');if(liveCount)liveCount.textContent=String(records.filter(x=>!x.deleted&&!!selectedSchoolId&&(x.schoolId===selectedSchoolId||(!x.schoolId&&String(x.schoolName||'').trim().toLowerCase()===String(getSchool(selectedSchoolId)?.name||'').trim().toLowerCase()))).length);
+   renderRecords();window.__mjkUpdateRecordsHeader?.();if(typeof sidStudioRenderStats==='function')sidStudioRenderStats();
   }catch(e){byId('schoolIdListNotice').textContent='रिकॉर्ड नहीं लोड हुए: '+friendlyError(e)}
  }
  function renderRecords(){

@@ -1646,7 +1646,8 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
  }
  function populateSchoolSelects(){
   const filter=byId('schoolIdSchoolFilter'),form=byId('sidSchoolSelect');
-  if(filter){filter.innerHTML='<option value="">सभी स्कूल</option>'+schools.map(s=>'<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.name||'नाम नहीं')+'</option>').join('');filter.value=selectedSchoolId||''}
+  if(filter){filter.innerHTML='<option value="">स्कूल चुनें</option>'+schools.map(s=>'<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.name||'नाम नहीं')+'</option>').join('');filter.value=selectedSchoolId||''}
+  window.__mjkSelectedSchoolId=selectedSchoolId||'';
   const editSchoolButton=byId('schoolIdEditSchoolBtn');if(editSchoolButton)editSchoolButton.disabled=!selectedSchoolId;
   if(form){form.innerHTML='<option value="">स्कूल चुनें या खाली छोड़ें</option>'+schools.map(s=>'<option value="'+escapeHtml(s.id)+'">'+escapeHtml(s.name||'नाम नहीं')+'</option>').join('');form.value=selectedSchoolId||''}
  }
@@ -2018,7 +2019,7 @@ async function addSchool(){
  }
  function filterRecords(includeDeleted=false){
   const q=val('schoolIdSearch'),school=getSchool(selectedSchoolId),cls=val('sidRecordClassFilter');
-  let rows=records.filter(d=>(includeDeleted||!d.deleted)&&(!selectedSchoolId||d.schoolId===selectedSchoolId||(!d.schoolId&&String(d.schoolName||'').trim().toLowerCase()===String(school?.name||'').trim().toLowerCase()))&&searchMatches(d,q)&&(!cls||String(d.className||'')===cls));
+  let rows=records.filter(d=>(includeDeleted||!d.deleted)&&!!selectedSchoolId&&(d.schoolId===selectedSchoolId||(!d.schoolId&&String(d.schoolName||'').trim().toLowerCase()===String(school?.name||'').trim().toLowerCase()))&&searchMatches(d,q)&&(!cls||String(d.className||'')===cls));
   const sort=val('sidRecordSort')||'class-roll';
   if(sort==='name')rows.sort((a,b)=>String(a.studentName||'').localeCompare(String(b.studentName||''),'hi'));
   else if(sort==='newest')rows.sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
@@ -2037,15 +2038,16 @@ async function addSchool(){
   }catch(e){byId('schoolIdListNotice').textContent='रिकॉर्ड नहीं लोड हुए: '+friendlyError(e)}
  }
  function renderRecords(){
+  if(!selectedSchoolId){byId('schoolIdList').innerHTML='<p class="muted sid-no-school">विद्यार्थी रिकॉर्ड देखने के लिए ऊपर स्कूल चुनें।</p>';byId('schoolIdListNotice').textContent='';return;}
   const allRows=filterRecords(false),totalPages=Math.max(1,Math.ceil(allRows.length/sidRecordPageSize));
   sidRecordPage=Math.min(Math.max(1,sidRecordPage),totalPages);
   selectedSchoolCardIds.forEach(id=>{if(!allRows.some(d=>d.id===id))selectedSchoolCardIds.delete(id)});
   const rows=allRows.slice((sidRecordPage-1)*sidRecordPageSize,sidRecordPage*sidRecordPageSize);
-  const classes=[...new Set(records.filter(d=>!d.deleted&&(!selectedSchoolId||d.schoolId===selectedSchoolId)).map(d=>String(d.className||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'hi',{numeric:true}));
+  const classes=[...new Set(records.filter(d=>!d.deleted&&!!selectedSchoolId&&d.schoolId===selectedSchoolId).map(d=>String(d.className||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'hi',{numeric:true}));
   const classSelect=byId('sidRecordClassFilter');if(classSelect){const current=classSelect.value;classSelect.innerHTML='<option value="">सभी कक्षाएँ ('+classes.length+')</option>'+classes.map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join('');classSelect.value=current}
   byId('schoolIdList').innerHTML=rows.length?'<table class="sid-record-table"><thead><tr><th><input type="checkbox" id="schoolIdSelectAll" aria-label="सभी विद्यार्थी चुनें" '+(rows.length&&rows.every(d=>selectedSchoolCardIds.has(d.id))?'checked':'')+'></th><th>फोटो</th><th>रोल नं.</th><th>विद्यार्थी का नाम</th><th>कक्षा</th><th>पिता का नाम</th><th>जन्मतिथि</th><th>मोबाइल नं.</th><th>विद्यार्थी का पता</th><th>कार्रवाई (Print / PDF / Edit)</th></tr></thead><tbody>'+rows.map(d=>cardMarkup(d,d.id)).join('')+'</tbody></table>':'<p class="muted">इस स्कूल/खोज के लिए कोई सक्रिय ID कार्ड नहीं मिला।</p>';
   const start=allRows.length?(sidRecordPage-1)*sidRecordPageSize+1:0,end=Math.min(sidRecordPage*sidRecordPageSize,allRows.length);
-  byId('schoolIdListNotice').innerHTML='<div class="sid-record-pagination"><span>कुल '+allRows.length+' विद्यार्थियों में से '+start+'–'+end+' · पेज '+sidRecordPage+' / '+totalPages+'</span><div class="row"><label>प्रति पेज <select id="sidRecordPageSize"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></label><button type="button" class="secondary" id="sidRecordPrev" '+(sidRecordPage<=1?'disabled':'')+'>‹ पिछला</button><button type="button" class="secondary" id="sidRecordNext" '+(sidRecordPage>=totalPages?'disabled':'')+'>अगला ›</button></div></div><span class="muted small">चुने गए विद्यार्थी: '+selectedSchoolCardIds.size+' · स्कूल: '+escapeHtml(getSchool(selectedSchoolId)?.name||'सभी स्कूल')+'</span>';
+  byId('schoolIdListNotice').innerHTML='<div class="sid-record-pagination"><span>कुल '+allRows.length+' विद्यार्थियों में से '+start+'–'+end+' · पेज '+sidRecordPage+' / '+totalPages+'</span><div class="row"><button type="button" class="secondary" id="sidRecordPrev" '+(sidRecordPage<=1?'disabled':'')+'>‹ पिछला</button><button type="button" class="secondary" id="sidRecordNext" '+(sidRecordPage>=totalPages?'disabled':'')+'>अगला ›</button></div></div>';
   const size=byId('sidRecordPageSize');if(size)size.value=String(sidRecordPageSize);
  } function audit(batch,ref,action,details){
   batch.set(doc(collection(ref,'history')),{action,byUid:user.uid,byName:actorName(),at:serverTimestamp(),details:String(details||'').slice(0,250)});
@@ -2904,17 +2906,17 @@ async function loadSchoolIdCardHistory(){
   /* Standalone, full-width student records header. */
   if(!recordsPage.querySelector('.sid-records-page-header')){
    const header=document.createElement('header');header.className='sid-records-page-header';
-   header.innerHTML='<button type="button" class="sid-records-menu-btn" data-records-action="menu" aria-label="मेन्यू खोलें">☰</button><div class="sid-records-brand"><strong data-records-school>सभी स्कूल</strong><small>Maurya Jan Seva Kendra · विद्यार्थी रिकॉर्ड व प्रबंधन</small></div><div class="sid-records-header-actions"><button type="button" data-records-action="language">हिंदी | English</button><span class="sid-records-admin" data-records-admin>Admin</span><button type="button" class="sid-records-plus" data-records-action="add" aria-label="नया विद्यार्थी">＋</button><button type="button" class="sid-records-pdf" data-records-action="pdf">⇩ सभी PDF (<span data-records-count>0</span>)</button></div>';
+   header.innerHTML='<button type="button" class="sid-records-menu-btn" data-records-action="menu" aria-label="मेन्यू">☰</button><div class="sid-records-brand"><strong data-records-school>स्कूल चुनें</strong><small>विद्यार्थी रिकॉर्ड व प्रबंधन</small><select id="sidRecordsSchoolPicker" aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select></div><div class="sid-records-header-actions"><button type="button" data-records-action="language">हिंदी | English</button><button type="button" class="sid-records-plus" data-records-action="add" aria-label="नया विद्यार्थी">＋</button><button type="button" class="sid-records-pdf" data-records-action="pdf">सभी PDF (<span data-records-count>0</span>)</button></div>';
    recordsPage.insertBefore(header,recordsPage.firstChild);
    const updateHeader=()=>{
-    const select=document.getElementById('schoolIdSchoolFilter');
-    header.querySelector('[data-records-school]').textContent=select&&select.selectedIndex>0?select.options[select.selectedIndex].textContent:'सभी स्कूल';
-    const name=document.getElementById('sideName')?.textContent||'';
-    const role=document.getElementById('sideRole')?.textContent||'ADMIN';
-    header.querySelector('[data-records-admin]').textContent=(role.toUpperCase().includes('ADMIN')?'Admin: ':'Staff: ')+name;
-    header.querySelector('[data-records-count]').textContent=document.getElementById('schoolIdRecordCount')?.textContent||'0';
+    const select=document.getElementById('sidRecordsSchoolPicker');
+    if(select){const current=window.__mjkSelectedSchoolId||'';select.innerHTML='<option value="">स्कूल चुनें</option>'+schools.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.name||'नाम नहीं')+'</option>').join('');select.value=current;}
+    const school=schools.find(x=>x.id===(window.__mjkSelectedSchoolId||''));
+    header.querySelector('[data-records-school]').textContent=school?.name||'स्कूल चुनें';
+    header.querySelector('[data-records-count]').textContent=String(filterRecords(false).length);
    };
    updateHeader();
+   header.querySelector('#sidRecordsSchoolPicker')?.addEventListener('change',e=>{applySelectedSchool(e.target.value,{fill:true});window.__mjkSelectedSchoolId=selectedSchoolId;updateHeader();});
    document.getElementById('schoolIdSchoolFilter')?.addEventListener('change',updateHeader);
    const observer=new MutationObserver(updateHeader);
    ['sideName','sideRole','schoolIdRecordCount'].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,characterData:true,subtree:true})});
@@ -2922,9 +2924,9 @@ async function loadSchoolIdCardHistory(){
     const b=e.target.closest('[data-records-action]');if(!b)return;
     const action=b.dataset.recordsAction;
     if(action==='menu')document.getElementById('appShell')?.classList.toggle('records-menu-open');
-    if(action==='add')document.getElementById('schoolIdNewBtn')?.click();
+    if(action==='add'){if(!selectedSchoolId){toast('पहले स्कूल चुनें।');return}document.getElementById('schoolIdNewBtn')?.click();}
     if(action==='language')document.getElementById('appLanguageToggle')?.click();
-    if(action==='pdf')document.getElementById('schoolIdBulkPrintBtn')?.click();
+    if(action==='pdf'){if(!selectedSchoolId){toast('पहले स्कूल चुनें।');return}document.getElementById('schoolIdBulkPrintBtn')?.click();}
    });
   }
   /* Student Records is a standalone page, not a nested Studio tab. */
@@ -3205,6 +3207,42 @@ async function loadSchoolIdCardHistory(){
  #page-school-cards .sid-record-filters .field:first-child{grid-column:auto}
  #page-school-cards{padding:0 10px 18px!important}
  #page-school-cards .sid-records-page-header{margin:0 -10px 16px;padding:10px}
+}
+</style>
+
+<style id="mjk-id-card-only-reference-exact">
+/* Scope this workspace to ID-card management only. */
+#page-school-cards .school-id-school-tools,#page-school-cards #schoolIdSchoolEditor,#page-school-cards .school-id-bulk-tools{display:none!important}
+#page-school-cards .sid-records-page-header{min-height:58px;margin:0 -16px 24px;padding:10px 16px;display:flex;align-items:center;gap:14px;background:#fff;border-bottom:1px solid #e5eaf1}
+#page-school-cards .sid-records-brand{flex:1;min-width:190px;display:flex;flex-direction:column;gap:2px}
+#page-school-cards .sid-records-brand strong{font-size:14px;font-weight:600;color:#334155}
+#page-school-cards .sid-records-brand small{font-size:12px;color:#64748b}
+#page-school-cards #sidRecordsSchoolPicker{width:auto;max-width:260px;border:0;background:transparent;color:#334155;padding:0;font-size:12px;font-weight:600}
+#page-school-cards .sid-records-header-actions{display:flex;align-items:center;gap:8px}
+#page-school-cards .sid-records-header-actions button{font-size:12px;border:1px solid #dbe3ed;border-radius:8px;padding:8px 12px;background:#fff;color:#334155}
+#page-school-cards .sid-records-header-actions .sid-records-pdf{background:#203f86;color:#fff;border-color:#203f86}
+#page-school-cards .sid-records-title h2{font-size:22px;font-weight:700;color:#172b4d}
+#page-school-cards .sid-records-actions button{font-size:12px;font-weight:600;letter-spacing:0}
+#page-school-cards .sid-record-filters{display:grid!important;grid-template-columns:minmax(240px,2fr) repeat(3,minmax(130px,1fr));gap:10px;align-items:center;background:#fff;border:1px solid #e0e7f0;border-radius:12px;padding:14px;margin:18px 0 20px}
+#page-school-cards .sid-record-filters .field{margin:0;min-width:0}
+#page-school-cards .sid-record-filters label{display:none}
+#page-school-cards .sid-record-filters input,#page-school-cards .sid-record-filters select{width:100%;min-width:0;min-height:36px;background:#fff!important;color:#334155!important;border:1px solid #dbe3ed!important;border-radius:8px;font-size:12px}
+#page-school-cards .sid-record-filters input::placeholder{color:#9aa7b8}
+#page-school-cards .sid-record-table{min-width:1040px;font-size:13px}
+#page-school-cards .sid-record-table th{font-size:12px;font-weight:700;color:#526176;background:#f8fafc}
+#page-school-cards .sid-record-action{border:0;background:transparent;width:28px;height:28px;color:#526176;font-size:15px}
+#page-school-cards .sid-record-action:hover{background:#eef4ff;color:#203f86}
+#page-school-cards .sid-record-pagination{padding:10px 14px}
+#page-school-cards .sid-no-school{padding:22px;text-align:center;background:#fff;border:1px solid #e0e7f0;border-radius:12px;color:#64748b}
+@media(max-width:760px){
+ #page-school-cards .sid-records-page-header{flex-wrap:wrap;gap:8px}
+ #page-school-cards .sid-records-header-actions{width:100%;padding-left:48px}
+ #page-school-cards .sid-record-filters{grid-template-columns:1fr 1fr}
+ #page-school-cards .sid-record-filters .field:first-child{grid-column:1/-1}
+}
+@media(max-width:480px){
+ #page-school-cards .sid-record-filters{grid-template-columns:1fr}
+ #page-school-cards .sid-record-filters .field:first-child{grid-column:auto}
 }
 </style>
 </body></html>

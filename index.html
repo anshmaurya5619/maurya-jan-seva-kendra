@@ -906,7 +906,8 @@ if(earlyLoginForm&&!earlyLoginForm.dataset.earlyLoginBound){
    if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(err.code))message='Email या Password सही नहीं है।';
    if(err.code==='auth/unauthorized-domain')message='इस वेबसाइट पर लॉगिन सेवा अभी सही तरह से सेट नहीं है। कृपया सहायता केंद्र से संपर्क करें।';
    if(err.code==='auth/operation-not-allowed')message='यह लॉगिन तरीका अभी उपलब्ध नहीं है। कृपया Admin से संपर्क करें।';
-   if(err.code==='auth/network-request-failed')message='इंटरनेट कनेक्शन नहीं बन पा रहा। अपना नेटवर्क जाँचकर दोबारा प्रयास करें।';\n   if(err.code==='timeout')message='सेवा से जवाब मिलने में अधिक समय लग रहा है। अपना इंटरनेट जाँचें और थोड़ी देर बाद दोबारा प्रयास करें।';
+   if(err.code==='auth/network-request-failed')message='इंटरनेट कनेक्शन नहीं बन पा रहा। अपना नेटवर्क जाँचकर दोबारा प्रयास करें।';
+   if(err.code==='timeout')message='सेवा से जवाब मिलने में अधिक समय लग रहा है। अपना इंटरनेट जाँचें और थोड़ी देर बाद दोबारा प्रयास करें।';
    if(err.code==='auth/too-many-requests')message='बहुत बार कोशिश हुई है। कुछ देर रुककर फिर प्रयास करें।';
    msg('loginMsg',message);
   }finally{btn.disabled=false}

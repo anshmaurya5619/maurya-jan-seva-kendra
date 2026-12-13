@@ -3003,7 +3003,7 @@ async function loadSchoolIdCardHistory(){
   const originalShow=window.showPage;
   if(typeof originalShow==='function'){
    window.showPage=function(page){
-    const map={'school-id-records':'records','school-id-print':'print','school-id-history':'history','school-id-data':'data','school-id-design':'design','school-cards':'records','school-id-designer':'design','school-card-history':'history'};
+    const map={'school-id-records':'records','school-id-print':'records','school-id-history':'records','school-id-data':'records','school-id-design':'design','school-cards':'records','school-id-designer':'design','school-card-history':'records'};
     if(map[page]){
      originalShow('school-id-studio');
      const title=document.getElementById('pageTitle');if(title)title.textContent='School ID Card';

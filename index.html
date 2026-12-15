@@ -2907,7 +2907,7 @@ async function loadSchoolIdCardHistory(){
   /* Standalone, full-width student records header. */
   if(!recordsPage.querySelector('.sid-records-page-header')){
    const header=document.createElement('header');header.className='sid-records-page-header';
-   header.innerHTML='<button type="button" class="sid-records-menu-btn" data-records-action="menu" aria-label="मेन्यू">☰</button><div class="sid-records-brand"><strong data-records-school>स्कूल चुनें</strong><small>विद्यार्थी रिकॉर्ड व प्रबंधन</small><select id="sidRecordsSchoolPicker" aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select></div><div class="sid-records-header-actions"><button type="button" data-records-action="language">हिंदी | English</button><button type="button" class="sid-records-plus" data-records-action="add" aria-label="नया विद्यार्थी">＋</button><button type="button" class="sid-records-pdf" data-records-action="pdf">सभी PDF (<span data-records-count>0</span>)</button></div>';
+   header.innerHTML='<div class="sid-records-nav-controls"><button type="button" class="sid-records-back-btn" data-records-action="back" aria-label="वापस जाएँ" title="वापस">←</button><button type="button" class="sid-records-menu-btn" data-records-action="menu" aria-label="मेन्यू खोलें" title="मेन्यू">☰</button></div><div class="sid-records-brand"><strong data-records-school>स्कूल चुनें</strong><small>विद्यार्थी रिकॉर्ड व प्रबंधन</small><select id="sidRecordsSchoolPicker" aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select></div><div class="sid-records-header-actions"><button type="button" data-records-action="language">हिंदी | English</button><button type="button" class="sid-records-plus" data-records-action="add" aria-label="नया विद्यार्थी">＋</button><button type="button" class="sid-records-pdf" data-records-action="pdf">सभी PDF (<span data-records-count>0</span>)</button></div>';
    recordsPage.insertBefore(header,recordsPage.firstChild);
    const updateHeader=()=>{
     const select=document.getElementById('sidRecordsSchoolPicker');
@@ -2925,6 +2925,7 @@ async function loadSchoolIdCardHistory(){
    header.addEventListener('click',e=>{
     const b=e.target.closest('[data-records-action]');if(!b)return;
     const action=b.dataset.recordsAction;
+    if(action==='back'){document.getElementById('appShell')?.classList.remove('records-menu-open');showPage('dashboard');return;}
     if(action==='menu')document.getElementById('appShell')?.classList.toggle('records-menu-open');
     if(action==='add'){if(!selectedSchoolId){toast('पहले स्कूल चुनें।');return}document.getElementById('schoolIdNewBtn')?.click();}
     if(action==='language')document.getElementById('appLanguageToggle')?.click();
@@ -3259,5 +3260,20 @@ async function loadSchoolIdCardHistory(){
 <style id="mjk-reference-action-outline-icons">
 #page-school-cards .sid-records-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #page-school-cards .sid-records-actions button svg{width:14px;height:14px;flex:0 0 14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+
+<style id="mjk-records-back-menu-controls-fix">
+#page-school-cards .sid-records-page-header{display:flex!important;align-items:center!important;gap:12px!important}
+#page-school-cards .sid-records-nav-controls{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+#page-school-cards .sid-records-back-btn,#page-school-cards .sid-records-menu-btn{width:36px;height:36px;min-width:36px;display:grid;place-items:center;border:1px solid #e0e7f0;border-radius:9px;background:#f1f5f9;color:#334155;font-size:21px;font-weight:600;line-height:1;cursor:pointer}
+#page-school-cards .sid-records-menu-btn{font-size:18px}
+#page-school-cards .sid-records-brand{min-width:120px;flex:1}
+.app-shell.records-focus.records-menu-open>.sidebar{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;z-index:10050!important;left:12px!important;top:12px!important;bottom:12px!important;width:min(290px,86vw)!important;overflow:auto!important;box-shadow:0 20px 60px #07122580!important}
+@media(max-width:480px){
+ #page-school-cards .sid-records-page-header{gap:7px!important;padding:9px!important}
+ #page-school-cards .sid-records-nav-controls{gap:5px}
+ #page-school-cards .sid-records-back-btn,#page-school-cards .sid-records-menu-btn{width:32px;height:32px;min-width:32px}
+ #page-school-cards .sid-records-brand{min-width:90px}
+}
 </style>
 </body></html>

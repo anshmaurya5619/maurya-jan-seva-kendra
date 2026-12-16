@@ -1654,13 +1654,17 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
  async function loadSchoolRegistry(preferredId=''){
   try{
    const snap=await getDocs(collection(db,'schoolIdSchools'));schools=snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
-   if(preferredId&&schools.some(s=>s.id===preferredId))selectedSchoolId=preferredId;
-   if(selectedSchoolId&&!getSchool(selectedSchoolId))selectedSchoolId='';
+   const savedId=(()=>{try{return localStorage.getItem('mjkSelectedIdCardSchool')||''}catch(_){return ''}})();
+   const wanted=preferredId||selectedSchoolId||savedId;
+   if(wanted&&schools.some(s=>s.id===wanted))selectedSchoolId=wanted;
+   else if(schools.length===1)selectedSchoolId=schools[0].id;
+   else if(selectedSchoolId&&!getSchool(selectedSchoolId))selectedSchoolId='';
+   if(selectedSchoolId){try{localStorage.setItem('mjkSelectedIdCardSchool',selectedSchoolId)}catch(_){}}
    populateSchoolSelects();loadSelectedSchoolDesign(getSchool(selectedSchoolId));window.__mjkUpdateRecordsHeader?.();
   }catch(e){templateNotice('स्कूल सूची लोड नहीं हुई: '+friendlyError(e))}
  }
  function applySelectedSchool(id,options={}){
-  const fill=options.fill!==false;selectedSchoolId=id&&getSchool(id)?id:'';templateMappingMode=false;
+  const fill=options.fill!==false;selectedSchoolId=id&&getSchool(id)?id:'';try{if(selectedSchoolId)localStorage.setItem('mjkSelectedIdCardSchool',selectedSchoolId);else localStorage.removeItem('mjkSelectedIdCardSchool')}catch(_){}templateMappingMode=false;
   byId('sidTemplateMapToggle').textContent='फ़ील्ड की जगह तय करें';populateSchoolSelects();
   const school=getSchool(selectedSchoolId);loadSelectedSchoolDesign(school);
   if(fill&&school){byId('sidSchoolName').value=school.name||'';byId('sidSchoolAddress').value=school.schoolAddress||'';byId('sidSchoolPhone').value=school.schoolPhone||''}
@@ -2931,33 +2935,21 @@ async function loadSchoolIdCardHistory(){
      const sidebar=shell?.querySelector(':scope > .sidebar');
      if(action==='back'){
       shell?.classList.remove('records-menu-open');
-      if(sidebar){sidebar.style.removeProperty('display');sidebar.style.removeProperty('visibility');sidebar.style.removeProperty('opacity');}
       if(typeof window.showPage==='function')window.showPage('dashboard');
-      else document.querySelector('[data-page="dashboard"]')?.click();
+      else document.querySelector('.sidebar [data-page="dashboard"]')?.click();
       return;
      }
      const opening=!shell?.classList.contains('records-menu-open');
      shell?.classList.toggle('records-menu-open',opening);
+     /* Exit single-page focus while the normal site navigation is open. */
+     shell?.classList.toggle('records-focus',!opening);
      if(sidebar){
-      if(opening){
-       sidebar.style.setProperty('display','block','important');
-       sidebar.style.setProperty('visibility','visible','important');
-       sidebar.style.setProperty('opacity','1','important');
-       sidebar.style.setProperty('position','fixed','important');
-       sidebar.style.setProperty('z-index','10050','important');
-       sidebar.style.setProperty('left','12px','important');
-       sidebar.style.setProperty('top','12px','important');
-       sidebar.style.setProperty('bottom','12px','important');
-       sidebar.style.setProperty('width','min(290px,86vw)','important');
-       sidebar.style.setProperty('overflow','auto','important');
-      }else{
-       sidebar.style.removeProperty('display');sidebar.style.removeProperty('visibility');sidebar.style.removeProperty('opacity');
-       sidebar.style.removeProperty('position');sidebar.style.removeProperty('z-index');sidebar.style.removeProperty('left');sidebar.style.removeProperty('top');sidebar.style.removeProperty('bottom');sidebar.style.removeProperty('width');sidebar.style.removeProperty('overflow');
-      }
+      sidebar.style.removeProperty('display');sidebar.style.removeProperty('visibility');sidebar.style.removeProperty('opacity');
+      sidebar.style.removeProperty('position');sidebar.style.removeProperty('z-index');sidebar.style.removeProperty('left');sidebar.style.removeProperty('top');sidebar.style.removeProperty('bottom');sidebar.style.removeProperty('width');sidebar.style.removeProperty('overflow');
      }
     },true);
    }
-   header.querySelector('#sidRecordsSchoolPicker')?.addEventListener('change',e=>{applySelectedSchool(e.target.value,{fill:true});window.__mjkSelectedSchoolId=selectedSchoolId;updateHeader();});
+   header.querySelector('#sidRecordsSchoolPicker')?.addEventListener('change',e=>{applySelectedSchool(e.target.value,{fill:true});window.__mjkSelectedSchoolId=selectedSchoolId;try{if(selectedSchoolId)localStorage.setItem('mjkSelectedIdCardSchool',selectedSchoolId);else localStorage.removeItem('mjkSelectedIdCardSchool')}catch(_){}updateHeader();});
    document.getElementById('schoolIdSchoolFilter')?.addEventListener('change',updateHeader);
    const observer=new MutationObserver(updateHeader);
    ['sideName','sideRole','schoolIdRecordCount'].forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el,{childList:true,characterData:true,subtree:true})});
@@ -3319,5 +3311,18 @@ async function loadSchoolIdCardHistory(){
 <style id="mjk-records-nav-capture-fix">
 #page-school-cards .sid-records-nav-controls{position:relative;z-index:10060;pointer-events:auto}
 #page-school-cards .sid-records-nav-controls button{position:relative;z-index:10061;pointer-events:auto;touch-action:manipulation}
+</style>
+
+<style id="mjk-id-records-mobile-layout-fix">
+.app-shell.records-focus{min-height:0!important;height:auto!important}
+.app-shell.records-focus>.workspace{min-height:0!important;height:auto!important;padding-bottom:16px!important}
+.app-shell.records-focus #page-school-cards{min-height:0!important;height:auto!important;overflow:visible!important}
+.app-shell.records-focus #page-school-cards>.panel{min-height:0!important;height:auto!important}
+#page-school-cards .sid-records-page-header{position:relative;z-index:20}
+#page-school-cards .sid-records-nav-controls button{pointer-events:auto!important;touch-action:manipulation!important}
+#page-school-cards .sid-records-menu-btn{font-size:18px!important}
+#page-school-cards .sid-records-back-btn{font-size:22px!important}
+#page-school-cards .sid-record-table{width:100%;min-width:900px}
+#page-school-cards .table-wrap{max-width:100%;overflow-x:auto}
 </style>
 </body></html>

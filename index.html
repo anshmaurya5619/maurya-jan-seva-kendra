@@ -2918,7 +2918,7 @@ async function loadSchoolIdCardHistory(){
   /* Standalone, full-width student records header. */
   if(!recordsPage.querySelector('.sid-records-page-header')){
    const header=document.createElement('header');header.className='sid-records-page-header';
-   header.innerHTML='<div class="sid-records-nav-controls"><button type="button" class="sid-records-back-btn" data-records-action="back" aria-label="वापस जाएँ" title="वापस">←</button><button type="button" class="sid-records-menu-btn" data-records-action="menu" aria-label="मेन्यू खोलें" title="मेन्यू">☰</button></div><div class="sid-records-brand"><strong data-records-school>स्कूल चुनें</strong><small>विद्यार्थी रिकॉर्ड व प्रबंधन</small><select id="sidRecordsSchoolPicker" aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select></div><div class="sid-records-header-actions"><button type="button" data-records-action="language">हिंदी | English</button><button type="button" class="sid-records-plus" data-records-action="add" aria-label="नया विद्यार्थी">＋</button><button type="button" class="sid-records-pdf" data-records-action="pdf">सभी PDF (<span data-records-count>0</span>)</button></div>';
+   header.innerHTML='<div class="sid-records-nav-controls"><button type="button" class="sid-records-back-btn" data-records-action="back" aria-label="वापस जाएँ" title="वापस">←</button></div><div class="sid-records-brand"><strong data-records-school>स्कूल चुनें</strong><small>विद्यार्थी रिकॉर्ड व प्रबंधन</small><select id="sidRecordsSchoolPicker" aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select></div><div class="sid-records-header-actions"><button type="button" data-records-action="language">हिंदी | English</button><button type="button" class="sid-records-plus" data-records-action="add" aria-label="नया विद्यार्थी">＋</button><button type="button" class="sid-records-pdf" data-records-action="pdf">सभी PDF (<span data-records-count>0</span>)</button></div>';
    recordsPage.insertBefore(header,recordsPage.firstChild);
    const updateHeader=()=>{
     const select=document.getElementById('sidRecordsSchoolPicker');
@@ -2935,24 +2935,11 @@ async function loadSchoolIdCardHistory(){
     document.addEventListener('click',function(ev){
      const control=ev.target.closest('#page-school-cards [data-records-action]');
      if(!control)return;
-     const action=control.dataset.recordsAction;
-     if(action!=='back'&&action!=='menu')return;
+     if(control.dataset.recordsAction!=='back')return;
      ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
      const shell=document.getElementById('appShell');
-     const sidebar=shell?.querySelector(':scope > .sidebar');
-     if(action==='back'){
-      shell?.classList.remove('records-menu-open');
-      try{showPage('dashboard');}catch(navError){console.error('MJK records back navigation failed',navError);const dashboardButton=document.querySelector('.sidebar [data-page="dashboard"]');if(dashboardButton)dashboardButton.click();else{document.querySelectorAll('.page').forEach(page=>page.classList.add('hidden'));document.getElementById('page-dashboard')?.classList.remove('hidden');document.getElementById('appShell')?.classList.remove('records-focus');}}
-      return;
-     }
-     const opening=!shell?.classList.contains('records-menu-open');
-     shell?.classList.toggle('records-menu-open',opening);
-     /* Exit single-page focus while the normal site navigation is open. */
-     shell?.classList.toggle('records-focus',!opening);
-     if(sidebar){
-      sidebar.style.removeProperty('display');sidebar.style.removeProperty('visibility');sidebar.style.removeProperty('opacity');
-      sidebar.style.removeProperty('position');sidebar.style.removeProperty('z-index');sidebar.style.removeProperty('left');sidebar.style.removeProperty('top');sidebar.style.removeProperty('bottom');sidebar.style.removeProperty('width');sidebar.style.removeProperty('overflow');
-     }
+     shell?.classList.remove('records-menu-open');
+     try{showPage('dashboard');}catch(navError){console.error('MJK records back navigation failed',navError);const dashboardButton=document.querySelector('.sidebar [data-page="dashboard"]');if(dashboardButton)dashboardButton.click();else{document.querySelectorAll('.page').forEach(page=>page.classList.add('hidden'));document.getElementById('page-dashboard')?.classList.remove('hidden');document.getElementById('appShell')?.classList.remove('records-focus');}}
     },true);
    }
    header.querySelector('#sidRecordsSchoolPicker')?.addEventListener('change',e=>{applySelectedSchool(e.target.value,{fill:true});window.__mjkSelectedSchoolId=selectedSchoolId;try{if(selectedSchoolId)localStorage.setItem('mjkSelectedIdCardSchool',selectedSchoolId);else localStorage.removeItem('mjkSelectedIdCardSchool')}catch(_){}updateHeader();});

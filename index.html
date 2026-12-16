@@ -549,6 +549,31 @@ html:has(.app-shell.records-focus),body:has(.app-shell.records-focus){background
  #page-school-cards .sid-record-filters .field:first-child{grid-column:auto}
 }
 </style>
+<style id="mjk-id-designer-dedicated-full-page">
+html:has(.app-shell.records-focus #page-school-id-designer:not(.hidden)),body:has(.app-shell.records-focus #page-school-id-designer:not(.hidden)){background:#f7f9fc!important}
+.app-shell.records-focus #page-school-id-designer{display:block!important;width:100%!important;min-height:calc(100vh - 70px)!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0 16px 28px!important;background:#f7f9fc!important;color:#172b4d!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#page-school-id-designer .sid-designer-page-header{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;margin:0 -16px 18px;background:#fff;border-bottom:1px solid #e3eaf3;color:#172b4d}
+#page-school-id-designer .sid-designer-nav-controls{display:flex;gap:7px;flex:0 0 auto}
+#page-school-id-designer .sid-designer-nav-controls button{width:36px;height:36px;min-width:36px;display:grid;place-items:center;border:1px solid #e0e7f0;border-radius:9px;background:#f1f5f9;color:#334155;font-size:21px;line-height:1;touch-action:manipulation}
+#page-school-id-designer .sid-designer-page-brand{display:flex;flex:1;min-width:0;flex-direction:column;line-height:1.35}
+#page-school-id-designer .sid-designer-page-brand strong{font-size:14px;color:#26364c}
+#page-school-id-designer .sid-designer-page-brand small{font-size:10px;color:#718096}
+#page-school-id-designer .sid-designer-home{background:#fff;border:1px solid #e0e7f0;color:#334155;padding:8px 10px;font-size:11px}
+#page-school-id-designer .sid-designer-school-select{max-width:100%;margin:0 0 14px}
+#page-school-id-designer .sid-designer-top{margin-bottom:16px}
+#page-school-id-designer .sid-designer-grid{grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);width:100%;gap:16px}
+#page-school-id-designer .sid-designer-controls{min-width:0}
+#page-school-id-designer .sid-designer-card{min-width:0;width:100%}
+#page-school-id-designer .sid-designer-preview-wrap{position:sticky;top:12px;min-width:0}
+#page-school-id-designer .sid-designer-stage{width:100%;min-width:0;overflow:hidden;padding:clamp(10px,3vw,20px)}
+#page-school-id-designer .sid-designer-card-preview{max-width:100%;width:min(230px,100%);height:auto;aspect-ratio:230/365}
+#page-school-id-designer .sid-designer-card-preview.landscape{width:min(365px,100%);height:auto;aspect-ratio:365/230}
+#page-school-id-designer .sid-designer-card-preview.landscape .sid-d-photo{top:31%;right:4%;width:17%;height:34%}
+#page-school-id-designer .sid-designer-upload-row>*{min-width:0}
+#page-school-id-designer input,#page-school-id-designer select{max-width:100%;min-width:0}
+@media(max-width:850px){#page-school-id-designer .sid-designer-grid{grid-template-columns:minmax(0,1fr)}#page-school-id-designer .sid-designer-preview-wrap{position:static;grid-row:1}#page-school-id-designer .sid-designer-stage{min-height:0}#page-school-id-designer .sid-designer-card-preview.landscape{transform:none}}
+@media(max-width:560px){.app-shell.records-focus #page-school-id-designer{padding:0 10px 22px!important}#page-school-id-designer .sid-designer-page-header{margin:0 -10px 14px;padding:9px 10px;gap:7px}#page-school-id-designer .sid-designer-nav-controls{gap:5px}#page-school-id-designer .sid-designer-nav-controls button{width:33px;height:33px;min-width:33px}#page-school-id-designer .sid-designer-home{padding:7px 8px}#page-school-id-designer .sid-designer-top{gap:10px}#page-school-id-designer .sid-designer-top>.row{width:100%}#page-school-id-designer .sid-designer-top>.row button{flex:1}#page-school-id-designer .sid-designer-upload-row{grid-template-columns:minmax(0,1fr)}#page-school-id-designer .sid-designer-colors{grid-template-columns:repeat(2,minmax(0,1fr))}#page-school-id-designer .sid-designer-card{padding:13px}#page-school-id-designer .sid-designer-preview-wrap{padding:10px}}
+</style>
 </head><body>
 <header class="topbar"><div class="topinner"><a class="brand" href="#home" id="brandHome"><span class="logo">MJ</span><span>Maurya Jan Seva Kendra<small>DIGITAL SERVICE • TRUST • CARE</small></span></a><nav class="nav"><a class="nav-link" href="#services">सेवाएँ</a><a class="nav-link" href="#contact">संपर्क</a><button class="gold" id="openLogin">Admin Login</button><button type="button" class="language-toggle" id="languageToggle" aria-label="Switch language">हिंदी | English</button></nav></div></header>
 <main id="publicSite">
@@ -2173,31 +2198,7 @@ async function addSchool(){
   const w=window.open('','_blank','width=900,height=850');
   if(!w){toast('Print विंडो नहीं खुली। Browser में pop-ups अनुमति दें।');return null}
   w.document.open();
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+escapeHtml(title)+'</title><style>'+css+'</style><style id="mjk-id-designer-dedicated-full-page">
-html:has(.app-shell.records-focus #page-school-id-designer:not(.hidden)),body:has(.app-shell.records-focus #page-school-id-designer:not(.hidden)){background:#f7f9fc!important}
-.app-shell.records-focus #page-school-id-designer{display:block!important;width:100%!important;min-height:calc(100vh - 70px)!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0 16px 28px!important;background:#f7f9fc!important;color:#172b4d!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-#page-school-id-designer .sid-designer-page-header{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;margin:0 -16px 18px;background:#fff;border-bottom:1px solid #e3eaf3;color:#172b4d}
-#page-school-id-designer .sid-designer-nav-controls{display:flex;gap:7px;flex:0 0 auto}
-#page-school-id-designer .sid-designer-nav-controls button{width:36px;height:36px;min-width:36px;display:grid;place-items:center;border:1px solid #e0e7f0;border-radius:9px;background:#f1f5f9;color:#334155;font-size:21px;line-height:1;touch-action:manipulation}
-#page-school-id-designer .sid-designer-page-brand{display:flex;flex:1;min-width:0;flex-direction:column;line-height:1.35}
-#page-school-id-designer .sid-designer-page-brand strong{font-size:14px;color:#26364c}
-#page-school-id-designer .sid-designer-page-brand small{font-size:10px;color:#718096}
-#page-school-id-designer .sid-designer-home{background:#fff;border:1px solid #e0e7f0;color:#334155;padding:8px 10px;font-size:11px}
-#page-school-id-designer .sid-designer-school-select{max-width:100%;margin:0 0 14px}
-#page-school-id-designer .sid-designer-top{margin-bottom:16px}
-#page-school-id-designer .sid-designer-grid{grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);width:100%;gap:16px}
-#page-school-id-designer .sid-designer-controls{min-width:0}
-#page-school-id-designer .sid-designer-card{min-width:0;width:100%}
-#page-school-id-designer .sid-designer-preview-wrap{position:sticky;top:12px;min-width:0}
-#page-school-id-designer .sid-designer-stage{width:100%;min-width:0;overflow:hidden;padding:clamp(10px,3vw,20px)}
-#page-school-id-designer .sid-designer-card-preview{max-width:100%;width:min(230px,100%);height:auto;aspect-ratio:230/365}
-#page-school-id-designer .sid-designer-card-preview.landscape{width:min(365px,100%);height:auto;aspect-ratio:365/230}
-#page-school-id-designer .sid-designer-card-preview.landscape .sid-d-photo{top:31%;right:4%;width:17%;height:34%}
-#page-school-id-designer .sid-designer-upload-row>*{min-width:0}
-#page-school-id-designer input,#page-school-id-designer select{max-width:100%;min-width:0}
-@media(max-width:850px){#page-school-id-designer .sid-designer-grid{grid-template-columns:minmax(0,1fr)}#page-school-id-designer .sid-designer-preview-wrap{position:static;grid-row:1}#page-school-id-designer .sid-designer-stage{min-height:0}#page-school-id-designer .sid-designer-card-preview.landscape{transform:none}}
-@media(max-width:560px){.app-shell.records-focus #page-school-id-designer{padding:0 10px 22px!important}#page-school-id-designer .sid-designer-page-header{margin:0 -10px 14px;padding:9px 10px;gap:7px}#page-school-id-designer .sid-designer-nav-controls{gap:5px}#page-school-id-designer .sid-designer-nav-controls button{width:33px;height:33px;min-width:33px}#page-school-id-designer .sid-designer-home{padding:7px 8px}#page-school-id-designer .sid-designer-top{gap:10px}#page-school-id-designer .sid-designer-top>.row{width:100%}#page-school-id-designer .sid-designer-top>.row button{flex:1}#page-school-id-designer .sid-designer-upload-row{grid-template-columns:minmax(0,1fr)}#page-school-id-designer .sid-designer-colors{grid-template-columns:repeat(2,minmax(0,1fr))}#page-school-id-designer .sid-designer-card{padding:13px}#page-school-id-designer .sid-designer-preview-wrap{padding:10px}}
-</style>
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+escapeHtml(title)+'</title><style>'+css+'</style>
 </head><body>'+body+'</body></html>');
   w.document.close();
   waitForPrintAssets(w);

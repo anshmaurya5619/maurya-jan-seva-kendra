@@ -2043,7 +2043,14 @@ async function addSchool(){
   }catch(e){byId('schoolIdListNotice').textContent='रिकॉर्ड नहीं लोड हुए: '+friendlyError(e)}
  }
  function renderRecords(){
-  if(!selectedSchoolId){byId('schoolIdList').innerHTML='<p class="muted sid-no-school">विद्यार्थी रिकॉर्ड देखने के लिए ऊपर स्कूल चुनें।</p>';byId('schoolIdListNotice').textContent='';return;}
+  if(!selectedSchoolId){
+   const classes=byId('sidRecordClassFilter');if(classes)classes.innerHTML='<option value="">सभी कक्षाएँ (0)</option>';
+   const headers='<thead><tr><th><input type="checkbox" aria-label="सभी विद्यार्थी चुनें" disabled></th><th>फोटो</th><th>रोल नं.</th><th>विद्यार्थी का नाम</th><th>कक्षा</th><th>पिता का नाम</th><th>जन्मतिथि</th><th>मोबाइल नं.</th><th>विद्यार्थी का पता</th><th>कार्रवाई (Print / PDF / Edit)</th></tr></thead>';
+   byId('schoolIdList').innerHTML='<div class="sid-record-table-wrap"><table class="sid-record-table">'+headers+'<tbody><tr><td colspan="10" class="sid-no-school-cell">विद्यार्थी रिकॉर्ड देखने के लिए ऊपर अपना स्कूल चुनें।</td></tr></tbody></table></div>';
+   byId('schoolIdListNotice').innerHTML='<div class="sid-record-pagination"><span>कुल 0 विद्यार्थी · पेज 1 / 1</span><div class="row"><button type="button" class="secondary" disabled>‹ पिछला</button><button type="button" class="secondary" disabled>अगला ›</button></div></div>';
+   const size=byId('sidRecordPageSize');if(size)size.value=String(sidRecordPageSize);
+   return;
+  }
   const allRows=filterRecords(false),totalPages=Math.max(1,Math.ceil(allRows.length/sidRecordPageSize));
   sidRecordPage=Math.min(Math.max(1,sidRecordPage),totalPages);
   selectedSchoolCardIds.forEach(id=>{if(!allRows.some(d=>d.id===id))selectedSchoolCardIds.delete(id)});
@@ -3324,5 +3331,29 @@ async function loadSchoolIdCardHistory(){
 #page-school-cards .sid-records-back-btn{font-size:22px!important}
 #page-school-cards .sid-record-table{width:100%;min-width:900px}
 #page-school-cards .table-wrap{max-width:100%;overflow-x:auto}
+</style>
+
+<style id="mjk-records-full-page-before-school-selection">
+/* Keep the complete ID-card records workspace visible before a school is selected. */
+.app-shell.records-focus{display:block!important;width:100%!important;min-height:calc(100vh - 70px)!important;height:auto!important;max-width:none!important;padding:0!important}
+.app-shell.records-focus>.workspace{display:block!important;width:100%!important;min-width:0!important;min-height:calc(100vh - 70px)!important;height:auto!important;margin:0!important;padding:0 0 24px!important}
+.app-shell.records-focus #page-school-cards{display:block!important;width:100%!important;min-height:calc(100vh - 110px)!important;height:auto!important;overflow:visible!important;padding:0 16px 24px!important}
+.app-shell.records-focus #page-school-cards>.panel{display:block!important;width:100%!important;min-height:0!important;height:auto!important;overflow:visible!important}
+#page-school-cards .sid-records-heading{display:flex!important;visibility:visible!important;min-height:64px!important;margin:0 0 18px!important}
+#page-school-cards .sid-records-title{display:block!important;visibility:visible!important}
+#page-school-cards .sid-records-actions{display:flex!important;visibility:visible!important}
+#page-school-cards .sid-record-filters{display:grid!important;visibility:visible!important}
+#page-school-cards #schoolIdList{display:block!important;min-height:110px!important;width:100%!important;overflow-x:auto!important;background:#fff;border:1px solid #e0e7f0;border-radius:12px}
+#page-school-cards .sid-record-table-wrap{width:100%;overflow-x:auto}
+#page-school-cards .sid-record-table{width:100%;min-width:900px;border-collapse:collapse}
+#page-school-cards .sid-record-table th{background:#f7f9fc;color:#475569;padding:12px 9px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:12px;white-space:nowrap}
+#page-school-cards .sid-no-school-cell{height:90px;text-align:center;color:#64748b;background:#fff;font-size:13px}
+#page-school-cards .sid-record-pagination{min-height:48px}
+@media(max-width:600px){
+ .app-shell.records-focus #page-school-cards{padding:0 10px 20px!important}
+ #page-school-cards .sid-records-heading{display:flex!important;align-items:flex-start!important;flex-direction:column!important;gap:12px!important}
+ #page-school-cards .sid-records-actions{width:100%!important;justify-content:flex-start!important}
+ #page-school-cards .sid-records-actions button{flex:1 1 145px!important}
+}
 </style>
 </body></html>

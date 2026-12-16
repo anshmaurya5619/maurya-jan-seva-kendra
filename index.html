@@ -3146,6 +3146,13 @@ async function loadSchoolIdCardHistory(){
     if(schoolFilter)schoolFilter.value=designerSchool.value;
    });
   }
+  designerPage.querySelector('.sid-designer-page-header')?.addEventListener('click',e=>{
+   const button=e.target.closest('[data-designer-action]');if(!button)return;
+   const action=button.dataset.designerAction;
+   if(action==='back'){document.getElementById('appShell')?.classList.remove('records-menu-open');window.showPage('school-cards');}
+   else if(action==='menu'){document.getElementById('appShell')?.classList.toggle('records-menu-open');}
+   else if(action==='home'){document.getElementById('appShell')?.classList.remove('records-menu-open');window.showPage('dashboard');}
+  });
   openTab('records',false);
   const pageTitle=document.getElementById('pageTitle');
   if(pageTitle&&document.getElementById('page-school-id-studio').classList.contains('hidden')===false)pageTitle.textContent='School ID Card';

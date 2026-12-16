@@ -2918,6 +2918,45 @@ async function loadSchoolIdCardHistory(){
    };
    window.__mjkUpdateRecordsHeader=updateHeader;
    updateHeader();
+   /* Reliable navigation: capture clicks before page-level handlers can swallow them. */
+   if(!document.documentElement.dataset.mjkRecordsNavBound){
+    document.documentElement.dataset.mjkRecordsNavBound='1';
+    document.addEventListener('click',function(ev){
+     const control=ev.target.closest('#page-school-cards [data-records-action]');
+     if(!control)return;
+     const action=control.dataset.recordsAction;
+     if(action!=='back'&&action!=='menu')return;
+     ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+     const shell=document.getElementById('appShell');
+     const sidebar=shell?.querySelector(':scope > .sidebar');
+     if(action==='back'){
+      shell?.classList.remove('records-menu-open');
+      if(sidebar){sidebar.style.removeProperty('display');sidebar.style.removeProperty('visibility');sidebar.style.removeProperty('opacity');}
+      if(typeof window.showPage==='function')window.showPage('dashboard');
+      else document.querySelector('[data-page="dashboard"]')?.click();
+      return;
+     }
+     const opening=!shell?.classList.contains('records-menu-open');
+     shell?.classList.toggle('records-menu-open',opening);
+     if(sidebar){
+      if(opening){
+       sidebar.style.setProperty('display','block','important');
+       sidebar.style.setProperty('visibility','visible','important');
+       sidebar.style.setProperty('opacity','1','important');
+       sidebar.style.setProperty('position','fixed','important');
+       sidebar.style.setProperty('z-index','10050','important');
+       sidebar.style.setProperty('left','12px','important');
+       sidebar.style.setProperty('top','12px','important');
+       sidebar.style.setProperty('bottom','12px','important');
+       sidebar.style.setProperty('width','min(290px,86vw)','important');
+       sidebar.style.setProperty('overflow','auto','important');
+      }else{
+       sidebar.style.removeProperty('display');sidebar.style.removeProperty('visibility');sidebar.style.removeProperty('opacity');
+       sidebar.style.removeProperty('position');sidebar.style.removeProperty('z-index');sidebar.style.removeProperty('left');sidebar.style.removeProperty('top');sidebar.style.removeProperty('bottom');sidebar.style.removeProperty('width');sidebar.style.removeProperty('overflow');
+      }
+     }
+    },true);
+   }
    header.querySelector('#sidRecordsSchoolPicker')?.addEventListener('change',e=>{applySelectedSchool(e.target.value,{fill:true});window.__mjkSelectedSchoolId=selectedSchoolId;updateHeader();});
    document.getElementById('schoolIdSchoolFilter')?.addEventListener('change',updateHeader);
    const observer=new MutationObserver(updateHeader);
@@ -3275,5 +3314,10 @@ async function loadSchoolIdCardHistory(){
  #page-school-cards .sid-records-back-btn,#page-school-cards .sid-records-menu-btn{width:32px;height:32px;min-width:32px}
  #page-school-cards .sid-records-brand{min-width:90px}
 }
+</style>
+
+<style id="mjk-records-nav-capture-fix">
+#page-school-cards .sid-records-nav-controls{position:relative;z-index:10060;pointer-events:auto}
+#page-school-cards .sid-records-nav-controls button{position:relative;z-index:10061;pointer-events:auto;touch-action:manipulation}
 </style>
 </body></html>

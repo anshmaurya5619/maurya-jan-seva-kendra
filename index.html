@@ -1298,7 +1298,39 @@ async function exportBillsExcel(){
   rows.push([]);
   rows.push(['कुल योग','','','','','',Number(totalSum.toFixed(2)),Number(paidSum.toFixed(2)),Number(dueSum.toFixed(2)),'','','','']);
   const htmlEscape=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const table='<html><head><meta charset="UTF-8"><style>@page{size:landscape;margin:10mm}body{font-family:Arial,"Nirmala UI",sans-serif;font-size:10pt}table{border-collapse:collapse;table-layout:fixed;width:100%}th,td{border:1px solid #9aa8bc;padding:6px;mso-number-format:"\\@";white-space:normal;overflow-wrap:anywhere;vertical-align:top}th{background:#dce8f8;font-weight:bold}.num{mso-number-format:"0.00";text-align:right;white-space:nowrap}.total{background:#fff0c2;font-weight:bold}col.id{width:9%}col.customer{width:8%}col.phone{width:8%}col.service{width:10%}col.date{width:8%}col.time{width:12%}col.money{width:5%}col.history{width:18%}col.small{width:4%}</style></head><body><h2>Maurya Jan Seva Kendra - Bill Register</h2><p>अवधि: '+htmlEscape(start||'सभी उपलब्ध रिकॉर्ड')+' से '+htmlEscape(end||'सभी')+' | बिलों की संख्या: '+list.length+'</p><table><colgroup>'+rows[0].map((_,i)=>'<col class="'+([0].includes(i)?'id':[1].includes(i)?'customer':[2].includes(i)?'phone':[3].includes(i)?'service':[4].includes(i)?'date':[5].includes(i)?'time':[6,7,8].includes(i)?'money':[9].includes(i)?'history':'small')+'">').join('')+'</colgroup><thead><tr>'+rows[0].map(v=>'<th>'+htmlEscape(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr'+(row[0]==='कुल योग'?' class="total"':'')+'>'+row.map((v,i)=>'<td'+([6,7,8].includes(i)?' class="num"':'')+'>'+htmlEscape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>';
+  const table='<html><head><meta charset="UTF-8"><style>@page{size:landscape;margin:10mm}body{font-family:Arial,"Nirmala UI",sans-serif;font-size:10pt}table{border-collapse:collapse;table-layout:fixed;width:100%}th,td{border:1px solid #9aa8bc;padding:6px;mso-number-format:"\\@";white-space:normal;overflow-wrap:anywhere;vertical-align:top}th{background:#dce8f8;font-weight:bold}.num{mso-number-format:"0.00";text-align:right;white-space:nowrap}.total{background:#fff0c2;font-weight:bold}col.id{width:9%}col.customer{width:8%}col.phone{width:8%}col.service{width:10%}col.date{width:8%}col.time{width:12%}col.money{width:5%}col.history{width:18%}col.small{width:4%}</style></head><body><h2>Maurya Jan Seva Kendra - Bill Register</h2><p>अवधि: '+htmlEscape(start||'सभी उपलब्ध रिकॉर्ड')+' से '+htmlEscape(end||'सभी')+' | बिलों की संख्या: '+list.length+'</p><table><colgroup>'+rows[0].map((_,i)=>'<col class="'+([0].includes(i)?'id':[1].includes(i)?'customer':[2].includes(i)?'phone':[3].includes(i)?'service':[4].includes(i)?'date':[5].includes(i)?'time':[6,7,8].includes(i)?'money':[9].includes(i)?'history':'small')+'">').join('')+'</colgroup><thead><tr>'+rows[0].map(v=>'<th>'+htmlEscape(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(1).map(row=>'<tr'+(row[0]==='कुल योग'?' class="total"':'')+'>'+row.map((v,i)=>'<td'+([6,7,8].includes(i)?' class="num"':'')+'>'+htmlEscape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>
+<style id="mjk-student-records-initial-full-white-page">
+/* First-load records workspace: full white canvas and visible reference controls even before school selection. */
+html:has(.app-shell.records-focus),body:has(.app-shell.records-focus){background:#fff!important}
+.app-shell.records-focus,.app-shell.records-focus>.workspace,
+.app-shell.records-focus #page-school-cards{
+ background:#fff!important;color:#172b4d!important;
+ width:100%!important;max-width:none!important;min-height:100dvh!important;height:auto!important;
+}
+.app-shell.records-focus>.workspace{padding:0 0 24px!important;margin:0!important;display:block!important}
+.app-shell.records-focus #page-school-cards{display:block!important;box-sizing:border-box!important;padding:0 16px 28px!important;overflow:visible!important}
+.app-shell.records-focus #page-school-cards>.panel{display:block!important;box-sizing:border-box!important;width:100%!important;min-height:0!important;height:auto!important;background:#fff!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}
+#page-school-cards>.panel>.sid-records-heading{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;width:100%!important;min-height:64px!important;margin:0 0 18px!important;padding:14px 0!important}
+#page-school-cards>.panel>.sid-records-heading .sid-records-title{display:block!important;visibility:visible!important}
+#page-school-cards>.panel>.sid-records-heading .sid-records-actions{display:flex!important;visibility:visible!important;opacity:1!important;flex-wrap:wrap!important;gap:8px!important}
+#page-school-cards>.panel>.sid-records-heading .sid-records-actions button{display:inline-flex!important;align-items:center!important;gap:7px!important;min-height:40px!important}
+#page-school-cards .sid-record-filters{display:grid!important;visibility:visible!important;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(130px,1fr))!important;width:100%!important}
+#page-school-cards #schoolIdList{display:block!important;visibility:visible!important;width:100%!important;min-height:130px!important;background:#fff!important}
+#page-school-cards #schoolIdListNotice{display:block!important;visibility:visible!important;min-height:48px!important}
+@media(max-width:760px){
+ .app-shell.records-focus #page-school-cards{padding:0 12px 24px!important}
+ #page-school-cards>.panel>.sid-records-heading{align-items:flex-start!important;flex-direction:column!important}
+ #page-school-cards>.panel>.sid-records-heading .sid-records-actions{width:100%!important}
+ #page-school-cards>.panel>.sid-records-heading .sid-records-actions button{flex:1 1 145px!important}
+ #page-school-cards .sid-record-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #page-school-cards .sid-record-filters .field:first-child{grid-column:1/-1}
+}
+@media(max-width:480px){
+ #page-school-cards .sid-record-filters{grid-template-columns:minmax(0,1fr)!important}
+ #page-school-cards .sid-record-filters .field:first-child{grid-column:auto}
+}
+</style>
+</body></html>';
   const blob=new Blob(['\uFEFF',table],{type:'application/vnd.ms-excel;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='MJK-Bill-Register-'+(start||'all')+'-to-'+(end||'all')+'.xls';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
   $('billExportNotice').textContent='Excel रिपोर्ट तैयार: '+list.length+' बिल। UTF-8 हिन्दी, पूरा मोबाइल नंबर, तारीख/समय और कुल/जमा/बाकी शामिल हैं। Excel में .xls फाइल खोलें।';
@@ -2958,7 +2990,7 @@ async function loadSchoolIdCardHistory(){
   }
   /* Student Records is a standalone page, not a nested Studio tab. */
   const standaloneRecordsPanel=recordsPage.querySelector(':scope > .panel');
-  if(standaloneRecordsPanel&&!standaloneRecordsPanel.querySelector('.sid-records-heading')){
+  if(standaloneRecordsPanel&&!standaloneRecordsPanel.querySelector(':scope > .sid-records-heading')){
    const heading=document.createElement('div');heading.className='sid-records-heading';
    heading.innerHTML='<div class="sid-records-title"><h2>विद्यार्थी रिकॉर्ड व प्रबंधन</h2><p>कक्षा और रोल नंबर के अनुसार विद्यार्थी रिकॉर्ड खोजें, जोड़ें, एडिट करें और प्रिंट करें।</p></div><div class="sid-records-actions"><button type="button" data-sid-action="template"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h8"/></svg>ID Card डिजाइन अपलोड</button><button type="button" data-sid-action="branding"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg>Logo व Principal Sign</button><button type="button" data-sid-action="sheet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>A4 पेज (10 कार्ड) शीट</button><button type="button" data-sid-action="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>सभी A4 प्रिंट (10/पेज)</button></div>';
    standaloneRecordsPanel.insertBefore(heading,standaloneRecordsPanel.firstChild);

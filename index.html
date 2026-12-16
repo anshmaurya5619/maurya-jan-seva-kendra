@@ -2080,7 +2080,6 @@ async function addSchool(){
    const headers='<thead><tr><th><input type="checkbox" aria-label="सभी विद्यार्थी चुनें" disabled></th><th>फोटो</th><th>रोल नं.</th><th>विद्यार्थी का नाम</th><th>कक्षा</th><th>पिता का नाम</th><th>जन्मतिथि</th><th>मोबाइल नं.</th><th>विद्यार्थी का पता</th><th>कार्रवाई (Print / PDF / Edit)</th></tr></thead>';
    byId('schoolIdList').innerHTML='<div class="sid-record-table-wrap"><table class="sid-record-table">'+headers+'<tbody><tr><td colspan="10" class="sid-no-school-cell">विद्यार्थी रिकॉर्ड देखने के लिए ऊपर अपना स्कूल चुनें।</td></tr></tbody></table></div>';
    byId('schoolIdListNotice').innerHTML='<div class="sid-record-pagination"><span>कुल 0 विद्यार्थी · पेज 1 / 1</span><div class="row"><button type="button" class="secondary" disabled>‹ पिछला</button><button type="button" class="secondary" disabled>अगला ›</button></div></div>';
-   const size=byId('sidRecordPageSize');if(size)size.value=String(sidRecordPageSize);
    return;
   }
   const allRows=filterRecords(false),totalPages=Math.max(1,Math.ceil(allRows.length/sidRecordPageSize));
@@ -2092,7 +2091,6 @@ async function addSchool(){
   byId('schoolIdList').innerHTML=rows.length?'<table class="sid-record-table"><thead><tr><th><input type="checkbox" id="schoolIdSelectAll" aria-label="सभी विद्यार्थी चुनें" '+(rows.length&&rows.every(d=>selectedSchoolCardIds.has(d.id))?'checked':'')+'></th><th>फोटो</th><th>रोल नं.</th><th>विद्यार्थी का नाम</th><th>कक्षा</th><th>पिता का नाम</th><th>जन्मतिथि</th><th>मोबाइल नं.</th><th>विद्यार्थी का पता</th><th>कार्रवाई (Print / PDF / Edit)</th></tr></thead><tbody>'+rows.map(d=>cardMarkup(d,d.id)).join('')+'</tbody></table>':'<p class="muted">इस स्कूल/खोज के लिए कोई सक्रिय ID कार्ड नहीं मिला।</p>';
   const start=allRows.length?(sidRecordPage-1)*sidRecordPageSize+1:0,end=Math.min(sidRecordPage*sidRecordPageSize,allRows.length);
   byId('schoolIdListNotice').innerHTML='<div class="sid-record-pagination"><span>कुल '+allRows.length+' विद्यार्थियों में से '+start+'–'+end+' · पेज '+sidRecordPage+' / '+totalPages+'</span><div class="row"><button type="button" class="secondary" id="sidRecordPrev" '+(sidRecordPage<=1?'disabled':'')+'>‹ पिछला</button><button type="button" class="secondary" id="sidRecordNext" '+(sidRecordPage>=totalPages?'disabled':'')+'>अगला ›</button></div></div>';
-  const size=byId('sidRecordPageSize');if(size)size.value=String(sidRecordPageSize);
  } function audit(batch,ref,action,details){
   batch.set(doc(collection(ref,'history')),{action,byUid:user.uid,byName:actorName(),at:serverTimestamp(),details:String(details||'').slice(0,250)});
  }
@@ -2384,7 +2382,6 @@ async function loadSchoolIdCardHistory(){
   const selected=e.target.closest('[data-select-card]');if(selected){selected.checked?selectedSchoolCardIds.add(selected.dataset.selectCard):selectedSchoolCardIds.delete(selected.dataset.selectCard);renderRecords();return}
   if(['sidRecordClassFilter','sidRecordSort'].includes(e.target.id)){sidRecordPage=1;renderRecords();return}
   if(e.target.id==='sidRecordCodeMode'){const code=byId('sidDesignerCode');if(code){code.value=e.target.value;code.dispatchEvent(new Event('change',{bubbles:true}));if(typeof sidDesignerSave==='function')sidDesignerSave();}return}
-  if(e.target.id==='sidRecordPageSize'){sidRecordPageSize=Number(e.target.value)||10;sidRecordPage=1;renderRecords();return}
   if(e.target.id==='sidRecordPrev'){sidRecordPage=Math.max(1,sidRecordPage-1);renderRecords();return}
   if(e.target.id==='sidRecordNext'){sidRecordPage++;renderRecords();return}
  });

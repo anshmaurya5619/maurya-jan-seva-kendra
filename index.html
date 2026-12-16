@@ -2942,8 +2942,7 @@ async function loadSchoolIdCardHistory(){
      const sidebar=shell?.querySelector(':scope > .sidebar');
      if(action==='back'){
       shell?.classList.remove('records-menu-open');
-      if(typeof window.showPage==='function')window.showPage('dashboard');
-      else document.querySelector('.sidebar [data-page="dashboard"]')?.click();
+      try{showPage('dashboard');}catch(navError){console.error('MJK records back navigation failed',navError);const dashboardButton=document.querySelector('.sidebar [data-page="dashboard"]');if(dashboardButton)dashboardButton.click();else{document.querySelectorAll('.page').forEach(page=>page.classList.add('hidden'));document.getElementById('page-dashboard')?.classList.remove('hidden');document.getElementById('appShell')?.classList.remove('records-focus');}}
       return;
      }
      const opening=!shell?.classList.contains('records-menu-open');

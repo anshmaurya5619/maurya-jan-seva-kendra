@@ -776,6 +776,24 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
   renderRecords();
   renderLiveCard();
+  let unsubscribeAuth = () => {};
+  unsubscribeAuth = onAuthStateChanged(idCardAuth, user => {
+    activeUser = user || null;
+    activeProfile = null;
+    activeSchoolId = null;
+    backendReady = false;
+    records = [];
+    if (activeUser) {
+      backendMessage("आपका लॉगिन जाँचा जा रहा है...");
+      loadBackendData();
+    } else {
+      backendMessage("विद्यार्थी रिकॉर्ड देखने के लिए वेबसाइट में लॉगिन करें।", true);
+      renderRecords();
+    }
+  }, error => {
+    console.error("ID Card authentication state failed", error);
+    backendMessage("लॉगिन की जानकारी नहीं मिल सकी। पेज रीफ्रेश करके फिर प्रयास करें।", true);
+  });
   return {
     root, openTab,
     destroy() {

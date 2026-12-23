@@ -64,7 +64,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
           <div class="mjk-id-card__breadcrumb">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल <span>/</span> <strong>विद्यार्थी रिकॉर्ड व प्रबंधन</strong></div>
           <section class="mjk-id-card__page is-active" data-id-page="records">
             <div class="mjk-id-card__page-heading"><div><h1>विद्यार्थी रिकॉर्ड व प्रबंधन</h1><p>कक्षा और रोल नंबर के अनुसार रिकॉर्ड खोजें, जोड़ें और प्रिंट करें।</p></div>
-              <div class="mjk-id-card__record-actions"><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-blue" data-open-tab="settings">▧ ID Card डिज़ाइन अपलोड</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="settings">⚙ Logo व Principal Sign</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-green" data-open-tab="studio">▦ A4 पेज (10 कार्ड) शीट</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="studio">⎙ सभी A4 प्रिंट</button></div>
+              <div class="mjk-id-card__record-actions"><button type="button" class="mjk-id-card__add-student" data-action="add-student">＋ नया विद्यार्थी</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-blue" data-open-tab="settings">▧ ID Card डिज़ाइन अपलोड</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="settings">⚙ Logo व Principal Sign</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-green" data-open-tab="studio">▦ A4 पेज (10 कार्ड) शीट</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="studio">⎙ सभी A4 प्रिंट</button></div>
             </div>
             <div class="mjk-id-card__notice" role="status"><span>i</span> Preview Mode: यहाँ किए बदलाव केवल इस पेज की मेमोरी में रहेंगे; डेटाबेस में सेव नहीं होंगे।</div>
             <section class="mjk-id-card__filter-card" aria-label="विद्यार्थी खोज और फ़िल्टर">
@@ -324,6 +324,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
 
   root.addEventListener("click", handleClick);
+  $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);
   form.addEventListener("submit", handleFormSubmit);
   $("[data-search]").addEventListener("input", () => { currentPage = 1; renderRecords(); });
   classFilter.addEventListener("change", () => { currentPage = 1; renderRecords(); });

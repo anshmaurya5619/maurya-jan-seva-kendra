@@ -328,7 +328,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     } else if (action === "clear-selection") {
       $$("[data-select-record]").forEach(input => { input.checked = false; });
       $("[data-select-all]").checked = false; updateSelectionBar();
-    } else if (action === "go-home") { if (typeof window.showPage === "function") window.showPage("dashboard"); else window.location.hash = "#home"; }
+    } else if (action === "go-home") { const dashboardButton = document.querySelector('#appShell [data-page="dashboard"]'); if (dashboardButton) dashboardButton.click(); else window.location.href = "./"; }
   }
 
   root.addEventListener("click", handleClick);

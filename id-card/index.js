@@ -247,7 +247,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     card.style.setProperty("--live-primary", settings.primaryColor);
     card.style.setProperty("--live-accent", settings.accentColor);
     card.style.setProperty("--live-school-font", (settings.schoolFont / 100) + "em");
-    card.style.setProperty("--live-detail-font", (settings.detailsFont / 100) + "em");
+    card.style.setProperty("--live-detail-scale", String(settings.detailsFont / 100));
     card.style.setProperty("--live-school-text", settings.schoolText);
     card.style.setProperty("--live-student-text", settings.studentText);
     card.style.setProperty("--live-class-text", settings.classText);

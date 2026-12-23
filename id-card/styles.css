@@ -1,0 +1,17 @@
+/*
+ * New ID Card module styles.
+ * All selectors must remain scoped to .mjk-id-card.
+ * Do not add global resets or element-wide selectors here.
+ */
+
+.mjk-id-card {
+  min-width: 0;
+  width: 100%;
+  isolation: isolate;
+}
+
+.mjk-id-card *,
+.mjk-id-card *::before,
+.mjk-id-card *::after {
+  box-sizing: border-box;
+}

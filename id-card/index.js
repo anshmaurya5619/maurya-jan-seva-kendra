@@ -330,6 +330,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
 
   root.addEventListener("click", handleClick);
+  $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);
   form.addEventListener("submit", handleFormSubmit);
   $("[data-search]").addEventListener("input", () => { currentPage = 1; renderRecords(); });

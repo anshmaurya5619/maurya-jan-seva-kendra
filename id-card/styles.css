@@ -188,3 +188,11 @@
 /* Keep the mobile drawer free to escape the rounded module frame. */
 .mjk-id-card{overflow:visible}
 .mjk-id-card__topbar{border-radius:14px 14px 0 0}
+
+
+/* Narrow host-page integration: hide the host navigation only on the dedicated ID Card page. */
+#appShell.mjk-id-card-fullscreen{grid-template-columns:minmax(0,1fr)!important;gap:0!important;padding-top:10px!important}
+#appShell.mjk-id-card-fullscreen>.sidebar{display:none!important}
+#appShell.mjk-id-card-fullscreen>.workspace{min-width:0!important;width:100%!important}
+#appShell.mjk-id-card-fullscreen>.workspace>.page-head{display:none!important}
+@media(max-width:580px){#appShell.mjk-id-card-fullscreen{padding-top:4px!important}}

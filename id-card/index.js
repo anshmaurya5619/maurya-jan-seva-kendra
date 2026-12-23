@@ -576,7 +576,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); }
   }
 
-  document.addEventListener("click", handleClick, true);
+  window.addEventListener("click", handleClick, true);
   $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);
   form.addEventListener("submit", handleFormSubmit);
@@ -594,7 +594,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const field = event.target.dataset.schoolField;
     if (field) { settings[field] = event.target.value; renderLiveCard(); }
   };
-  document.addEventListener("input", delegatedInputHandler, true);
+  window.addEventListener("input", delegatedInputHandler, true);
   const delegatedChangeHandler = event => {
     if (!root.contains(event.target)) return;
     if (event.target.matches("[data-settings-file]")) loadSettingsAsset(event.target.dataset.settingsFile, event.target.files?.[0]);
@@ -611,12 +611,18 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       readPhoto(event.target.files?.[0], dataUrl => { formPhoto = dataUrl; renderFormPhoto(); });
     }
   };
-  document.addEventListener("change", delegatedChangeHandler, true);
+  window.addEventListener("change", delegatedChangeHandler, true);
   $("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
-    $$("[data-id-orientation]").forEach(item => item.classList.toggle("is-selected", item === button));
+    settings.orientation = button.dataset.idOrientation;
+    $("[data-id-orientation]").forEach(item => item.classList.toggle("is-selected", item.dataset.idOrientation === settings.orientation));
+    $('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
+    renderLiveCard();
   }));
-  $$("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
-    $$("[data-id-lang]").forEach(item => item.classList.toggle("is-selected", item.dataset.idLang === button.dataset.idLang));
+  $("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
+    settings.labelLanguage = button.dataset.idLang;
+    $("[data-id-lang]").forEach(item => item.classList.toggle("is-selected", item.dataset.idLang === settings.labelLanguage));
+    $('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
+    renderLiveCard();
   }));
 
   renderRecords();
@@ -625,9 +631,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     root, openTab,
     destroy() {
       clearTimeout(toastTimer);
-      document.removeEventListener("click", handleClick, true);
-      document.removeEventListener("input", delegatedInputHandler, true);
-      document.removeEventListener("change", delegatedChangeHandler, true);
+      window.removeEventListener("click", handleClick, true);
+      window.removeEventListener("input", delegatedInputHandler, true);
+      window.removeEventListener("change", delegatedChangeHandler, true);
       root.replaceChildren();
       delete root.dataset.initialized;
     }

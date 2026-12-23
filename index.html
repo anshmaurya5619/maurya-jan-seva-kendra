@@ -283,119 +283,7 @@ body {
 @media(prefers-reduced-motion:reduce){.language-toggle{transition:none!important}}
 /* END MJK_BILINGUAL_LANGUAGE_V1 */
 
-/* MJK SCHOOL ID CARD - isolated preview styles */
-.school-id-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:16px;align-items:start}
-.school-id-layout .panel{min-width:0}
-.school-id-photo-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.school-id-upload{border:1px dashed #56708e;border-radius:12px;padding:12px;background:#101e34}
-.school-id-upload img{display:block;width:88px;height:100px;object-fit:cover;border-radius:8px;margin-top:8px;background:#233a54}
-.school-id-card-preview{
-  width:100%;max-width:520px;aspect-ratio:1.586/1;margin:12px auto;
-  padding:14px;border-radius:10px;
-  background:linear-gradient(145deg,#1d3b63 0%,#142744 58%,#0e1c33 100%);
-  color:#f5f7fb;border:1px solid #5ce0c0;
-  box-shadow:0 10px 26px #071b3526;overflow:hidden;position:relative;
-}
-.school-id-card-preview:before{
-  content:"";position:absolute;inset:5px;border:1px solid rgba(242,189,89,.9);
-  border-radius:6px;pointer-events:none;
-}
-.school-id-card-preview:after{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
-  background:linear-gradient(#5ce0c0,#2b6795,#f2bd59);
-}
-.school-id-card-preview h3{
-  border-bottom:2px solid #5ce0c0;padding:0 30px 7px;
-  letter-spacing:.35px;text-transform:uppercase;
-}
-.school-id-card-preview .school-id-subtitle{
-  border-bottom:1px solid #496484;padding:0 8px 6px;
-}
-.school-id-card-preview .school-id-details{
-  padding:7px 9px;border:1px solid #456284;border-radius:5px;
-  background:rgba(7,18,36,.72);color:#f5f7fb;position:relative;z-index:1;
-}
-.school-id-card-preview #sidPreviewName{
-  display:inline-block;min-width:80px;border-bottom:1px solid #f2bd59;
-  font-weight:700;padding:0 2px 1px;
-}
-.school-id-card-preview.school-id-portrait{
-  max-width:350px;aspect-ratio:54/85.6;padding:15px 12px;
-}
-.school-id-card-preview.school-id-portrait h3{font-size:15px;padding-top:27px}
-.school-id-card-preview.school-id-portrait .school-id-card-body{
-  flex-direction:column;align-items:center;gap:7px;
-}
-.school-id-card-preview.school-id-portrait .school-id-student-photo{
-  width:78px;height:92px;
-}
-.school-id-card-preview.school-id-portrait .school-id-details{
-  width:100%;font-size:10px;line-height:1.65;
-}
-.school-id-card-preview.school-id-portrait .school-id-footer{margin-top:6px}
 
-.school-id-card-preview h3{font-size:17px;text-align:center;margin:0 0 4px;color:#f2bd59;line-height:1.25}
-.school-id-card-preview .school-id-subtitle{text-align:center;font-size:11px;margin-bottom:9px;color:#c3d4ea;line-height:1.3}
-.school-id-card-preview .school-id-card-body{display:flex;gap:12px;align-items:flex-start}
-.school-id-card-preview .school-id-student-photo{width:82px;height:100px;object-fit:cover;border:1px solid #5ce0c0;border-radius:5px;background:#1b3556;flex-shrink:0}
-.school-id-card-preview .school-id-logo{width:34px;height:34px;object-fit:contain;position:absolute;top:12px;left:12px}
-.school-id-card-preview .school-id-details{font-size:12px;line-height:1.35;overflow-wrap:anywhere;flex:1;min-width:0;width:100%}
-.school-id-card-preview .school-id-preview-placeholder{color:#a9bfd8;font-style:italic;font-weight:500}
-.school-id-card-preview .school-id-details b{color:#5ce0c0}
-.school-id-card-preview .school-id-footer{border-top:1px solid #496484;margin-top:8px;padding-top:5px;font-size:10px;color:#f2bd59;display:flex;justify-content:center;text-align:center;gap:8px}
-/* MJK SCHOOL ID HIGH-CONTRAST CARD LAYOUT V2 */
-#page-school-card-edit>.panel{background:linear-gradient(145deg,#173b66 0%,#102744 56%,#0b1d34 100%);color:#f5f7fb;border:1px solid #3b6285;box-shadow:0 10px 24px #04132645}
-#page-school-card-edit>.panel h2,#page-school-card-edit>.panel h3,#page-school-card-edit>.panel label{color:#f0f6ff}
-#page-school-card-edit>.panel .muted{color:#c2d5eb!important}
-#page-school-card-edit>.panel input:not([type="file"]),#page-school-card-edit>.panel select,#page-school-card-edit>.panel textarea{background:#081a30;color:#f5f7fb;border-color:#496484}
-#page-school-card-edit>.panel input::placeholder,#page-school-card-edit>.panel textarea::placeholder{color:#a9bfd8}
-#page-school-card-edit>.panel .school-id-template-tools{padding:12px;border:1px solid #3b5879;border-radius:10px;background:rgba(5,19,38,.52);margin:10px 0 14px}
-#page-school-card-edit>.panel .school-id-upload{background:rgba(5,19,38,.48);border-color:#456284;color:#eaf3ff}
-.school-id-card-preview .school-id-card-body{display:grid;grid-template-columns:minmax(0,1fr) 23%;grid-template-areas:"details photo";gap:10px;align-items:stretch;width:100%;min-height:118px;position:relative;z-index:1}
-.school-id-card-preview .school-id-details{grid-area:details;display:flex;flex-direction:column;justify-content:center;width:auto;min-width:0;min-height:0;gap:3px;padding:8px 10px;font-size:12px;line-height:1.25}
-.school-id-card-preview .school-id-details>div{margin:0;min-width:0;overflow-wrap:anywhere;word-break:normal}
-.school-id-card-preview .school-id-details b{color:#5ce0c0}
-.school-id-card-preview .school-id-photo-slot{grid-area:photo;align-self:center;justify-self:stretch;width:100%;height:clamp(95px,25vw,132px);max-height:100%;border:1px solid #5ce0c0;border-radius:6px;background:linear-gradient(145deg,#132d4c,#0b1b30);display:flex;align-items:center;justify-content:center;overflow:hidden;color:#c3d4ea;text-align:center;font-size:11px;font-weight:800;letter-spacing:.5px}
-.school-id-card-preview .school-id-student-photo{display:block;width:100%;height:100%;max-height:none;object-fit:cover;border:0;border-radius:4px;background:transparent;flex-shrink:0}
-.school-id-card-preview.school-id-portrait .school-id-card-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "details";grid-template-rows:auto 1fr;gap:8px;min-height:0}
-.school-id-card-preview.school-id-portrait .school-id-photo-slot{width:100px;height:116px;max-height:none;justify-self:center}
-.school-id-card-preview.school-id-portrait .school-id-details{width:100%;font-size:12px;line-height:1.28;min-height:0}
-.school-id-card-preview .school-id-template-layer{z-index:3}
-.school-id-card-preview.has-template{background-color:#102744}
-.school-id-card-preview .school-id-template-item{display:flex;align-items:center;justify-content:flex-start;padding:2px 4px;line-height:1.1;font-size:10px;font-weight:750;color:#fff;background:rgba(5,18,36,.82);border:1px solid rgba(92,224,192,.75);border-radius:3px;text-shadow:0 1px 1px #000;overflow:hidden}
-.school-id-card-preview .school-id-template-item.image{padding:0;background:#102744;border:1px solid #5ce0c0;display:flex;align-items:center;justify-content:center}
-.school-id-card-preview .school-id-template-item.image img{display:block;width:100%;height:100%;object-fit:cover}
-.school-id-card-preview .school-id-template-item.logo img{object-fit:contain}
-.school-id-card-preview .school-id-template-item.photo-placeholder span{display:block;color:#c3d4ea;text-align:center;font-size:10px;padding:4px}
-.school-id-card-preview .school-id-template-item.hint{background:rgba(5,18,36,.9);color:#fff;border:1px dashed #f2bd59;font-size:9px;outline:none}
-@media(max-width:580px){#page-school-card-edit>.panel .school-id-template-tools{padding:9px}.school-id-card-preview .school-id-details{font-size:10.5px;padding:6px;gap:2px}.school-id-card-preview .school-id-photo-slot{height:88px}.school-id-card-preview.school-id-portrait .school-id-photo-slot{width:86px;height:100px}}
-
-@media(max-width:900px){.school-id-layout{grid-template-columns:1fr}}
-@media(max-width:580px){.school-id-photo-row{grid-template-columns:1fr}.school-id-card-preview{padding:12px}.school-id-card-preview .school-id-student-photo{width:72px;height:88px}.school-id-card-preview .school-id-details{font-size:10.5px}}
-
-
-/* MJK SCHOOL ID CARD UPDATE V2 */
-.school-id-school-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) auto;gap:10px;align-items:end;margin:14px 0}
-.school-id-school-tools .field{margin:0}
-.school-id-bulk-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d1a2e}
-.school-id-bulk-tools label{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;font-weight:700}
-.school-id-bulk-tools select,.school-id-template-tools select{background:#09172b;color:#f7f8fc;border:1px solid #38516f;border-radius:10px;padding:10px}
-.school-id-template-tools{padding:14px;border:1px solid #c7d5e4;background:linear-gradient(145deg,#f8fbff,#e8f0f8);color:#17253b;border-radius:12px;margin:12px 0}
-.school-id-template-tools .field{margin:8px 0}.school-id-template-tools p{margin:4px 0 10px}
-.school-id-template-layer{position:absolute;inset:0;overflow:hidden;z-index:2}
-.school-id-template-item{position:absolute;display:block;box-sizing:border-box;overflow:hidden;overflow-wrap:anywhere;white-space:normal;line-height:1.15;font-size:9px;font-weight:700;color:#17253b;padding:1px;text-shadow:0 0 1px #ffffff99;pointer-events:none}
-.school-id-template-item.image{padding:0;object-fit:cover;box-shadow:0 0 0 1px #ffffff80}
-.school-id-template-item.logo{object-fit:contain}
-.school-id-template-item.hint{outline:1px dashed #cf4d20;background:#fff3d6cc;color:#852e11;font-size:8px}
-.school-id-card-preview.has-template{padding:0;border:0;background-size:100% 100%;background-position:center;background-repeat:no-repeat;box-shadow:0 10px 26px #071b3526}
-.school-id-card-preview.has-template:before,.school-id-card-preview.has-template:after{display:none}
-.school-id-card-preview.has-template #sidDefaultCardContent{display:none}
-.school-id-card-preview.has-template .school-id-template-layer{display:block!important}
-.school-id-card-preview .school-id-details [data-preview-row]{margin:0;overflow-wrap:anywhere}
-.school-id-card-preview .school-id-footer{justify-content:center;text-align:center}
-.school-id-card-preview .school-id-student-photo.hidden{display:none!important}
-@media(max-width:700px){.school-id-school-tools{grid-template-columns:1fr}.school-id-bulk-tools{align-items:stretch;flex-direction:column}.school-id-bulk-tools label{justify-content:space-between}}
-/* END MJK SCHOOL ID CARD UPDATE V2 */
 
 
 
@@ -415,7 +303,7 @@ body {
 .contact-card input,.contact-card select,.contact-card textarea{background:#09172b!important;color:#ffffff!important;border-color:#527092!important}
 .contact-card input::placeholder,.contact-card textarea::placeholder{color:#c2d0e3!important;opacity:1!important}
 .contact-card button{color:#172039!important;font-weight:850!important}
-.sid-camera-page{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#091426,#142b49);padding:clamp(14px,3vw,28px);display:flex;flex-direction:column;gap:16px}.sid-camera-page.hidden{display:none!important}.sid-camera-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.sid-camera-head h2{margin:0 0 6px}.sid-camera-view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#02050a;border:1px solid #3a5575;border-radius:16px;overflow:hidden}.sid-camera-view video{display:block;width:100%;height:100%;max-height:calc(100dvh - 190px);object-fit:contain}.sid-camera-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.sid-camera-actions button{min-width:145px}@media(max-width:580px){.sid-camera-page{padding:12px}.sid-camera-head h2{font-size:20px}.sid-camera-view video{max-height:calc(100dvh - 170px)}}.sid-camera-option-inner{min-height:94px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px}.sid-camera-option-inner>span{font-size:25px;line-height:1}.sid-camera-option-inner p{margin:0;color:#b8cbe1;font-size:12px;line-height:1.5}.sid-camera-option-inner button{width:100%;margin-top:2px}.school-id-upload>input[type=file]{max-width:100%;font-size:12px}</style>
+</style>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a33">
 <title>Maurya Jan Seva Kendra</title>
 
@@ -425,6 +313,7 @@ body {
 
 
 
+  <link rel="stylesheet" href="./id-card/styles.css">
 </head><body>
 <header class="topbar"><div class="topinner"><a class="brand" href="#home" id="brandHome"><span class="logo">MJ</span><span>Maurya Jan Seva Kendra<small>DIGITAL SERVICE • TRUST • CARE</small></span></a><nav class="nav"><a class="nav-link" href="#services">सेवाएँ</a><a class="nav-link" href="#contact">संपर्क</a><button class="gold" id="openLogin">Admin Login</button><button type="button" class="language-toggle" id="languageToggle" aria-label="Switch language">हिंदी | English</button></nav></div></header>
 <main id="publicSite">
@@ -433,7 +322,7 @@ body {
 <section class="wrap section" id="services"><div class="section-head"><div><div class="eyebrow">Our services</div><h2>हमारी सेवाएँ</h2><p class="muted">अपनी जरूरत बताइए—सेवा उपलब्धता और शुल्क केंद्र से पुष्टि करें।</p></div></div><div class="services">
 <article class="service"><div class="ico" aria-hidden="true">📝</div><h3 data-hi="ऑनलाइन फॉर्म" data-en="Online Forms">ऑनलाइन फॉर्म</h3><div class="service-en" aria-hidden="true">Online Forms</div><p data-hi="ऑनलाइन आवेदन और फॉर्म भरने में सहायता।" data-en="Help with online forms and applications.">ऑनलाइन आवेदन और फॉर्म भरने में सहायता।</p></article><article class="service"><div class="ico" aria-hidden="true">🖨️</div><h3 data-hi="प्रिंट और स्कैन" data-en="Print & Scan">प्रिंट और स्कैन</h3><div class="service-en" aria-hidden="true">Print & Scan</div><p data-hi="दस्तावेज़ प्रिंट, स्कैन और डिजिटल कॉपी।" data-en="Print, scan and digitize documents.">दस्तावेज़ प्रिंट, स्कैन और डिजिटल कॉपी।</p></article><article class="service"><div class="ico" aria-hidden="true">📄</div><h3 data-hi="दस्तावेज़ सहायता" data-en="Document Help">दस्तावेज़ सहायता</h3><div class="service-en" aria-hidden="true">Document Help</div><p data-hi="आवेदन के लिए जरूरी दस्तावेज़ों की सूची में मदद।" data-en="Guidance on documents needed for applications.">आवेदन के लिए जरूरी दस्तावेज़ों की सूची में मदद।</p></article><article class="service"><div class="ico" aria-hidden="true">🧾</div><h3 data-hi="बिल और रसीद" data-en="Bills & Receipts">बिल और रसीद</h3><div class="service-en" aria-hidden="true">Bills & Receipts</div><p data-hi="सेवा शुल्क, भुगतान और बाकी रकम का रिकॉर्ड।" data-en="Track service charges, payments and balances.">सेवा शुल्क, भुगतान और बाकी रकम का रिकॉर्ड।</p></article><article class="service"><div class="ico" aria-hidden="true">🔎</div><h3 data-hi="आवेदन मार्गदर्शन" data-en="Application Help">आवेदन मार्गदर्शन</h3><div class="service-en" aria-hidden="true">Application Help</div><p data-hi="उपलब्ध ऑनलाइन सेवाओं की प्रक्रिया समझने में सहायता।" data-en="Guidance on available online service procedures.">उपलब्ध ऑनलाइन सेवाओं की प्रक्रिया समझने में सहायता।</p></article><article class="service"><div class="ico" aria-hidden="true">🤝</div><h3 data-hi="ग्राहक सहायता" data-en="Customer Support">ग्राहक सहायता</h3><div class="service-en" aria-hidden="true">Customer Support</div><p data-hi="सेवा और स्थिति की जानकारी के लिए संपर्क करें।" data-en="Contact us for service information and updates.">सेवा और स्थिति की जानकारी के लिए संपर्क करें।</p></article><article class="service"><div class="ico" aria-hidden="true">🪪</div><h3 data-hi="आधार सहायता" data-en="Aadhaar Help">आधार सहायता</h3><div class="service-en" aria-hidden="true">Aadhaar Help</div><p data-hi="उपलब्ध आधार-संबंधित सेवाओं की जानकारी और मार्गदर्शन।" data-en="Information about available Aadhaar services.">उपलब्ध आधार-संबंधित सेवाओं की जानकारी और मार्गदर्शन।</p></article><article class="service"><div class="ico" aria-hidden="true">📑</div><h3 data-hi="PAN और प्रमाणपत्र" data-en="PAN & Certificates">PAN और प्रमाणपत्र</h3><div class="service-en" aria-hidden="true">PAN & Certificates</div><p data-hi="PAN कार्ड और उपलब्ध प्रमाणपत्र सेवाओं के लिए सहायता।" data-en="Help with PAN cards and certificate services.">PAN कार्ड और उपलब्ध प्रमाणपत्र सेवाओं के लिए सहायता।</p></article><article class="service"><div class="ico" aria-hidden="true">🎫</div><h3 data-hi="टिकट बुकिंग" data-en="Ticket Booking">टिकट बुकिंग</h3><div class="service-en" aria-hidden="true">Ticket Booking</div><p data-hi="उपलब्ध टिकट बुकिंग सेवाओं की जानकारी।" data-en="Information about available ticket-booking services.">उपलब्ध टिकट बुकिंग सेवाओं की जानकारी।</p></article><article class="service"><div class="ico" aria-hidden="true">🎓</div><h3 data-hi="स्कूल ID कार्ड" data-en="School ID Card">स्कूल ID कार्ड</h3><div class="service-en" aria-hidden="true">School ID Card</div><p data-hi="स्कूल ID कार्ड सेवा की जानकारी के लिए संपर्क करें।" data-en="Contact us for school ID card service information.">स्कूल ID कार्ड सेवा की जानकारी के लिए संपर्क करें।</p></article></div></section>
 <section class="wrap section" id="contact"><div class="section-head"><div><div class="eyebrow">Get in touch</div><h2>केंद्र से संपर्क करें</h2></div></div><div class="contact-grid"><div class="contact-card"><h3>संपर्क विवरण</h3><div class="contact-row"><span>केंद्र संपर्क</span><b>Rajkumar Maurya</b></div><div class="contact-row"><span>फोन</span><a href="tel:9076855003">9076855003</a> · <a href="tel:6392526277">6392526277</a></div><div class="contact-row"><span>Email</span><a href="mailto:mauryarajkumar7398@gmail.com">mauryarajkumar7398@gmail.com</a></div><div class="contact-row"><span>पता</span>Hamjapur Pathan, Kadipur, Sultanpur, Uttar Pradesh — 228145</div><div class="actions"><a href="https://wa.me/919076855003" target="_blank" rel="noopener"><button class="gold">WhatsApp करें</button></a></div></div><div class="contact-card"><div class="eyebrow">Customer care</div><h3>अपनी जरूरत बताइए</h3><p class="muted">किस सेवा की जानकारी चाहिए? नीचे लिखकर WhatsApp पर भेजें।</p><div class="field"><label for="serviceChoice">सेवा चुनें</label><select id="serviceChoice"><option>ऑनलाइन फॉर्म</option><option>प्रिंट और स्कैन</option><option>दस्तावेज़ सहायता</option><option>बिल और रसीद</option><option>आवेदन मार्गदर्शन</option><option>अन्य</option></select></div><div class="field"><label for="serviceQuestion">आपका सवाल</label><textarea id="serviceQuestion" rows="3" maxlength="250" placeholder="अपनी जरूरत लिखें"></textarea></div><button class="gold" id="sendService">WhatsApp पर भेजें</button></div></div></section></main>
-<section class="wrap app-shell hidden" id="appShell"><aside class="sidebar"><div class="user-mini"><img id="sidePhoto" class="avatar" alt="Profile photo" src="" onerror="this.style.display='none';document.getElementById('sideInitial').style.display='grid'"><div id="sideInitial" class="avatar" style="display:none">MJ</div><div style="min-width:0"><b id="sideName">User</b><div id="sideRole" class="muted small">ADMIN</div></div></div><div class="menu-label">WORKSPACE</div><div class="menu"><button class="active" data-page="dashboard">▦ Dashboard</button><button data-page="csc-kendra" id="cscKendraNav" type="button" aria-label="Open CSC Kendra link manager">🌐 CSC Kendra</button><button data-page="billing">▤ नया बिल</button><button data-page="bills">▣ बिल रिकॉर्ड</button><button data-page="deleted-history" id="deletedHistoryMenu">▤ Deleted Bills History</button><button data-page="customers">⌕ ग्राहक / बिल खोजें</button><button data-page="expenses">₹ खर्च दर्ज करें</button><button data-page="workers" id="workersMenu">♙ Worker जोड़ें</button></div><div class="menu-label">ACCOUNT</div><div class="menu"><button data-page="profile">◉ Profile</button><button data-page="settings">⚙ Settings</button><button class="logout" id="logoutBtn">↪ Logout</button></div></aside>
+<section class="wrap app-shell hidden" id="appShell"><aside class="sidebar"><div class="user-mini"><img id="sidePhoto" class="avatar" alt="Profile photo" src="" onerror="this.style.display='none';document.getElementById('sideInitial').style.display='grid'"><div id="sideInitial" class="avatar" style="display:none">MJ</div><div style="min-width:0"><b id="sideName">User</b><div id="sideRole" class="muted small">ADMIN</div></div></div><div class="menu-label">WORKSPACE</div><div class="menu"><button class="active" data-page="dashboard">▦ Dashboard</button><button type="button" data-page="id-card">🪪 नया ID Card सिस्टम</button><button data-page="csc-kendra" id="cscKendraNav" type="button" aria-label="Open CSC Kendra link manager">🌐 CSC Kendra</button><button data-page="billing">▤ नया बिल</button><button data-page="bills">▣ बिल रिकॉर्ड</button><button data-page="deleted-history" id="deletedHistoryMenu">▤ Deleted Bills History</button><button data-page="customers">⌕ ग्राहक / बिल खोजें</button><button data-page="expenses">₹ खर्च दर्ज करें</button><button data-page="workers" id="workersMenu">♙ Worker जोड़ें</button></div><div class="menu-label">ACCOUNT</div><div class="menu"><button data-page="profile">◉ Profile</button><button data-page="settings">⚙ Settings</button><button class="logout" id="logoutBtn">↪ Logout</button></div></aside>
 <div class="workspace"><div class="page-head"><div><div class="eyebrow">Private workspace</div><h1 id="pageTitle">Dashboard</h1><div class="muted small" id="welcomeName"></div></div><div class="row"><button type="button" class="language-toggle" id="appLanguageToggle">हिंदी | English</button><button class="outline no-print" id="publicBtn">Home Page</button></div></div><div id="appMsg" aria-live="polite"></div>
 <div class="stats" id="dashboardStats"><div class="stat"><span>कुल बिल</span><strong id="statBills">0</strong></div><div class="stat"><span>कुल बिल रकम</span><strong id="statTotal">₹0</strong></div><div class="stat"><span>प्राप्त भुगतान</span><strong id="statPaid">₹0</strong></div><div class="stat"><span>ग्राहकों से बाकी</span><strong id="statDue">₹0</strong></div><div class="stat"><span>इस महीने प्राप्त</span><strong id="monthPaid">₹0</strong></div><div class="stat"><span>इस महीने खर्च</span><strong id="monthExpense">₹0</strong></div><div class="stat"><span>इस महीने शुद्ध</span><strong id="monthNet">₹0</strong></div><div class="stat"><span>आज प्राप्त</span><strong id="todayPaid">₹0</strong></div></div>
 <section class="page" id="page-dashboard"><div class="panel"><div class="section-head"><div><h2>आज का काम</h2><p class="muted small">ग्राहक का नया रिकॉर्ड बनाने के बजाय बिल बनाकर उसका हिसाब रखें।</p></div><button class="gold" data-go="billing">+ नया बिल</button></div><div class="split"><div class="result"><div class="eyebrow">QUICK ACTION</div><h3>ग्राहक का बिल जोड़ें</h3><p class="muted small">नाम या मोबाइल से ग्राहक खोजें, सेवा और रकम भरें, फिर रसीद प्रिंट/WhatsApp करें।</p><button class="gold" data-go="billing">बिल बनाएँ</button></div><div class="result"><div class="eyebrow">PAYMENT TRACKING</div><h3>बाकी भुगतान</h3><p class="muted small">कुल, जमा और बाकी रकम की जाँच करें और भुगतान इतिहास रखें।</p><button class="secondary" data-go="bills">बिल रिकॉर्ड देखें</button></div></div></div><div class="panel"><h2>हाल के बिल</h2><div id="recentBills" class="muted small">लॉगिन के बाद बिल रिकॉर्ड लोड होंगे।</div></div>
@@ -527,6 +416,7 @@ body {
 
 <section class="page hidden" id="page-receipt"><div class="panel no-print"><div class="row"><button class="secondary" data-go="bills">← बिल रिकॉर्ड</button><button class="gold" id="printReceipt">Print / PDF</button><button class="secondary" id="shareReceipt">WhatsApp शेयर</button></div></div><div id="receiptContent"></div></section>
 </div></section>
+<section class="page hidden" id="page-id-card"><div id="mjkIdCardWorkspaceMount" class="mjk-id-card" aria-live="polite"></div></section>
 <footer class="wrap footer" id="footer">© <span id="year"></span> Maurya Jan Seva Kendra · Private service centre, not a government website.</footer><div id="toast" class="toast hidden" role="status"></div>
 <script>
 window.__mjkActorName=window.__mjkActorName||'Staff';var actornam=function(){return String(window.__mjkActorName||'Staff').slice(0,100)};window.actornam=actornam;var actorName=window.actorName||actornam;window.actorName=actorName;
@@ -735,7 +625,7 @@ $('cscKendraLinksList').addEventListener('click',e=>{
  if(history)loadCscKendraLinkHistory(history.dataset.cscHistory);
 });
 function setPublic(){ $('publicSite').classList.remove('hidden');$('appShell').classList.add('hidden');$('footer').classList.remove('hidden');$('openLogin').classList.remove('hidden');window.scrollTo(0,0)}function setApp(){ $('publicSite').classList.add('hidden');$('appShell').classList.remove('hidden');$('footer').classList.add('hidden');$('openLogin').classList.add('hidden');let saved='dashboard';try{const candidate=localStorage.getItem('mjkLastAppPage');if(candidate&&document.getElementById('page-'+candidate))saved=candidate}catch(_){}showPage(saved);}
-function showPage(page){const requestedPage=page;if((page==='workers'||page==='deleted-history')&&!admin())page='dashboard';try{localStorage.setItem('mjkLastAppPage',page)}catch(_){}if($('deletedHistoryMenu'))$('deletedHistoryMenu').style.display=admin()?'':'none';document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+page)?.classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page||b.dataset.page===requestedPage));const titles={dashboard:'Dashboard',billing:'नया बिल',bills:'बिल रिकॉर्ड','deleted-history':'Deleted Bills History',customers:'ग्राहक खोजें',workers:'Worker जोड़ें',profile:'Profile',settings:'Settings',expenses:'दुकान का खर्च',receipt:'बिल / रसीद',editbill:'बिल Edit करें',payment:'भुगतान जमा करें','csc-kendra':'CSC Kendra Websites'};$('pageTitle').textContent=titles[page]||'Dashboard';if(page==='bills')loadBills();if(page==='billing'||page==='receipt')loadReceiptDesign();if(page==='deleted-history')loadDeletedBillsHistory();if(page==='dashboard')loadBills(true);if(page==='expenses')loadExpenses();if(page==='workers')loadWorkerList();if($('cscKendraLinkEditor'))$('cscKendraLinkEditor').classList.toggle('hidden',!admin());if(page==='csc-kendra')loadCscKendraLinks();window.scrollTo(0,0)}
+function showPage(page){const requestedPage=page;if((page==='workers'||page==='deleted-history')&&!admin())page='dashboard';try{localStorage.setItem('mjkLastAppPage',page)}catch(_){}if($('deletedHistoryMenu'))$('deletedHistoryMenu').style.display=admin()?'':'none';if($('appShell'))$('appShell').classList.toggle('mjk-id-card-fullscreen',page==='id-card');document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+page)?.classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page||b.dataset.page===requestedPage));const titles={dashboard:'Dashboard',billing:'नया बिल',bills:'बिल रिकॉर्ड','deleted-history':'Deleted Bills History',customers:'ग्राहक खोजें',workers:'Worker जोड़ें',profile:'Profile',settings:'Settings','id-card':'विद्यार्थी रिकॉर्ड व प्रबंधन',expenses:'दुकान का खर्च',receipt:'बिल / रसीद',editbill:'बिल Edit करें',payment:'भुगतान जमा करें','csc-kendra':'CSC Kendra Websites'};$('pageTitle').textContent=titles[page]||'Dashboard';if(page==='bills')loadBills();if(page==='billing'||page==='receipt')loadReceiptDesign();if(page==='deleted-history')loadDeletedBillsHistory();if(page==='dashboard')loadBills(true);if(page==='expenses')loadExpenses();if(page==='workers')loadWorkerList();if($('cscKendraLinkEditor'))$('cscKendraLinkEditor').classList.toggle('hidden',!admin());if(page==='csc-kendra')loadCscKendraLinks();window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));$('openLogin').onclick=()=>{$('email').focus();$('loginPanel').scrollIntoView({behavior:'smooth',block:'center'})};$('publicBtn').onclick=setPublic;$('brandHome').onclick=()=>{if(user&&profile){setApp();showPage('dashboard')}else setPublic()};
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;msg('loginMsg','');try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(err){console.error('MJK login failed',err.code,err.message);let m=window.mjkLang==='en'?'Login could not be completed. Please try again.':'लॉगिन नहीं हो सका। कृपया दोबारा प्रयास करें।';if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(err.code))m=window.mjkLang==='en'?'Email or password is incorrect.':'Email या Password गलत है।';else if(err.code==='auth/network-request-failed')m=window.mjkLang==='en'?'Internet connection failed.':'इंटरनेट कनेक्शन जाँचें।';else if(err.code==='auth/too-many-requests')m=window.mjkLang==='en'?'Too many attempts. Wait a while and try again.':'कई बार कोशिश हुई है। कुछ देर बाद दोबारा करें।';else if(err.code==='auth/operation-not-allowed')m='यह लॉगिन तरीका अभी उपलब्ध नहीं है। कृपया Admin से संपर्क करें।';else if(err.code==='auth/unauthorized-domain')m='इस वेबसाइट पर लॉगिन सेवा अभी सही तरह से सेट नहीं है। कृपया Admin से संपर्क करें।';msg('loginMsg',m)}finally{$('loginBtn').disabled=false}};
 $('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg('loginMsg',window.mjkLang==='en'?'Enter your email first.':'पहले Email लिखें।');try{await sendPasswordResetEmail(auth,email);msg('loginMsg',window.mjkLang==='en'?'Password reset email sent. Check Inbox and Spam.':'Password reset email भेजा गया। Inbox और Spam देखें।',true)}catch(e){msg('loginMsg',window.mjkLang==='en'?'Could not send the reset email. Check the email and try again.':'Reset email नहीं भेजा जा सका। Email जाँचकर दोबारा कोशिश करें।')}};
@@ -1478,4 +1368,5 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
 
 
 
+<script type="module" src="./id-card/index.js"></script>
 </body></html>

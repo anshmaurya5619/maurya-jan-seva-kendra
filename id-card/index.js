@@ -1,7 +1,13 @@
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const ID_CARD_FIREBASE_CONFIG = {apiKey:"AIzaSyARVksls_K3TwXGIBcltzcUYbwgh3_dhYc",authDomain:"maurya-jan-seva-kendra.firebaseapp.com",projectId:"maurya-jan-seva-kendra",storageBucket:"maurya-jan-seva-kendra.firebasestorage.app",messagingSenderId:"340620457116",appId:"1:340620457116:web:d7c2a099603500d12d2959"};
+const idCardApp = getApps().find(app => app.name === "[DEFAULT]") || initializeApp(ID_CARD_FIREBASE_CONFIG);
+const idCardAuth = getAuth(idCardApp), idCardDb = getFirestore(idCardApp);
+
 /**
  * Vidyarthi ID Studio — new, isolated frontend.
- * Student Records phase: in-memory preview only; no backend writes.
- * No legacy ID Card code, Firebase, Firestore, API calls, or persistent writes.
+ * Student Records and school design are connected to the existing authenticated Firestore workspace.
  */
 const ROOT_ID = "mjkIdCardWorkspaceMount";
 
@@ -33,7 +39,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   if (!root || root.dataset.initialized === "true") return null;
   root.dataset.initialized = "true";
   root.classList.add("mjk-id-card");
-  let records = PREVIEW_RECORDS.map(record => ({ ...record }));
+  let records = [];
+  let activeUser = null, activeProfile = null, activeSchoolId = null, backendReady = false;
   let settings = {
     labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
     schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
@@ -47,7 +54,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     primaryColor: "#203f86", accentColor: "#b45309",
     designImage: "", logoImage: "", signImage: ""
   };
-  let previewStudentId = PREVIEW_RECORDS[0]?.id || "";
+  let previewStudentId = "";
   let currentPage = 1, editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
   const pageSize = 10;
 
@@ -57,7 +64,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         <button type="button" class="mjk-id-card__back-home" data-action="go-home" aria-label="मुख्य पेज पर वापस जाएँ">← वापस</button>
         <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button>
         <div class="mjk-id-card__brand"><span class="mjk-id-card__brand-mark">ID</span><div><strong>Vidyarthi ID Studio</strong><small>Student ID Card Management</small></div></div>
-        <div class="mjk-id-card__top-actions"><span class="mjk-id-card__school-label">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-open-tab="studio">⇩ सभी PDF (<span data-count-pdf>6</span>)</button></div>
+        <div class="mjk-id-card__top-actions"><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-open-tab="studio">⇩ सभी PDF (<span data-count-pdf>6</span>)</button></div>
       </header>
       <div class="mjk-id-card__layout">
         <div class="mjk-id-card__drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
@@ -79,12 +86,12 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
           </section>
         </aside>
         <main class="mjk-id-card__main">
-          <div class="mjk-id-card__breadcrumb">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल <span>/</span> <strong>विद्यार्थी रिकॉर्ड व प्रबंधन</strong></div>
+          <div class="mjk-id-card__breadcrumb"><strong data-breadcrumb-title>विद्यार्थी रिकॉर्ड व प्रबंधन</strong></div>
           <section class="mjk-id-card__page is-active" data-id-page="records">
             <div class="mjk-id-card__page-heading"><div><h1>विद्यार्थी रिकॉर्ड व प्रबंधन</h1><p>कक्षा और रोल नंबर के अनुसार रिकॉर्ड खोजें, जोड़ें और प्रिंट करें।</p></div>
               <div class="mjk-id-card__record-actions"><button type="button" class="mjk-id-card__add-student" data-action="add-student">＋ नया विद्यार्थी</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-blue" data-open-tab="settings">▧ ID Card डिज़ाइन अपलोड</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="settings">⚙ Logo व Principal Sign</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-green" data-open-tab="studio">▦ A4 पेज (10 कार्ड) शीट</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="studio">⎙ सभी A4 प्रिंट</button></div>
             </div>
-            <div class="mjk-id-card__notice" role="status"><span>i</span> Preview Mode: यहाँ किए बदलाव केवल इस पेज की मेमोरी में रहेंगे; डेटाबेस में सेव नहीं होंगे।</div>
+            <div class="mjk-id-card__notice" role="status" data-backend-status><span>i</span> विद्यार्थी रिकॉर्ड लोड हो रहे हैं...</div>
             <section class="mjk-id-card__filter-card" aria-label="विद्यार्थी खोज और फ़िल्टर">
               <label class="mjk-id-card__search-wrap"><span>⌕</span><input type="search" data-search placeholder="नाम, रोल नंबर, पिता का नाम, मोबाइल या पता से विद्यार्थी खोजें..." autocomplete="off"></label>
               <div class="mjk-id-card__filter-row"><select data-class-filter aria-label="कक्षा फ़िल्टर"><option value="">सभी कक्षाएँ (6)</option></select><select data-sort aria-label="क्रम चुनें"><option value="class-roll">कक्षा व रोल नं. अनुसार</option><option value="roll-asc">रोल नंबर — छोटे से बड़े</option><option value="roll-desc">रोल नंबर — बड़े से छोटे</option><option value="name-asc">नाम — A से Z</option></select><select data-code-mode aria-label="QR और Barcode विकल्प"><option value="both">QR + Barcode दोनों</option><option value="qr">केवल QR Code</option><option value="barcode">केवल Barcode</option><option value="none">कोई नहीं</option></select></div>
@@ -107,7 +114,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
             <div class="mjk-settings-wrap">
               <section class="mjk-settings-panel">
                 <div class="mjk-settings-panel-head"><div><h2>ID Card डिज़ाइन, स्कूल Logo व Principal Sign सेटिंग्स</h2><p>अपना स्कूल का ID Card डिज़ाइन (PNG/JPG) अपलोड करें और सेटिंग्स कस्टमाइज़ करें।</p></div><button type="button" class="mjk-settings-reset" data-action="reset-settings">↻ डिफॉल्ट रीसेट</button></div>
-                <div class="mjk-settings-note">यहाँ चुनी गई सेटिंग्स नीचे दिए गए लाइव ID Card प्रीव्यू में तुरंत दिखाई देंगी। अभी ये बदलाव केवल इस पेज के Preview Mode में रहेंगे।</div>
+                <div class="mjk-settings-note">सेटिंग्स बदलने के बाद नीचे दिए गए सेव बटन से इन्हें आपके स्कूल के रिकॉर्ड में सुरक्षित करें।</div>
 
                 <section class="mjk-settings-language">
                   <div class="mjk-settings-section-title"><div><strong>◎ ID Card प्रिंट भाषा विकल्प</strong><p>चुनें कि ID Card के लेबल (Class, Roll No, Father Name आदि) किस भाषा में दिखें।</p></div><div class="mjk-settings-inline"><button type="button" data-settings-key="labelLanguage" data-settings-value="en">English सैंपल नाम भरें</button><button type="button" data-settings-key="labelLanguage" data-settings-value="hi">हिंदी सैंपल नाम भरें</button></div></div>
@@ -169,6 +176,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
                   </div>
                   <div class="mjk-settings-color-row"><label>मुख्य बॉर्डर रंग<input type="color" data-color-field="primaryColor" value="#203f86"></label><label>पट्टी रंग (Accent)<input type="color" data-color-field="accentColor" value="#b45309"></label><label class="mjk-settings-crop"><input type="checkbox" data-settings-toggle="cropMarks" checked> PDF पर कटिंग निशान (Crop Marks) दिखाएँ</label></div>
                 </section>
+                <div class="mjk-settings-save-row"><button type="button" class="mjk-settings-primary" data-action="save-school-settings">सेटिंग्स सेव करें</button></div>
               </section>
 
               <section class="mjk-live-preview-panel">
@@ -190,7 +198,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
       <div class="mjk-id-card__modal" data-student-modal hidden><div class="mjk-id-card__modal-backdrop" data-action="close-modal"></div>
         <section class="mjk-id-card__dialog" role="dialog" aria-modal="true" aria-labelledby="student-form-title">
-          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी भरें। अभी यह केवल Preview Mode में रहेगी।</p></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
+          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी आपके स्कूल के रिकॉर्ड में सेव होगी।</p></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
           <form data-student-form><div class="mjk-id-card__form-grid">
             <label>विद्यार्थी का नाम *<input name="name" required maxlength="90" placeholder="पूरा नाम"></label><label>कक्षा *<input name="cls" required maxlength="20" placeholder="जैसे 9-B"></label><label>रोल नंबर *<input name="roll" required maxlength="20" placeholder="रोल नंबर"></label><label>पिता का नाम<input name="father" maxlength="100" placeholder="पिता का पूरा नाम"></label><label>जन्मतिथि<input name="dob" type="date"></label><label>मोबाइल नंबर<input name="phone" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></label><label class="mjk-id-card__form-wide">विद्यार्थी का पता<textarea name="address" rows="2" maxlength="180" placeholder="पूरा पता"></textarea></label>
           </div>
@@ -471,6 +479,128 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     reader.onerror = () => showToast("फोटो पढ़ी नहीं जा सकी। दोबारा कोशिश करें।");
     reader.readAsDataURL(file);
   }
+  function backendMessage(message, error = false) {
+    const el = $("[data-backend-status]");
+    if (el) { el.textContent = message; el.dataset.error = error ? "true" : "false"; }
+    if (error) showToast(message);
+  }
+  function normalizeStudent(record) {
+    return { id: record.id, roll: record.rollNumber || "", name: record.studentName || "",
+      cls: [record.className || "", record.section || ""].filter(Boolean).join("-"),
+      father: record.fatherName || "", dob: record.dob || "", phone: record.phone || "",
+      address: record.studentAddress || "", photo: record.studentPhoto || "",
+      studentId: record.studentId || record.rollNumber || "" };
+  }
+  function studentPayload(record, creating = false) {
+    const now = serverTimestamp();
+    const payload = {
+      studentName: record.name, studentId: record.studentId || record.roll, fatherName: record.father || "",
+      motherName: "", schoolId: activeSchoolId, language: settings.labelLanguage === "en" ? "en" : "hi",
+      schoolName: settings.schoolName || "", schoolAddress: settings.schoolAddress || "",
+      schoolPhone: settings.schoolPhone || "", className: record.cls.split("-")[0] || record.cls,
+      section: record.cls.includes("-") ? record.cls.split("-").slice(1).join("-") : "",
+      rollNumber: record.roll, dob: record.dob || "", phone: record.phone || "",
+      studentAddress: record.address || "", academicYear: settings.session || "",
+      studentPhoto: record.photo || "", schoolLogo: settings.logoImage || "",
+      orientation: settings.orientation, cardTheme: settings.template === "royal" ? "purple" : settings.template === "modern" ? "blue" : "navy",
+      cardTopColor: settings.primaryColor, cardBottomColor: settings.accentColor,
+      updatedAt: now, updatedByUid: activeUser.uid, updatedByName: activeProfile.name || activeUser.email || "Admin",
+      deleted: false
+    };
+    if (creating) Object.assign(payload, {createdByUid:activeUser.uid,createdByName:activeProfile.name || activeUser.email || "Admin",createdAt:now});
+    return payload;
+  }
+  async function writeStudentHistory(id, action, details) {
+    await addDoc(collection(idCardDb, "schoolIdCards", id, "history"), {
+      action, byUid: activeUser.uid, byName: activeProfile.name || activeUser.email || "Admin",
+      at: serverTimestamp(), details: String(details || "").slice(0,250)
+    });
+  }
+  async function ensureSchoolRecord() {
+    const ref = doc(idCardDb, "schoolIdSchools", activeUser.uid);
+    const snap = await getDoc(ref);
+    if (snap.exists()) { activeSchoolId = snap.id; return snap.data(); }
+    const existing = await getDocs(query(collection(idCardDb,"schoolIdSchools"),where("createdByUid","==",activeUser.uid)));
+    if (!existing.empty) { activeSchoolId = existing.docs[0].id; return existing.docs[0].data(); }
+    if (activeProfile.role !== "admin") throw new Error("NO_SCHOOL");
+    activeSchoolId = activeUser.uid;
+    const emptyMap = {schoolName:"",schoolAddress:"",studentName:"",studentId:"",fatherName:"",motherName:"",className:"",section:"",rollNumber:"",dob:"",schoolPhone:"",phone:"",academicYear:"",studentPhoto:"",schoolLogo:""};
+    const now = serverTimestamp();
+    await setDoc(ref,{name:settings.schoolName,schoolAddress:settings.schoolAddress,schoolPhone:settings.schoolPhone,
+      cardTemplateLandscape:"",cardTemplatePortrait:"",templateMappingLandscape:emptyMap,templateMappingPortrait:emptyMap,
+      idCardDesigner:{name:settings.schoolName,address:settings.schoolAddress,phone:settings.schoolPhone,logo:"",signature:"",orientation:"portrait",language:"auto",code:"both",theme:"navy",primary:settings.primaryColor,accent:settings.accentColor,text:settings.studentText,font:"medium",bold:false,templateMode:"classic",academicYear:settings.session,principalName:settings.principalName,principalTitle:settings.signLabel},
+      createdByUid:activeUser.uid,createdByName:activeProfile.name || activeUser.email || "Admin",createdAt:now,updatedAt:now,updatedByUid:activeUser.uid,updatedByName:activeProfile.name || activeUser.email || "Admin"});
+    return {};
+  }
+  async function loadBackendData() {
+    try {
+      if (!activeUser) throw new Error("NO_AUTH");
+      const profileSnap = await getDoc(doc(idCardDb,"users",activeUser.uid));
+      if (!profileSnap.exists() || profileSnap.data().status !== "active" || !["admin","worker"].includes(profileSnap.data().role)) throw new Error("NO_PROFILE");
+      activeProfile = profileSnap.data();
+      const school = await ensureSchoolRecord();
+      if (school.idCardDesigner) {
+        const d = school.idCardDesigner;
+        Object.assign(settings,{schoolName:d.name || settings.schoolName,schoolAddress:d.address || "",schoolPhone:d.phone || "",
+          logoImage:d.logo || "",signImage:d.signature || "",orientation:d.orientation || "portrait",
+          labelLanguage:d.language === "en" ? "en" : "auto",qrMode:d.code || "both",
+          primaryColor:d.primary || settings.primaryColor,accentColor:d.accent || settings.accentColor,
+          studentText:d.text || settings.studentText,template:d.templateMode === "modern" ? "modern" : d.templateMode === "simple" ? "classic" : d.templateMode === "uploaded" ? "royal" : "classic",
+          session:d.academicYear || settings.session,principalName:d.principalName || "",signLabel:d.principalTitle || ""});
+      }
+      const q = query(collection(idCardDb,"schoolIdCards"),where("schoolId","==",activeSchoolId),where("deleted","==",false));
+      const result = await getDocs(q);
+      records = result.docs.map(item => normalizeStudent({...item.data(),id:item.id}));
+      if (!previewStudentId || !records.some(item => item.id === previewStudentId)) previewStudentId = records[0]?.id || "";
+      backendReady = true;
+      backendMessage("सेव किए गए विद्यार्थी रिकॉर्ड लोड हो गए।");
+      renderRecords(); renderLiveCard();
+    } catch (error) {
+      console.error("ID Card data load failed",error);
+      backendReady = false;
+      records = [];
+      backendMessage(error.message === "NO_AUTH" || error.message === "NO_PROFILE" ? "आपका लॉगिन सत्यापित नहीं हो सका। कृपया दोबारा लॉगिन करें।" : error.message === "NO_SCHOOL" ? "आपके खाते से कोई स्कूल जुड़ा नहीं है। Admin से स्कूल जोड़ने के लिए कहें।" : "विद्यार्थी रिकॉर्ड लोड नहीं हो सके। इंटरनेट जाँचकर फिर से प्रयास करें।",true);
+      renderRecords();
+    }
+  }
+  async function saveSchoolSettings() {
+    if (!backendReady || !activeUser || !activeSchoolId) return backendMessage("पहले लॉगिन और स्कूल रिकॉर्ड लोड होने दें।",true);
+    try {
+      const ref = doc(idCardDb,"schoolIdSchools",activeSchoolId);
+      const d = {name:settings.schoolName || "",schoolAddress:settings.schoolAddress || "",schoolPhone:settings.schoolPhone || "",
+        cardTemplateLandscape:"",cardTemplatePortrait:"",templateMappingLandscape:{},templateMappingPortrait:{},
+        idCardDesigner:{name:settings.schoolName || "",address:settings.schoolAddress || "",phone:settings.schoolPhone || "",
+          logo:settings.logoImage || "",signature:settings.signImage || "",orientation:settings.orientation,
+          language:settings.labelLanguage === "en" ? "en" : "auto",code:settings.qrMode || "both",
+          theme:"custom",primary:settings.primaryColor,accent:settings.accentColor,text:settings.studentText,
+          font:"medium",bold:!!settings.extraBold,templateMode:settings.template === "modern" ? "modern" : settings.template === "royal" ? "uploaded" : "classic",
+          academicYear:settings.session || "",principalName:settings.principalName || "",principalTitle:settings.signLabel || "",
+          extraBold:!!settings.extraBold,multiColor:!!settings.multiColor,wordColors:{}},
+        updatedAt:serverTimestamp(),updatedByUid:activeUser.uid,updatedByName:activeProfile.name || activeUser.email || "Admin"};
+      // Preserve existing required mapping objects and card template fields.
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        const old = snap.data();
+        d.cardTemplateLandscape = old.cardTemplateLandscape || ""; d.cardTemplatePortrait = old.cardTemplatePortrait || "";
+        d.templateMappingLandscape = old.templateMappingLandscape || {}; d.templateMappingPortrait = old.templateMappingPortrait || {};
+        if (settings.designImage) {
+          if (settings.designImage.length >= 350000) throw new Error("DESIGN_TOO_LARGE");
+          if (settings.orientation === "landscape") d.cardTemplateLandscape = settings.designImage;
+          else d.cardTemplatePortrait = settings.designImage;
+        }
+        await updateDoc(ref,d);
+        await addDoc(collection(idCardDb,"schoolIdSchools",activeSchoolId,"history"),{
+          action:"updated",byUid:activeUser.uid,byName:activeProfile.name || activeUser.email || "Admin",
+          at:serverTimestamp(),details:"ID Card डिज़ाइन और स्कूल सेटिंग्स अपडेट की गईं",
+          schoolName:d.name,schoolAddress:d.schoolAddress,schoolPhone:d.schoolPhone
+        });
+      } else throw new Error("SCHOOL_MISSING");
+      backendMessage("स्कूल और ID Card डिज़ाइन सेव हो गया।");
+    } catch (error) {
+      console.error("ID Card settings save failed",error);
+      backendMessage(error.message === "DESIGN_TOO_LARGE" ? "अपलोड किया गया कार्ड डिज़ाइन बहुत बड़ा है। छोटी इमेज चुनें।" : "डिज़ाइन सेव नहीं हो सका। कृपया जानकारी जाँचकर दोबारा प्रयास करें।",true);
+    }
+  }
   function handleFormSubmit(event) {
     event.preventDefault();
     const data = new FormData(form);
@@ -490,12 +620,32 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       address: String(data.get("address") || "").trim(),
       photo: formPhoto
     };
-    if (wasEditing) records = records.map(item => item.id === editingId ? record : item);
-    else records.push(record);
-    closeStudentForm();
-    currentPage = Math.max(1, Math.ceil(filteredRecords().length / pageSize));
-    renderRecords();
-    showToast(wasEditing ? "विद्यार्थी की जानकारी अपडेट हुई (Preview)।" : "विद्यार्थी जोड़ा गया (Preview)।");
+    if (!backendReady || !activeUser || !activeSchoolId) {
+      $("[data-form-error]").textContent = "विद्यार्थी सेव नहीं हो सका। लॉगिन और इंटरनेट जाँचकर फिर प्रयास करें।";
+      return;
+    }
+    const submitButton = form.querySelector('[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+    (async () => {
+      try {
+        if (record.photo.length > 390000) throw new Error("PHOTO_TOO_LARGE");
+        if (wasEditing) {
+          await updateDoc(doc(idCardDb,"schoolIdCards",editingId),studentPayload(record,false));
+          await writeStudentHistory(editingId,"updated",record.name + " की जानकारी अपडेट की गई");
+          records = records.map(item => item.id === editingId ? record : item);
+        } else {
+          const ref = doc(collection(idCardDb,"schoolIdCards"));
+          await setDoc(ref,studentPayload(record,true));
+          await writeStudentHistory(ref.id,"created",record.name + " का रिकॉर्ड बनाया गया");
+          record.id = ref.id; records.push(record);
+        }
+        closeStudentForm(); currentPage = Math.max(1,Math.ceil(filteredRecords().length/pageSize));
+        renderRecords(); renderLiveCard(); backendMessage(wasEditing ? "विद्यार्थी की जानकारी सेव हो गई।" : "नया विद्यार्थी सेव हो गया।");
+      } catch(error) {
+        console.error("Student save failed",error);
+        $("[data-form-error]").textContent = error.message === "PHOTO_TOO_LARGE" ? "फोटो का आकार बहुत बड़ा है। छोटी फोटो चुनें।" : "जानकारी सेव नहीं हो सकी। कृपया दोबारा प्रयास करें।";
+      } finally { if (submitButton) submitButton.disabled = false; }
+    })();
   }
   function openPhotoPicker(id, mode) {
     selectedPhotoTarget = id;
@@ -506,10 +656,16 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   function handlePhotoChange(event) {
     const file = event.target.files?.[0];
     if (!file) return;
-    readPhoto(file, dataUrl => {
-      records = records.map(record => record.id === selectedPhotoTarget ? { ...record, photo: dataUrl } : record);
-      renderRecords();
-      showToast("विद्यार्थी की फोटो जोड़ी गई (Preview)।");
+    readPhoto(file, async dataUrl => {
+      if (!backendReady || !activeUser) return backendMessage("फोटो सेव करने के लिए पहले लॉगिन करें।",true);
+      if (dataUrl.length > 390000) return backendMessage("फोटो का आकार बड़ा है। छोटी फोटो चुनें।",true);
+      const record = records.find(item => item.id === selectedPhotoTarget);
+      if (!record) return;
+      try {
+        await updateDoc(doc(idCardDb,"schoolIdCards",selectedPhotoTarget),{studentPhoto:dataUrl,updatedAt:serverTimestamp(),updatedByUid:activeUser.uid,updatedByName:activeProfile.name || activeUser.email || "Admin"});
+        records = records.map(item => item.id === selectedPhotoTarget ? {...item,photo:dataUrl} : item);
+        renderRecords(); renderLiveCard(); backendMessage("विद्यार्थी की फोटो सेव हो गई।");
+      } catch(error) { console.error("Student photo save failed",error); backendMessage("फोटो सेव नहीं हो सकी। कृपया छोटी फोटो चुनकर फिर प्रयास करें।",true); }
     });
   }
   function printOrDownloadStudent(id, mode) {
@@ -526,6 +682,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (button.dataset.idTab) return openTab(button.dataset.idTab);
     if (button.dataset.openTab) return openTab(button.dataset.openTab);
     const action = button.dataset.action, id = button.dataset.id;
+    if (action === "save-school-settings") { saveSchoolSettings(); return; }
     if (button.dataset.settingsKey) {
       const key = button.dataset.settingsKey, value = button.dataset.settingsValue;
       settings[key] = value;
@@ -550,10 +707,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if (record) openStudentForm(record);
     } else if (action === "delete-student") {
       const record = records.find(item => item.id === id);
-      if (record && window.confirm(record.name + " का Preview रिकॉर्ड हटाएँ?")) {
-        records = records.filter(item => item.id !== id);
-        renderRecords();
-        showToast("Preview रिकॉर्ड हटाया गया। डेटाबेस से कुछ नहीं हटाया गया।");
+      if (record && window.confirm(record.name + " का रिकॉर्ड हटाएँ?")) {
+        if (!backendReady) return backendMessage("रिकॉर्ड हटाने के लिए पहले डेटा लोड होना जरूरी है।",true);
+        (async () => { try {
+          await updateDoc(doc(idCardDb,"schoolIdCards",id),{deleted:true,deletedAt:serverTimestamp(),deletedByUid:activeUser.uid,deletedByName:activeProfile.name || activeUser.email || "Admin",updatedAt:serverTimestamp(),updatedByUid:activeUser.uid,updatedByName:activeProfile.name || activeUser.email || "Admin"});
+          await writeStudentHistory(id,"deleted",record.name + " का रिकॉर्ड हटाया गया");
+          records=records.filter(item=>item.id!==id);renderRecords();backendMessage("विद्यार्थी का रिकॉर्ड हटाया गया।");
+        } catch(error){console.error("Student delete failed",error);backendMessage("रिकॉर्ड हटाया नहीं जा सका। कृपया दोबारा प्रयास करें।",true);} })();
       }
     } else if (action === "camera-photo") openPhotoPicker(id, "camera");
     else if (action === "upload-photo") openPhotoPicker(id, "upload");
@@ -627,10 +787,29 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
   renderRecords();
   renderLiveCard();
+  let unsubscribeAuth = () => {};
+  unsubscribeAuth = onAuthStateChanged(idCardAuth, user => {
+    activeUser = user || null;
+    activeProfile = null;
+    activeSchoolId = null;
+    backendReady = false;
+    records = [];
+    if (activeUser) {
+      backendMessage("आपका लॉगिन जाँचा जा रहा है...");
+      loadBackendData();
+    } else {
+      backendMessage("विद्यार्थी रिकॉर्ड देखने के लिए वेबसाइट में लॉगिन करें।", true);
+      renderRecords();
+    }
+  }, error => {
+    console.error("ID Card authentication state failed", error);
+    backendMessage("लॉगिन की जानकारी नहीं मिल सकी। पेज रीफ्रेश करके फिर प्रयास करें।", true);
+  });
   return {
     root, openTab,
     destroy() {
       clearTimeout(toastTimer);
+      unsubscribeAuth();
       window.removeEventListener("click", handleClick, true);
       window.removeEventListener("input", delegatedInputHandler, true);
       window.removeEventListener("change", delegatedChangeHandler, true);

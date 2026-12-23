@@ -434,3 +434,14 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
   background:var(--live-primary);border-top:3px solid var(--live-accent);
   border-radius:0 0 8px 8px;
 }
+
+/* Keep the workspace return control obvious and touch-friendly on phones. */
+.mjk-id-card .mjk-id-card__back-home{
+  min-height:42px!important;min-width:88px!important;padding:10px 16px!important;
+  border:1px solid #b45309!important;border-radius:10px!important;
+  background:#fff3d6!important;color:#713f12!important;font-weight:800!important;
+  box-shadow:0 2px 8px #17243b18!important;
+}
+.mjk-id-card .mjk-id-card__back-home:active{transform:translateY(1px);background:#fde4a8!important}
+.mjk-id-card [data-backend-status][data-error="true"]{color:#9f1239;background:#fff1f2;border-color:#fecdd3}
+.mjk-id-card [data-backend-status][data-error="false"]{color:#075e4b}

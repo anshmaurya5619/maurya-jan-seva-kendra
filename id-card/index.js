@@ -34,6 +34,20 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.dataset.initialized = "true";
   root.classList.add("mjk-id-card");
   let records = PREVIEW_RECORDS.map(record => ({ ...record }));
+  let settings = {
+    labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
+    schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
+    schoolAddress: "सिविल लाइन्स, मुख्य मार्ग, जयपुर - 302006",
+    schoolPhone: "+91 98290-11223", session: "2026-27",
+    principalName: "डॉ. आर. के. शर्मा", signLabel: "प्रधानाचार्य हस्ताक्षर",
+    schoolFont: 100, detailsFont: 100, wordTheme: "classic", frameTheme: "royal",
+    extraBold: false, multiColor: false, cropMarks: true,
+    schoolText: "#ffffff", studentText: "#17243b", classText: "#203f86",
+    labelText: "#53647d", detailText: "#17243b", fatherText: "#17243b",
+    primaryColor: "#203f86", accentColor: "#b45309",
+    designImage: "", logoImage: "", signImage: ""
+  };
+  let previewStudentId = PREVIEW_RECORDS[0]?.id || "";
   let currentPage = 1, editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
   const pageSize = 10;
 
@@ -88,7 +102,89 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
           <section class="mjk-id-card__page" data-id-page="studio"><div class="mjk-id-card__page-heading"><div><h1>ID Card स्टूडियो व A4 प्रिंट</h1><p>Portrait / Landscape कार्ड और 10 कार्ड वाली A4 शीट।</p></div></div><div class="mjk-id-card__placeholder"><h2>ID Card Studio</h2><p data-studio-message>अगले चरण में कार्ड डिज़ाइन, लाइव प्रीव्यू और A4 प्रिंटिंग बनेगी।</p></div></section>
           <section class="mjk-id-card__page" data-id-page="history"><div class="mjk-id-card__page-heading"><div><h1>अलग-अलग स्कूल का ID Card इतिहास</h1><p>स्कूल के अनुसार पुराने प्रिंट और बदलाव का इतिहास।</p></div></div><div class="mjk-id-card__placeholder"><h2>History Log</h2><p>यह स्क्रीन अलग चरण में बनेगी।</p></div></section>
           <section class="mjk-id-card__page" data-id-page="backup"><div class="mjk-id-card__page-heading"><div><h1>Excel एक्सपोर्ट व बैकअप</h1><p>रिकॉर्ड एक्सपोर्ट और बैकअप प्रबंधन।</p></div></div><div class="mjk-id-card__placeholder"><h2>Excel व Backup</h2><p>यह स्क्रीन अलग चरण में बनेगी।</p></div></section>
-          <section class="mjk-id-card__page" data-id-page="settings"><div class="mjk-id-card__page-heading"><div><h1>ID Card डिज़ाइन, स्कूल Logo व Principal Sign</h1><p>स्कूल की पहचान, कार्ड टेम्पलेट और प्रिंट सेटिंग।</p></div></div><div class="mjk-id-card__placeholder"><h2>Design & School Settings</h2><p>यह स्क्रीन अलग चरण में बनेगी।</p></div></section>
+          <section class="mjk-id-card__page" data-id-page="settings">
+            <div class="mjk-id-card__page-heading"><div><h1>ID Card डिज़ाइन, स्कूल Logo व Principal Sign</h1><p>अपना कस्टम ID Card डिज़ाइन अपलोड करें, स्कूल Logo, Principal Sign और भाषा कस्टमाइज़ करें।</p></div></div>
+            <div class="mjk-settings-wrap">
+              <section class="mjk-settings-panel">
+                <div class="mjk-settings-panel-head"><div><h2>ID Card डिज़ाइन, स्कूल Logo व Principal Sign सेटिंग्स</h2><p>अपना स्कूल का ID Card डिज़ाइन (PNG/JPG) अपलोड करें और सेटिंग्स कस्टमाइज़ करें।</p></div><button type="button" class="mjk-settings-reset" data-action="reset-settings">↻ डिफॉल्ट रीसेट</button></div>
+                <div class="mjk-settings-note">यहाँ चुनी गई सेटिंग्स नीचे दिए गए लाइव ID Card प्रीव्यू में तुरंत दिखाई देंगी। अभी ये बदलाव केवल इस पेज के Preview Mode में रहेंगे।</div>
+
+                <section class="mjk-settings-language">
+                  <div class="mjk-settings-section-title"><div><strong>◎ ID Card प्रिंट भाषा विकल्प</strong><p>चुनें कि ID Card के लेबल (Class, Roll No, Father Name आदि) किस भाषा में दिखें।</p></div><div class="mjk-settings-inline"><button type="button" data-settings-key="labelLanguage" data-settings-value="en">English सैंपल नाम भरें</button><button type="button" data-settings-key="labelLanguage" data-settings-value="hi">हिंदी सैंपल नाम भरें</button></div></div>
+                  <div class="mjk-settings-segments"><button type="button" data-settings-key="labelLanguage" data-settings-value="auto" class="is-selected">वेबसाइट भाषा के अनुसार (Auto)</button><button type="button" data-settings-key="labelLanguage" data-settings-value="hi">हमेशा हिंदी (Hindi Card)</button><button type="button" data-settings-key="labelLanguage" data-settings-value="en">हमेशा English (English Card)</button></div>
+                </section>
+
+                <section class="mjk-settings-design">
+                  <div class="mjk-settings-section-title"><div><h3>01. कस्टम ID Card डिज़ाइन अपलोड करें</h3><p>CorelDRAW, Photoshop या Canva में बना Portrait (54×85.6 mm) कार्ड टेम्पलेट अपलोड करें।</p></div><label class="mjk-settings-primary">▧ ID Card डिज़ाइन अपलोड करें<input type="file" accept="image/png,image/jpeg" data-settings-file="design" hidden></label></div>
+                  <div class="mjk-settings-label">या प्री-बिल्ट कार्ड डिज़ाइन स्टाइल चुनें:</div>
+                  <div class="mjk-settings-templates"><button type="button" data-settings-key="template" data-settings-value="classic" class="is-selected">क्लासिक क्लीन डिज़ाइन</button><button type="button" data-settings-key="template" data-settings-value="modern">मॉडर्न ब्लू + गोल्ड पट्टी</button><button type="button" data-settings-key="template" data-settings-value="royal">रॉयल बॉर्डर फ्रेम</button></div>
+                  <div class="mjk-settings-asset-state" data-design-state>कोई कस्टम डिज़ाइन अपलोड नहीं है। चुना गया टेम्पलेट लाइव प्रीव्यू में दिखेगा।</div>
+                </section>
+
+                <div class="mjk-settings-assets">
+                  <section class="mjk-settings-asset">
+                    <h3>02. स्कूल का आधिकारिक Logo</h3>
+                    <div class="mjk-settings-upload-row"><div class="mjk-settings-logo-preview" data-logo-preview>LOGO</div><div><p>PNG या JPG (1:1 चौकोर Logo)</p><label class="mjk-settings-primary mjk-settings-small">↑ Logo अपलोड करें<input type="file" accept="image/png,image/jpeg" data-settings-file="logo" hidden></label><button type="button" class="mjk-settings-text-btn" data-action="clear-logo">Logo हटाएँ</button></div></div>
+                  </section>
+                  <section class="mjk-settings-asset">
+                    <h3>03. प्रधानाचार्य का हस्ताक्षर (Principal Sign)</h3>
+                    <div class="mjk-settings-upload-row"><div class="mjk-settings-sign-preview" data-sign-preview>कोई साइन अपलोड नहीं</div><div><p>सफेद कागज पर साइन की फोटो या PNG अपलोड करें।</p><label class="mjk-settings-primary mjk-settings-small">↑ Sign अपलोड करें<input type="file" accept="image/png,image/jpeg" data-settings-file="sign" hidden></label><button type="button" class="mjk-settings-text-btn" data-action="clear-sign">Sign हटाएँ</button></div></div>
+                  </section>
+                </div>
+
+                <div class="mjk-settings-two-col">
+                  <label class="mjk-settings-field">ID Card का आकार (Orientation)<span class="mjk-settings-segments"><button type="button" data-settings-key="orientation" data-settings-value="portrait" class="is-selected">Portrait (खड़ा कार्ड)</button><button type="button" data-settings-key="orientation" data-settings-value="landscape">Landscape (आड़ा कार्ड)</button></span></label>
+                  <label class="mjk-settings-field">QR Code और Barcode विकल्प<select data-school-field="qrMode"><option value="both">QR Code और Barcode दोनों लगाएँ</option><option value="qr">केवल QR Code</option><option value="barcode">केवल Barcode</option><option value="none">कोई Code नहीं</option></select></label>
+                </div>
+
+                <div class="mjk-settings-form">
+                  <label class="mjk-settings-field mjk-settings-wide">स्कूल / संस्थान का नाम<input type="text" maxlength="100" data-school-field="schoolName" value="आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल"></label>
+                  <label class="mjk-settings-field mjk-settings-wide">स्कूल का पता<input type="text" maxlength="160" data-school-field="schoolAddress" value="सिविल लाइन्स, मुख्य मार्ग, जयपुर - 302006"></label>
+                  <label class="mjk-settings-field">स्कूल संपर्क नंबर<input type="text" maxlength="24" data-school-field="schoolPhone" value="+91 98290-11223"></label>
+                  <label class="mjk-settings-field">शैक्षणिक सत्र<input type="text" maxlength="20" data-school-field="session" value="2026-27"></label>
+                  <label class="mjk-settings-field">प्रधानाचार्य का नाम (वैकल्पिक)<input type="text" maxlength="80" data-school-field="principalName" value="डॉ. आर. के. शर्मा"></label>
+                  <label class="mjk-settings-field">हस्ताक्षर पदनाम<input type="text" maxlength="50" data-school-field="signLabel" value="प्रधानाचार्य हस्ताक्षर"></label>
+                </div>
+
+                <section class="mjk-settings-typography">
+                  <div class="mjk-settings-section-title"><div><h3>04. फ़ॉन्ट छोटा-बड़ा करें व शब्दों को रंगीन करें</h3><p>ID Card के अक्षरों का साइज़ घटाएँ-बढ़ाएँ और नाम, कक्षा व विवरण के शब्दों को रंगीन बनाएँ।</p></div><button type="button" class="mjk-settings-reset" data-action="reset-fonts">↻ फ़ॉन्ट व रंग रीसेट</button></div>
+                  <div class="mjk-settings-two-col">
+                    <div class="mjk-font-control"><div><strong>स्कूल नाम फ़ॉन्ट साइज़</strong><b data-font-value="school">100%</b></div><div class="mjk-font-steps"><button type="button" data-font-step="school:-10">− A−</button><button type="button" data-font-preset="school:80">XS</button><button type="button" data-font-preset="school:90">SM</button><button type="button" data-font-preset="school:100">MD</button><button type="button" data-font-preset="school:110">LG</button><button type="button" data-font-preset="school:120">XL</button><button type="button" data-font-step="school:10">A+ ＋</button></div></div>
+                    <div class="mjk-font-control"><div><strong>विद्यार्थी नाम व विवरण फ़ॉन्ट</strong><b data-font-value="details">100%</b></div><div class="mjk-font-steps"><button type="button" data-font-step="details:-10">− A−</button><button type="button" data-font-preset="details:80">XS</button><button type="button" data-font-preset="details:90">SM</button><button type="button" data-font-preset="details:100">MD</button><button type="button" data-font-preset="details:110">LG</button><button type="button" data-font-preset="details:120">XL</button><button type="button" data-font-step="details:10">A+ ＋</button></div></div>
+                  </div>
+                  <div class="mjk-settings-label">◎ 1-Click रंगीन शब्द स्टाइल (Colorful Word Themes)</div>
+                  <div class="mjk-settings-theme-presets">
+                    <button type="button" data-settings-key="wordTheme" data-settings-value="classic" class="is-selected">क्लासिक साफ शब्द</button><button type="button" data-settings-key="wordTheme" data-settings-value="rainbow">🌈 रेनबो मल्टी-कलर शब्द</button><button type="button" data-settings-key="wordTheme" data-settings-value="royal">🟦 रॉयल ब्लू व गोल्डन</button><button type="button" data-settings-key="wordTheme" data-settings-value="maroon">🟥 मरून व नेवी शब्द</button><button type="button" data-settings-key="wordTheme" data-settings-value="emerald">🟩 एमराल्ड व केसरिया</button><button type="button" data-settings-key="wordTheme" data-settings-value="magenta">🟪 मैजेंटा व इंडिगो</button>
+                  </div>
+                  <div class="mjk-settings-checks"><label><input type="checkbox" data-settings-toggle="extraBold"> मोटे अक्षर (Extra Bold)</label><label><input type="checkbox" data-settings-toggle="multiColor"> हर पंक्ति अलग रंग (Multi-Color)</label></div>
+                  <div class="mjk-settings-custom-colors"><strong>अलग-अलग शब्दों का मनपसंद रंग चुनें (Custom Word Colors):</strong>
+                    <label><input type="color" data-color-field="schoolText" value="#ffffff"> स्कूल नाम का रंग</label><label><input type="color" data-color-field="studentText" value="#17243b"> विद्यार्थी नाम का रंग</label><label><input type="color" data-color-field="classText" value="#203f86"> कक्षा व रोल नं. रंग</label><label><input type="color" data-color-field="labelText" value="#53647d"> लेबल शब्द रंग</label><label><input type="color" data-color-field="detailText" value="#17243b"> विवरण/नाम रंग</label><label><input type="color" data-color-field="fatherText" value="#17243b"> विद्यार्थी पता रंग</label>
+                  </div>
+                </section>
+
+                <section class="mjk-settings-frame">
+                  <div class="mjk-settings-label">कार्ड बॉर्डर का रंग थीम चुनें</div>
+                  <div class="mjk-settings-theme-presets">
+                    <button type="button" data-settings-key="frameTheme" data-settings-value="royal" class="is-selected">🟦 रॉयल नीली</button><button type="button" data-settings-key="frameTheme" data-settings-value="maroon">🟥 गहरा मरून</button><button type="button" data-settings-key="frameTheme" data-settings-value="emerald">🟩 एमराल्ड ग्रीन</button><button type="button" data-settings-key="frameTheme" data-settings-value="slate">⬛ स्लेट चारकोल</button><button type="button" data-settings-key="frameTheme" data-settings-value="teal">🟩 ऑक्सफोर्ड टील</button>
+                  </div>
+                  <div class="mjk-settings-color-row"><label>मुख्य बॉर्डर रंग<input type="color" data-color-field="primaryColor" value="#203f86"></label><label>पट्टी रंग (Accent)<input type="color" data-color-field="accentColor" value="#b45309"></label><label class="mjk-settings-crop"><input type="checkbox" data-settings-toggle="cropMarks" checked> PDF पर कटिंग निशान (Crop Marks) दिखाएँ</label></div>
+                </section>
+              </section>
+
+              <section class="mjk-live-preview-panel">
+                <div class="mjk-settings-section-title"><div><h2>लाइव ID कार्ड प्रीव्यू</h2><p>सेटिंग्स बदलते ही नीचे कार्ड का नमूना अपडेट होगा।</p></div><label class="mjk-preview-student-select">विद्यार्थी चुनें<select data-preview-student></select></label></div>
+                <div class="mjk-live-preview-stage">
+                  <article class="mjk-live-card" data-live-card data-orientation="portrait" data-template="classic">
+                    <header class="mjk-live-card__header"><div class="mjk-live-card__school-row"><div class="mjk-live-card__logo" data-live-logo>MJ</div><div class="mjk-live-card__school-copy"><strong data-live-school>आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</strong><small data-live-session>शैक्षणिक सत्र : 2026-27</small></div></div><div class="mjk-live-card__band" data-live-band>विद्यार्थी पहचान पत्र</div></header>
+                    <div class="mjk-live-card__body"><div class="mjk-live-card__photo" data-live-photo>र व</div><strong class="mjk-live-card__student" data-live-name>रोहन वर्मा</strong><span class="mjk-live-card__class" data-live-class>कक्षा : 9-B · रोल नं. : 201</span>
+                      <div class="mjk-live-card__details"><div><span data-label-father>पिता का नाम:</span><b data-live-father>श्री सुरेश कुमार वर्मा</b></div><div><span data-label-dob>जन्मतिथि:</span><b data-live-dob>19/01/2013</b></div><div><span data-label-phone>मोबाइल:</span><b data-live-phone>9414078921</b></div><div><span data-label-address>पता:</span><b data-live-address>मानसरोवर कॉलोनी</b></div></div>
+                      <div class="mjk-live-card__codes"><div class="mjk-live-card__qr" data-live-qr aria-label="QR sample"><i></i></div><div class="mjk-live-card__barcode" data-live-barcode><i></i><small>201 · 9-B</small></div><div class="mjk-live-card__sign"><img data-live-sign alt="Principal sign" hidden><span data-live-principal>डॉ. आर. के. शर्मा</span><small data-live-sign-label>प्रधानाचार्य हस्ताक्षर</small></div></div>
+                    </div><footer class="mjk-live-card__footer"><span data-live-phone-footer>+91 98290-11223</span><span data-live-address-footer>जयपुर</span></footer>
+                  </article>
+                </div>
+              </section>
+            </div>
+          </section>
         </main>
       </div>
 
@@ -140,6 +236,134 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     pages.forEach(page => page.classList.toggle("is-active", page.dataset.idPage === id));
     if (breadcrumb) breadcrumb.textContent = labels[id];
     root.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function renderLiveCard() {
+    const record = records.find(item => item.id === previewStudentId) || records[0] || null;
+    const card = $("[data-live-card]");
+    if (!card) return;
+    card.dataset.orientation = settings.orientation;
+    card.dataset.template = settings.template;
+    card.dataset.frame = settings.frameTheme;
+    card.style.setProperty("--live-primary", settings.primaryColor);
+    card.style.setProperty("--live-accent", settings.accentColor);
+    card.style.setProperty("--live-school-font", (settings.schoolFont / 100) + "em");
+    card.style.setProperty("--live-detail-font", (settings.detailsFont / 100) + "em");
+    card.style.setProperty("--live-school-text", settings.schoolText);
+    card.style.setProperty("--live-student-text", settings.studentText);
+    card.style.setProperty("--live-class-text", settings.classText);
+    card.style.setProperty("--live-label-text", settings.labelText);
+    card.style.setProperty("--live-detail-text", settings.detailText);
+    card.style.setProperty("--live-father-text", settings.fatherText);
+    card.classList.toggle("is-extra-bold", settings.extraBold);
+    card.classList.toggle("is-multicolor", settings.multiColor);
+    card.classList.toggle("has-crop-marks", settings.cropMarks);
+    const school = $("[data-live-school]");
+    if (school) school.textContent = settings.schoolName || "स्कूल का नाम";
+    $("[data-live-session]").textContent = "शैक्षणिक सत्र : " + (settings.session || "—");
+    $("[data-live-principal]").textContent = settings.principalName || "";
+    $("[data-live-sign-label]").textContent = settings.signLabel || "";
+    $("[data-live-phone-footer]").textContent = settings.schoolPhone || "";
+    $("[data-live-address-footer]").textContent = settings.schoolAddress || "";
+    if (record) {
+      $("[data-live-name]").textContent = record.name;
+      $("[data-live-class]").textContent = "कक्षा : " + record.cls + " · रोल नं. : " + record.roll;
+      $("[data-live-father]").textContent = record.father || "—";
+      $("[data-live-dob]").textContent = formatDate(record.dob);
+      $("[data-live-phone]").textContent = record.phone || "—";
+      $("[data-live-address]").textContent = record.address || "—";
+      const photo = $("[data-live-photo]");
+      photo.innerHTML = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : escapeHtml(initials(record.name));
+      $("[data-live-barcode] small").textContent = record.roll + " · " + record.cls;
+    } else {
+      $("[data-live-name]").textContent = "विद्यार्थी का नाम";
+      $("[data-live-class]").textContent = "कक्षा : — · रोल नं. : —";
+      $("[data-live-father]").textContent = "—"; $("[data-live-dob]").textContent = "—";
+      $("[data-live-phone]").textContent = "—"; $("[data-live-address]").textContent = "—";
+    }
+    const logo = $("[data-live-logo]");
+    logo.innerHTML = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="School logo">' : "MJ";
+    const sign = $("[data-live-sign]");
+    sign.hidden = !settings.signImage;
+    sign.src = settings.signImage || "";
+    $("[data-live-principal]").hidden = Boolean(settings.signImage);
+    const design = $("[data-design-state]");
+    if (design) design.textContent = settings.designImage ? "कस्टम ID Card डिज़ाइन अपलोड है। प्रीव्यू में कस्टम फ़ाइल की उपलब्धता दिखाई जा रही है।" : "कोई कस्टम डिज़ाइन अपलोड नहीं है। चुना गया टेम्पलेट लाइव प्रीव्यू में दिखेगा।";
+    card.style.backgroundImage = settings.designImage ? 'linear-gradient(#ffffffd9,#ffffffd9),url("' + settings.designImage + '")' : "";
+    const qr = $("[data-live-qr]"), barcode = $("[data-live-barcode]");
+    qr.hidden = settings.qrMode === "barcode" || settings.qrMode === "none";
+    barcode.hidden = settings.qrMode === "qr" || settings.qrMode === "none";
+    if (settings.qrMode === "none") $("[data-live-qr]").parentElement.classList.add("is-no-code");
+    else $("[data-live-qr]").parentElement.classList.remove("is-no-code");
+    const labelMap = settings.labelLanguage === "en"
+      ? ["Father Name:", "Date of Birth:", "Mobile:", "Address:"]
+      : ["पिता का नाम:", "जन्मतिथि:", "मोबाइल:", "पता:"];
+    ["father","dob","phone","address"].forEach((key,index) => {
+      const el = $("[data-label-" + key + "]");
+      if (el) el.textContent = labelMap[index];
+    });
+    const logoPreview = $("[data-logo-preview]");
+    if (logoPreview) logoPreview.innerHTML = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="Logo preview">' : "LOGO";
+    const signPreview = $("[data-sign-preview]");
+    if (signPreview) signPreview.innerHTML = settings.signImage ? '<img src="' + escapeHtml(settings.signImage) + '" alt="Sign preview">' : "कोई साइन अपलोड नहीं";
+    $("[data-settings-key]").forEach(button => {
+      button.classList.toggle("is-selected", settings[button.dataset.settingsKey] === button.dataset.settingsValue);
+    });
+    $("[data-font-value]").forEach(el => el.textContent = (el.dataset.fontValue === "school" ? settings.schoolFont : settings.detailsFont) + "%");
+    $("[data-settings-toggle]").forEach(input => input.checked = Boolean(settings[input.dataset.settingsToggle]));
+    $("[data-color-field]").forEach(input => input.value = settings[input.dataset.colorField]);
+    $("[data-school-field]").forEach(input => { if (document.activeElement !== input) input.value = settings[input.dataset.schoolField] ?? ""; });
+    const studentSelect = $("[data-preview-student]");
+    if (studentSelect) {
+      const current = previewStudentId;
+      studentSelect.innerHTML = records.map(item => '<option value="' + escapeHtml(item.id) + '">' + escapeHtml(item.name) + ' · ' + escapeHtml(item.roll) + '</option>').join("");
+      studentSelect.value = records.some(item => item.id === current) ? current : (records[0]?.id || "");
+      previewStudentId = studentSelect.value;
+    }
+  }
+  function resetSettings(resetFonts = false) {
+    const defaults = {
+      labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
+      schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
+      schoolAddress: "सिविल लाइन्स, मुख्य मार्ग, जयपुर - 302006",
+      schoolPhone: "+91 98290-11223", session: "2026-27",
+      principalName: "डॉ. आर. के. शर्मा", signLabel: "प्रधानाचार्य हस्ताक्षर",
+      schoolFont: 100, detailsFont: 100, wordTheme: "classic", frameTheme: "royal",
+      extraBold: false, multiColor: false, cropMarks: true,
+      schoolText: "#ffffff", studentText: "#17243b", classText: "#203f86",
+      labelText: "#53647d", detailText: "#17243b", fatherText: "#17243b",
+      primaryColor: "#203f86", accentColor: "#b45309",
+      designImage: "", logoImage: "", signImage: ""
+    };
+    if (resetFonts) {
+      settings.schoolFont = defaults.schoolFont; settings.detailsFont = defaults.detailsFont;
+      settings.wordTheme = defaults.wordTheme; settings.extraBold = defaults.extraBold;
+      settings.multiColor = defaults.multiColor; settings.schoolText = defaults.schoolText;
+      settings.studentText = defaults.studentText; settings.classText = defaults.classText;
+      settings.labelText = defaults.labelText; settings.detailText = defaults.detailText; settings.fatherText = defaults.fatherText;
+    } else settings = defaults;
+    renderLiveCard();
+  }
+  function applyWordTheme(theme) {
+    const palettes = {
+      classic: {schoolText:"#ffffff",studentText:"#17243b",classText:"#203f86",labelText:"#53647d",detailText:"#17243b",fatherText:"#17243b"},
+      rainbow: {schoolText:"#ffffff",studentText:"#b4235b",classText:"#2563eb",labelText:"#0f766e",detailText:"#7c3aed",fatherText:"#c2410c"},
+      royal: {schoolText:"#ffffff",studentText:"#203f86",classText:"#b7791f",labelText:"#526176",detailText:"#17243b",fatherText:"#334155"},
+      maroon: {schoolText:"#ffffff",studentText:"#7f1d1d",classText:"#203f86",labelText:"#64748b",detailText:"#17243b",fatherText:"#7f1d1d"},
+      emerald: {schoolText:"#ffffff",studentText:"#047857",classText:"#b45309",labelText:"#64748b",detailText:"#17243b",fatherText:"#047857"},
+      magenta: {schoolText:"#ffffff",studentText:"#a21caf",classText:"#3730a3",labelText:"#64748b",detailText:"#17243b",fatherText:"#a21caf"}
+    };
+    Object.assign(settings, palettes[theme] || palettes.classic, {wordTheme: theme});
+  }
+  function loadSettingsAsset(kind, file) {
+    if (!file) return;
+    if (!["image/png","image/jpeg"].includes(file.type)) return showToast("कृपया PNG या JPG इमेज चुनें।");
+    if (file.size > 5 * 1024 * 1024) return showToast("इमेज 5 MB से छोटी होनी चाहिए।");
+    readPhoto(file, dataUrl => {
+      const key = kind === "design" ? "designImage" : kind === "logo" ? "logoImage" : "signImage";
+      settings[key] = dataUrl;
+      renderLiveCard();
+      showToast(kind === "design" ? "कस्टम ID Card डिज़ाइन जोड़ा गया (Preview)।" : kind === "logo" ? "स्कूल Logo जोड़ा गया (Preview)।" : "Principal Sign जोड़ा गया (Preview)।");
+    });
   }
   function updateStats() {
     const classes = new Set(records.map(record => record.cls).filter(Boolean));
@@ -301,6 +525,22 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (button.dataset.idTab) return openTab(button.dataset.idTab);
     if (button.dataset.openTab) return openTab(button.dataset.openTab);
     const action = button.dataset.action, id = button.dataset.id;
+    if (button.dataset.settingsKey) {
+      const key = button.dataset.settingsKey, value = button.dataset.settingsValue;
+      settings[key] = value;
+      if (key === "wordTheme") applyWordTheme(value);
+      if (key === "frameTheme") {
+        const frameColors = {royal:"#203f86",maroon:"#8b1f2d",emerald:"#08765b",slate:"#334155",teal:"#006b68"};
+        settings.primaryColor = frameColors[value] || frameColors.royal;
+      }
+      renderLiveCard(); return;
+    }
+    if (button.dataset.fontStep || button.dataset.fontPreset) {
+      const [field, amount] = (button.dataset.fontStep || button.dataset.fontPreset).split(":");
+      const key = field === "school" ? "schoolFont" : "detailsFont";
+      settings[key] = button.dataset.fontPreset ? Number(amount) : Math.max(70, Math.min(140, settings[key] + Number(amount)));
+      renderLiveCard(); return;
+    }
     if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
     if (action === "close-menu") { root.classList.remove("is-menu-open"); return; }
     if (action === "add-student") openStudentForm();
@@ -329,6 +569,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       $$("[data-select-record]").forEach(input => { input.checked = false; });
       $("[data-select-all]").checked = false; updateSelectionBar();
     } else if (action === "go-home") { const dashboardButton = document.querySelector('#appShell [data-page="dashboard"]'); if (typeof window.showPage === "function") window.showPage("dashboard"); else if (dashboardButton && typeof dashboardButton.onclick === "function") dashboardButton.onclick(); else if (dashboardButton) dashboardButton.click(); else window.location.assign("./"); }
+    else if (action === "reset-settings") resetSettings(false);
+    else if (action === "reset-fonts") resetSettings(true);
+    else if (action === "clear-logo") { settings.logoImage = ""; renderLiveCard(); }
+    else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); }
   }
 
   root.addEventListener("click", handleClick);
@@ -344,7 +588,19 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     $$("[data-select-record]").forEach(input => { input.checked = event.target.checked; });
     updateSelectionBar();
   });
+  root.addEventListener("input", event => {
+    const field = event.target.dataset.schoolField;
+    if (field) { settings[field] = event.target.value; renderLiveCard(); }
+  });
   root.addEventListener("change", event => {
+    if (event.target.matches("[data-settings-file]")) loadSettingsAsset(event.target.dataset.settingsFile, event.target.files?.[0]);
+    const field = event.target.dataset.schoolField;
+    if (field) { settings[field] = event.target.value; renderLiveCard(); }
+    const colorField = event.target.dataset.colorField;
+    if (colorField) { settings[colorField] = event.target.value; renderLiveCard(); }
+    const toggle = event.target.dataset.settingsToggle;
+    if (toggle) { settings[toggle] = event.target.checked; renderLiveCard(); }
+    if (event.target.matches("[data-preview-student]")) { previewStudentId = event.target.value; renderLiveCard(); }
     if (event.target.matches("[data-select-record]")) updateSelectionBar();
     if (event.target.matches("[data-camera-input], [data-upload-input]")) handlePhotoChange(event);
     if (event.target.matches("[data-form-photo]")) {
@@ -359,6 +615,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }));
 
   renderRecords();
+  renderLiveCard();
   return {
     root, openTab,
     destroy() {

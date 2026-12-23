@@ -1,18 +1,30 @@
-# New ID Card module
+# Vidyarthi ID Studio — new frontend module
 
-This directory is the clean starting point for the new ID Card frontend.
+This module is a fresh, isolated ID Card frontend. It does not reuse the removed ID Card implementation.
 
-## Non-negotiable boundaries
-- Build every ID Card screen and behavior from scratch.
-- Do not copy or restore code, styles, markup, assets, or interaction patterns from the removed legacy ID Card system.
-- Keep all selectors under the `.mjk-id-card` namespace. Never style global elements such as `body`, `button`, `input`, or `:root`.
-- Keep module behavior inside this directory and expose only the small public entry point from `index.js`.
-- Do not change Firebase configuration, authentication, Firestore rules, collections, existing records, or other backend behavior without separate explicit approval.
-- Do not modify unrelated website pages or features.
+## Current phase: Student Records UI
+- Six visual preview rows are provided from the supplied design reference.
+- Search by student name, roll number, father's name, mobile number, address, or class.
+- Filter by class and sort by class/roll, roll number, or name.
+- Select individual/all visible rows and use the pagination controls.
+- Add and edit student details in a modal form.
+- Remove a preview row, attach a photo from the device, or launch the camera input.
+- Row print/PDF controls route to the future Studio screen; actual card rendering and export are a later phase.
 
-## Files
-- `index.js`: module entry point and lifecycle.
-- `styles.css`: isolated styles, scoped to the module root.
+## Important data boundary
+All six rows are frontend preview data. New/edit/delete/photo actions exist only in browser memory. They are lost on reload and are not written to localStorage, Firebase, Firestore, or any remote service. The data source and permissions must be agreed before a later backend integration.
 
-## Integration
-The main website loads this module through a dedicated hidden mount point. The module must remain inert until its mount point is explicitly made visible and a future ID Card feature is implemented.
+## Folder ownership
+- `index.js`: page shell, internal navigation, student list interactions, in-memory preview state and form handling.
+- `styles.css`: all ID Card styles. Every selector must remain inside the `.mjk-id-card` namespace.
+- `README.md`: module scope and implementation boundaries.
+
+## Integration boundary
+The host website includes one mount point: `#mjkIdCardWorkspaceMount`. The module is loaded by a separate stylesheet and ES module script from this folder. Keep all code inside this module unless a narrowly scoped host integration change is required.
+
+## Non-negotiable rules
+- Do not restore, copy, or adapt any old ID Card HTML, CSS, JavaScript, assets, or interaction logic.
+- Do not write global CSS selectors or change global page typography, body, buttons, inputs, or root variables.
+- Do not edit the website's existing authentication, Firebase configuration, Firestore rules, collections, or data.
+- Do not modify unrelated website features.
+- Finish and verify one screen/feature before starting the next.

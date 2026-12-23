@@ -114,7 +114,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
             <div class="mjk-settings-wrap">
               <section class="mjk-settings-panel">
                 <div class="mjk-settings-panel-head"><div><h2>ID Card डिज़ाइन, स्कूल Logo व Principal Sign सेटिंग्स</h2><p>अपना स्कूल का ID Card डिज़ाइन (PNG/JPG) अपलोड करें और सेटिंग्स कस्टमाइज़ करें।</p></div><button type="button" class="mjk-settings-reset" data-action="reset-settings">↻ डिफॉल्ट रीसेट</button></div>
-                <div class="mjk-settings-note">यहाँ चुनी गई सेटिंग्स नीचे दिए गए लाइव ID Card प्रीव्यू में तुरंत दिखाई देंगी। अभी ये बदलाव केवल इस पेज के Preview Mode में रहेंगे।</div>
+                <div class="mjk-settings-note">सेटिंग्स बदलने के बाद नीचे दिए गए सेव बटन से इन्हें आपके स्कूल के रिकॉर्ड में सुरक्षित करें।</div>
 
                 <section class="mjk-settings-language">
                   <div class="mjk-settings-section-title"><div><strong>◎ ID Card प्रिंट भाषा विकल्प</strong><p>चुनें कि ID Card के लेबल (Class, Roll No, Father Name आदि) किस भाषा में दिखें।</p></div><div class="mjk-settings-inline"><button type="button" data-settings-key="labelLanguage" data-settings-value="en">English सैंपल नाम भरें</button><button type="button" data-settings-key="labelLanguage" data-settings-value="hi">हिंदी सैंपल नाम भरें</button></div></div>
@@ -176,6 +176,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
                   </div>
                   <div class="mjk-settings-color-row"><label>मुख्य बॉर्डर रंग<input type="color" data-color-field="primaryColor" value="#203f86"></label><label>पट्टी रंग (Accent)<input type="color" data-color-field="accentColor" value="#b45309"></label><label class="mjk-settings-crop"><input type="checkbox" data-settings-toggle="cropMarks" checked> PDF पर कटिंग निशान (Crop Marks) दिखाएँ</label></div>
                 </section>
+                <div class="mjk-settings-save-row"><button type="button" class="mjk-settings-primary" data-action="save-school-settings">सेटिंग्स सेव करें</button></div>
               </section>
 
               <section class="mjk-live-preview-panel">
@@ -197,7 +198,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
       <div class="mjk-id-card__modal" data-student-modal hidden><div class="mjk-id-card__modal-backdrop" data-action="close-modal"></div>
         <section class="mjk-id-card__dialog" role="dialog" aria-modal="true" aria-labelledby="student-form-title">
-          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी भरें। अभी यह केवल Preview Mode में रहेगी।</p></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
+          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी आपके स्कूल के रिकॉर्ड में सेव होगी।</p></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
           <form data-student-form><div class="mjk-id-card__form-grid">
             <label>विद्यार्थी का नाम *<input name="name" required maxlength="90" placeholder="पूरा नाम"></label><label>कक्षा *<input name="cls" required maxlength="20" placeholder="जैसे 9-B"></label><label>रोल नंबर *<input name="roll" required maxlength="20" placeholder="रोल नंबर"></label><label>पिता का नाम<input name="father" maxlength="100" placeholder="पिता का पूरा नाम"></label><label>जन्मतिथि<input name="dob" type="date"></label><label>मोबाइल नंबर<input name="phone" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></label><label class="mjk-id-card__form-wide">विद्यार्थी का पता<textarea name="address" rows="2" maxlength="180" placeholder="पूरा पता"></textarea></label>
           </div>
@@ -582,12 +583,22 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         const old = snap.data();
         d.cardTemplateLandscape = old.cardTemplateLandscape || ""; d.cardTemplatePortrait = old.cardTemplatePortrait || "";
         d.templateMappingLandscape = old.templateMappingLandscape || {}; d.templateMappingPortrait = old.templateMappingPortrait || {};
+        if (settings.designImage) {
+          if (settings.designImage.length >= 350000) throw new Error("DESIGN_TOO_LARGE");
+          if (settings.orientation === "landscape") d.cardTemplateLandscape = settings.designImage;
+          else d.cardTemplatePortrait = settings.designImage;
+        }
         await updateDoc(ref,d);
+        await addDoc(collection(idCardDb,"schoolIdSchools",activeSchoolId,"history"),{
+          action:"updated",byUid:activeUser.uid,byName:activeProfile.name || activeUser.email || "Admin",
+          at:serverTimestamp(),details:"ID Card डिज़ाइन और स्कूल सेटिंग्स अपडेट की गईं",
+          schoolName:d.name,schoolAddress:d.schoolAddress,schoolPhone:d.schoolPhone
+        });
       } else throw new Error("SCHOOL_MISSING");
       backendMessage("स्कूल और ID Card डिज़ाइन सेव हो गया।");
     } catch (error) {
       console.error("ID Card settings save failed",error);
-      backendMessage("डिज़ाइन सेव नहीं हो सका। कृपया जानकारी जाँचकर दोबारा प्रयास करें।",true);
+      backendMessage(error.message === "DESIGN_TOO_LARGE" ? "अपलोड किया गया कार्ड डिज़ाइन बहुत बड़ा है। छोटी इमेज चुनें।" : "डिज़ाइन सेव नहीं हो सका। कृपया जानकारी जाँचकर दोबारा प्रयास करें।",true);
     }
   }
   function handleFormSubmit(event) {

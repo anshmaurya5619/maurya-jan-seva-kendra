@@ -2,7 +2,7 @@
  * New ID Card workspace shell.
  * This is a clean implementation; no legacy ID Card code is used.
  */
-const ROOT_ID = "idCardModuleRoot";
+const ROOT_ID = "mjkIdCardWorkspaceMount";
 
 export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   if (!root || root.dataset.initialized === "true") return null;

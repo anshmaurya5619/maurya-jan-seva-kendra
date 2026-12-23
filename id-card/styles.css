@@ -183,3 +183,8 @@
   .mjk-id-card__stats{grid-column:auto}
   .mjk-id-card__main{padding:12px}
 }
+
+
+/* Keep the mobile drawer free to escape the rounded module frame. */
+.mjk-id-card{overflow:visible}
+.mjk-id-card__topbar{border-radius:14px 14px 0 0}

@@ -40,10 +40,12 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.innerHTML = `
     <div class="mjk-id-card__app">
       <header class="mjk-id-card__topbar">
+        <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button>
         <div class="mjk-id-card__brand"><span class="mjk-id-card__brand-mark">ID</span><div><strong>Vidyarthi ID Studio</strong><small>Student ID Card Management</small></div></div>
         <div class="mjk-id-card__top-actions"><span class="mjk-id-card__school-label">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-open-tab="studio">⇩ सभी PDF (<span data-count-pdf>6</span>)</button><button type="button" class="mjk-id-card__login" data-action="module-login">↪ Login</button></div>
       </header>
       <div class="mjk-id-card__layout">
+        <div class="mjk-id-card__drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
         <aside class="mjk-id-card__sidebar" aria-label="ID Card menu">
           <div class="mjk-id-card__side-heading"><span>कार्य मेनू</span><span class="mjk-id-card__live-dot"></span></div>
           <nav class="mjk-id-card__nav">
@@ -127,6 +129,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function openTab(id) {
     if (!labels[id]) return;
+    root.classList.remove("is-menu-open");
     navButtons.forEach(button => {
       const active = button.dataset.idTab === id;
       button.classList.toggle("is-active", active);
@@ -296,6 +299,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (button.dataset.idTab) return openTab(button.dataset.idTab);
     if (button.dataset.openTab) return openTab(button.dataset.openTab);
     const action = button.dataset.action, id = button.dataset.id;
+    if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
+    if (action === "close-menu") { root.classList.remove("is-menu-open"); return; }
     if (action === "add-student") openStudentForm();
     else if (action === "edit-student") {
       const record = records.find(item => item.id === id);

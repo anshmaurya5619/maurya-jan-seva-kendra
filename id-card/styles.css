@@ -157,3 +157,8 @@
 .mjk-id-card__add-student{padding:9px 13px;border:0;border-radius:8px;background:#203f86;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
 .mjk-id-card__add-student:hover{background:#173572}
 @media(max-width:680px){.mjk-id-card__add-student{grid-column:1/-1}}
+
+
+.mjk-id-card__top-plus{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #dce4ef;border-radius:8px;background:#f7f9fc;color:#284a81;font-size:21px;line-height:1}
+.mjk-id-card__top-pdf{padding:8px 11px;border:1px solid #203f86;border-radius:8px;background:#203f86;color:#fff;font-size:11px;font-weight:750;white-space:nowrap}
+@media(max-width:680px){.mjk-id-card__top-pdf{font-size:10px;padding:7px 8px}.mjk-id-card__school-label{display:none}}

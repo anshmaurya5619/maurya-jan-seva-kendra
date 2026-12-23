@@ -576,7 +576,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); }
   }
 
-  root.addEventListener("click", handleClick);
+  document.addEventListener("click", handleClick, true);
   $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);
   form.addEventListener("submit", handleFormSubmit);
@@ -589,11 +589,14 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     $$("[data-select-record]").forEach(input => { input.checked = event.target.checked; });
     updateSelectionBar();
   });
-  root.addEventListener("input", event => {
+  const delegatedInputHandler = event => {
+    if (!root.contains(event.target)) return;
     const field = event.target.dataset.schoolField;
     if (field) { settings[field] = event.target.value; renderLiveCard(); }
-  });
-  root.addEventListener("change", event => {
+  };
+  document.addEventListener("input", delegatedInputHandler, true);
+  const delegatedChangeHandler = event => {
+    if (!root.contains(event.target)) return;
     if (event.target.matches("[data-settings-file]")) loadSettingsAsset(event.target.dataset.settingsFile, event.target.files?.[0]);
     const field = event.target.dataset.schoolField;
     if (field) { settings[field] = event.target.value; renderLiveCard(); }
@@ -607,8 +610,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (event.target.matches("[data-form-photo]")) {
       readPhoto(event.target.files?.[0], dataUrl => { formPhoto = dataUrl; renderFormPhoto(); });
     }
-  });
-  $$("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
+  };
+  document.addEventListener("change", delegatedChangeHandler, true);
+  $("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
     $$("[data-id-orientation]").forEach(item => item.classList.toggle("is-selected", item === button));
   }));
   $$("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
@@ -621,7 +625,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     root, openTab,
     destroy() {
       clearTimeout(toastTimer);
-      root.removeEventListener("click", handleClick);
+      document.removeEventListener("click", handleClick, true);
+      document.removeEventListener("input", delegatedInputHandler, true);
+      document.removeEventListener("change", delegatedChangeHandler, true);
       root.replaceChildren();
       delete root.dataset.initialized;
     }

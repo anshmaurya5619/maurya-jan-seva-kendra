@@ -40,6 +40,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.innerHTML = `
     <div class="mjk-id-card__app">
       <header class="mjk-id-card__topbar">
+        <button type="button" class="mjk-id-card__back-home" data-action="go-home" aria-label="मुख्य पेज पर वापस जाएँ">← वापस</button>
         <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button>
         <div class="mjk-id-card__brand"><span class="mjk-id-card__brand-mark">ID</span><div><strong>Vidyarthi ID Studio</strong><small>Student ID Card Management</small></div></div>
         <div class="mjk-id-card__top-actions"><span class="mjk-id-card__school-label">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-open-tab="studio">⇩ सभी PDF (<span data-count-pdf>6</span>)</button></div>

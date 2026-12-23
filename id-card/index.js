@@ -521,6 +521,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (snap.exists()) { activeSchoolId = snap.id; return snap.data(); }
     const existing = await getDocs(query(collection(idCardDb,"schoolIdSchools"),where("createdByUid","==",activeUser.uid)));
     if (!existing.empty) { activeSchoolId = existing.docs[0].id; return existing.docs[0].data(); }
+    if (activeProfile.role !== "admin") throw new Error("NO_SCHOOL");
     activeSchoolId = activeUser.uid;
     const emptyMap = {schoolName:"",schoolAddress:"",studentName:"",studentId:"",fatherName:"",motherName:"",className:"",section:"",rollNumber:"",dob:"",schoolPhone:"",phone:"",academicYear:"",studentPhoto:"",schoolLogo:""};
     const now = serverTimestamp();
@@ -557,7 +558,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       console.error("ID Card data load failed",error);
       backendReady = false;
       records = [];
-      backendMessage(error.message === "NO_AUTH" || error.message === "NO_PROFILE" ? "आपका लॉगिन सत्यापित नहीं हो सका। कृपया दोबारा लॉगिन करें।" : "विद्यार्थी रिकॉर्ड लोड नहीं हो सके। इंटरनेट जाँचकर फिर से प्रयास करें।",true);
+      backendMessage(error.message === "NO_AUTH" || error.message === "NO_PROFILE" ? "आपका लॉगिन सत्यापित नहीं हो सका। कृपया दोबारा लॉगिन करें।" : error.message === "NO_SCHOOL" ? "आपके खाते से कोई स्कूल जुड़ा नहीं है। Admin से स्कूल जोड़ने के लिए कहें।" : "विद्यार्थी रिकॉर्ड लोड नहीं हो सके। इंटरनेट जाँचकर फिर से प्रयास करें।",true);
       renderRecords();
     }
   }

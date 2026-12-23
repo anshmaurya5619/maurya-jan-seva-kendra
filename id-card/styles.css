@@ -208,3 +208,17 @@
   .mjk-id-card__nav{grid-template-columns:1fr}
   .mjk-id-card__nav-btn:last-child{grid-column:auto}
 }
+
+
+/* Dedicated ID Card workspace: return navigation and no host billing/dashboard chrome. */
+body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
+#appShell.mjk-id-card-fullscreen #dashboardStats{display:none!important}
+.mjk-id-card__back-home{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:7px 10px;border:1px solid #d7e0ec;border-radius:8px;background:#f7f9fc;color:#284a81;font-size:12px;font-weight:750;white-space:nowrap}
+.mjk-id-card__back-home:hover{background:#edf3fb}
+@media(max-width:680px){
+ .mjk-id-card__topbar{flex-wrap:wrap}
+ .mjk-id-card__back-home{order:0;flex:0 0 auto}
+ .mjk-id-card__menu-toggle{order:1}
+ .mjk-id-card__brand{order:2}
+ .mjk-id-card__top-actions{order:3;width:100%;justify-content:flex-end}
+}

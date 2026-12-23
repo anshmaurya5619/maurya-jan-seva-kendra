@@ -47,6 +47,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       <div class="mjk-id-card__layout">
         <div class="mjk-id-card__drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
         <aside class="mjk-id-card__sidebar" aria-label="ID Card menu">
+          <div class="mjk-id-card__drawer-head"><div><strong>Vidyarthi ID Studio</strong><small>Student ID Card Management</small></div><button type="button" data-action="close-menu" aria-label="मेनू बंद करें">×</button></div>
           <div class="mjk-id-card__side-heading"><span>कार्य मेनू</span><span class="mjk-id-card__live-dot"></span></div>
           <nav class="mjk-id-card__nav">
             <button type="button" class="mjk-id-card__nav-btn is-active" data-id-tab="records"><span>♙</span><span>विद्यार्थी रिकॉर्ड</span><b data-count-records>6</b></button>

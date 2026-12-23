@@ -16,7 +16,7 @@ All six rows are frontend preview data. New/edit/delete/photo actions exist only
 
 ## Folder ownership
 - `index.js`: page shell, internal navigation, student list interactions, in-memory preview state and form handling.
-- `styles.css`: all ID Card styles. Every selector must remain inside the `.mjk-id-card` namespace.
+- `styles.css`: ID Card styles scoped to `.mjk-id-card`, plus a narrowly scoped host-page rule for `#appShell.mjk-id-card-fullscreen` so only the dedicated ID Card page hides the host sidebar/header and receives full width.
 - `README.md`: module scope and implementation boundaries.
 
 ## Integration boundary
@@ -24,7 +24,7 @@ The host website includes one mount point: `#mjkIdCardWorkspaceMount`. The modul
 
 ## Non-negotiable rules
 - Do not restore, copy, or adapt any old ID Card HTML, CSS, JavaScript, assets, or interaction logic.
-- Do not write global CSS selectors or change global page typography, body, buttons, inputs, or root variables.
+- Do not write global CSS selectors or change global page typography, body, buttons, inputs, or root variables. The only host layout exception is the unique `mjk-id-card-fullscreen` state, toggled while the ID Card page is active and removed when leaving it.
 - Do not edit the website's existing authentication, Firebase configuration, Firestore rules, collections, or data.
 - Do not modify unrelated website features.
 - Finish and verify one screen/feature before starting the next.

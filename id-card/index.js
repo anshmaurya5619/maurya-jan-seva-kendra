@@ -54,7 +54,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     primaryColor: "#203f86", accentColor: "#b45309",
     designImage: "", logoImage: "", signImage: ""
   };
-  let previewStudentId = PREVIEW_RECORDS[0]?.id || "";
+  let previewStudentId = "";
   let currentPage = 1, editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
   const pageSize = 10;
 
@@ -549,6 +549,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       const q = query(collection(idCardDb,"schoolIdCards"),where("schoolId","==",activeSchoolId),where("deleted","==",false));
       const result = await getDocs(q);
       records = result.docs.map(item => normalizeStudent({...item.data(),id:item.id}));
+      if (!previewStudentId || !records.some(item => item.id === previewStudentId)) previewStudentId = records[0]?.id || "";
       backendReady = true;
       backendMessage("सेव किए गए विद्यार्थी रिकॉर्ड लोड हो गए।");
       renderRecords(); renderLiveCard();
@@ -643,10 +644,16 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   function handlePhotoChange(event) {
     const file = event.target.files?.[0];
     if (!file) return;
-    readPhoto(file, dataUrl => {
-      records = records.map(record => record.id === selectedPhotoTarget ? { ...record, photo: dataUrl } : record);
-      renderRecords();
-      showToast("विद्यार्थी की फोटो जोड़ी गई (Preview)।");
+    readPhoto(file, async dataUrl => {
+      if (!backendReady || !activeUser) return backendMessage("फोटो सेव करने के लिए पहले लॉगिन करें।",true);
+      if (dataUrl.length > 390000) return backendMessage("फोटो का आकार बड़ा है। छोटी फोटो चुनें।",true);
+      const record = records.find(item => item.id === selectedPhotoTarget);
+      if (!record) return;
+      try {
+        await updateDoc(doc(idCardDb,"schoolIdCards",selectedPhotoTarget),{studentPhoto:dataUrl,updatedAt:serverTimestamp(),updatedByUid:activeUser.uid,updatedByName:activeProfile.name || activeUser.email || "Admin"});
+        records = records.map(item => item.id === selectedPhotoTarget ? {...item,photo:dataUrl} : item);
+        renderRecords(); renderLiveCard(); backendMessage("विद्यार्थी की फोटो सेव हो गई।");
+      } catch(error) { console.error("Student photo save failed",error); backendMessage("फोटो सेव नहीं हो सकी। कृपया छोटी फोटो चुनकर फिर प्रयास करें।",true); }
     });
   }
   function printOrDownloadStudent(id, mode) {

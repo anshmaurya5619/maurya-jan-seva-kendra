@@ -41,7 +41,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     <div class="mjk-id-card__app">
       <header class="mjk-id-card__topbar">
         <div class="mjk-id-card__brand"><span class="mjk-id-card__brand-mark">ID</span><div><strong>Vidyarthi ID Studio</strong><small>Student ID Card Management</small></div></div>
-        <div class="mjk-id-card__top-actions"><span class="mjk-id-card__school-label">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__login" data-action="module-login">↪ Login</button></div>
+        <div class="mjk-id-card__top-actions"><span class="mjk-id-card__school-label">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-open-tab="studio">⇩ सभी PDF (<span data-count-pdf>6</span>)</button><button type="button" class="mjk-id-card__login" data-action="module-login">↪ Login</button></div>
       </header>
       <div class="mjk-id-card__layout">
         <aside class="mjk-id-card__sidebar" aria-label="ID Card menu">
@@ -140,6 +140,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const classes = new Set(records.map(record => record.cls).filter(Boolean));
     const photos = records.filter(record => record.photo).length;
     $("[data-count-records]").textContent = String(records.length);
+    $("[data-count-pdf]").textContent = String(records.length);
     $("[data-stat-total]").textContent = String(records.length);
     $("[data-stat-classes]").textContent = String(classes.size);
     $("[data-stat-photos]").textContent = photos + " / " + records.length;

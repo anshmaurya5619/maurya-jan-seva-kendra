@@ -133,7 +133,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
                 </div>
 
                 <div class="mjk-settings-two-col">
-                  <label class="mjk-settings-field">ID Card का आकार (Orientation)<span class="mjk-settings-segments"><button type="button" data-settings-key="orientation" data-settings-value="portrait" class="is-selected">Portrait (खड़ा कार्ड)</button><button type="button" data-settings-key="orientation" data-settings-value="landscape">Landscape (आड़ा कार्ड)</button></span></label>
+                  <div class="mjk-settings-field"><span>ID Card का आकार (Orientation)</span><div class="mjk-settings-segments"><button type="button" data-settings-key="orientation" data-settings-value="portrait" class="is-selected">Portrait (खड़ा कार्ड)</button><button type="button" data-settings-key="orientation" data-settings-value="landscape">Landscape (आड़ा कार्ड)</button></div></div>
                   <label class="mjk-settings-field">QR Code और Barcode विकल्प<select data-school-field="qrMode"><option value="both">QR Code और Barcode दोनों लगाएँ</option><option value="qr">केवल QR Code</option><option value="barcode">केवल Barcode</option><option value="none">कोई Code नहीं</option></select></label>
                 </div>
 
@@ -294,7 +294,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     barcode.hidden = settings.qrMode === "qr" || settings.qrMode === "none";
     if (settings.qrMode === "none") $("[data-live-qr]").parentElement.classList.add("is-no-code");
     else $("[data-live-qr]").parentElement.classList.remove("is-no-code");
-    const labelMap = settings.labelLanguage === "en"
+    const useEnglishLabels = settings.labelLanguage === "en" || (settings.labelLanguage === "auto" && window.mjkLang === "en");
+    const labelMap = useEnglishLabels
       ? ["Father Name:", "Date of Birth:", "Mobile:", "Address:"]
       : ["पिता का नाम:", "जन्मतिथि:", "मोबाइल:", "पता:"];
     ["father","dob","phone","address"].forEach((key,index) => {

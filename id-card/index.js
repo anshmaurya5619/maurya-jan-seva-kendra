@@ -501,7 +501,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       rollNumber: record.roll, dob: record.dob || "", phone: record.phone || "",
       studentAddress: record.address || "", academicYear: settings.session || "",
       studentPhoto: record.photo || "", schoolLogo: settings.logoImage || "",
-      orientation: settings.orientation, cardTheme: settings.template === "royal" ? "royal" : settings.template === "modern" ? "blue" : "navy",
+      orientation: settings.orientation, cardTheme: settings.template === "royal" ? "purple" : settings.template === "modern" ? "blue" : "navy",
       cardTopColor: settings.primaryColor, cardBottomColor: settings.accentColor,
       updatedAt: now, updatedByUid: activeUser.uid, updatedByName: activeProfile.name || activeUser.email || "Admin",
       deleted: false

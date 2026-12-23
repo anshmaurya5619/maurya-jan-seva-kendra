@@ -1,17 +1,61 @@
-/*
- * New ID Card module styles.
- * All selectors must remain scoped to .mjk-id-card.
- * Do not add global resets or element-wide selectors here.
- */
-
+/* New ID Card module. Keep every selector scoped to this module. */
 .mjk-id-card {
-  min-width: 0;
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  padding: clamp(16px, 2.5vw, 28px);
+  color: #17233b;
+  background: #f5f7fb;
+  border: 1px solid #dce3ee;
+  border-radius: 16px;
   isolation: isolate;
 }
-
 .mjk-id-card *,
 .mjk-id-card *::before,
-.mjk-id-card *::after {
-  box-sizing: border-box;
+.mjk-id-card *::after { box-sizing: border-box; }
+.mjk-id-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
+.mjk-id-card__eyebrow {
+  margin: 0 0 6px;
+  color: #526987;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.mjk-id-card__title { margin: 0; font-size: clamp(22px, 3vw, 30px); }
+.mjk-id-card__intro { margin: 8px 0 0; color: #526176; }
+.mjk-id-card__status {
+  padding: 6px 10px;
+  border: 1px solid #cbd7e7;
+  border-radius: 999px;
+  color: #28466e;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.mjk-id-card__empty {
+  margin-top: 22px;
+  padding: 28px 18px;
+  text-align: center;
+  background: #fff;
+  border: 1px dashed #c5d1e1;
+  border-radius: 14px;
+}
+.mjk-id-card__symbol {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  color: #fff;
+  background: #244b85;
+  font-weight: 800;
+}
+.mjk-id-card__empty h3 { margin: 0 0 6px; }
+.mjk-id-card__empty p { margin: 0; color: #526176; }

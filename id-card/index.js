@@ -7,8 +7,7 @@ const idCardAuth = getAuth(idCardApp), idCardDb = getFirestore(idCardApp);
 
 /**
  * Vidyarthi ID Studio — new, isolated frontend.
- * Student Records phase: in-memory preview only; no backend writes.
- * No legacy ID Card code, Firebase, Firestore, API calls, or persistent writes.
+ * Student Records and school design are connected to the existing authenticated Firestore workspace.
  */
 const ROOT_ID = "mjkIdCardWorkspaceMount";
 

@@ -42,7 +42,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       <header class="mjk-id-card__topbar">
         <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button>
         <div class="mjk-id-card__brand"><span class="mjk-id-card__brand-mark">ID</span><div><strong>Vidyarthi ID Studio</strong><small>Student ID Card Management</small></div></div>
-        <div class="mjk-id-card__top-actions"><span class="mjk-id-card__school-label">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-open-tab="studio">⇩ सभी PDF (<span data-count-pdf>6</span>)</button><button type="button" class="mjk-id-card__login" data-action="module-login">↪ Login</button></div>
+        <div class="mjk-id-card__top-actions"><span class="mjk-id-card__school-label">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-open-tab="studio">⇩ सभी PDF (<span data-count-pdf>6</span>)</button></div>
       </header>
       <div class="mjk-id-card__layout">
         <div class="mjk-id-card__drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
@@ -56,7 +56,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="backup"><span>▤</span><span>Excel एक्सपोर्ट व बैकअप</span></button>
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="settings"><span>⚙</span><span>डिज़ाइन, Logo व Sign</span></button>
           </nav>
-          <section class="mjk-id-card__admin-card"><div class="mjk-id-card__admin-title"><span>♢ Admin / School</span><span class="mjk-id-card__lock">🔒 सुरक्षित</span></div><p>इस मॉड्यूल में मुख्य वेबसाइट का Admin / Staff प्रवेश ही उपयोग होगा।</p><button type="button" class="mjk-id-card__admin-login" data-action="module-login">मुख्य वेबसाइट लॉगिन</button></section>
+          
           <section class="mjk-id-card__side-settings">
             <label>भाषा चुनें (Language)</label><div class="mjk-id-card__choice"><button type="button" class="is-selected" data-id-lang="hi">हिंदी</button><button type="button" data-id-lang="en">English</button></div>
             <label>कार्ड ओरिएंटेशन (Orientation)</label><div class="mjk-id-card__choice"><button type="button" class="is-selected" data-id-orientation="portrait">Portrait</button><button type="button" data-id-orientation="landscape">Landscape</button></div>
@@ -327,7 +327,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     } else if (action === "clear-selection") {
       $$("[data-select-record]").forEach(input => { input.checked = false; });
       $("[data-select-all]").checked = false; updateSelectionBar();
-    } else if (action === "module-login") showToast("मुख्य वेबसाइट का Admin / Staff लॉगिन उपयोग होगा।");
+    } else if (action === "go-home") { if (typeof window.showPage === "function") window.showPage("dashboard"); else window.location.hash = "#home"; }
   }
 
   root.addEventListener("click", handleClick);

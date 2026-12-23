@@ -39,7 +39,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   if (!root || root.dataset.initialized === "true") return null;
   root.dataset.initialized = "true";
   root.classList.add("mjk-id-card");
-  let records = [];\n  let activeUser = null, activeProfile = null, activeSchoolId = null, backendReady = false;
+  let records = [];
+  let activeUser = null, activeProfile = null, activeSchoolId = null, backendReady = false;
   let settings = {
     labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
     schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
@@ -669,7 +670,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (button.dataset.idTab) return openTab(button.dataset.idTab);
     if (button.dataset.openTab) return openTab(button.dataset.openTab);
     const action = button.dataset.action, id = button.dataset.id;
-    if (action === "save-school-settings") { saveSchoolSettings(); return; }\n    if (button.dataset.settingsKey) {
+    if (action === "save-school-settings") { saveSchoolSettings(); return; }
+    if (button.dataset.settingsKey) {
       const key = button.dataset.settingsKey, value = button.dataset.settingsValue;
       settings[key] = value;
       if (key === "wordTheme") applyWordTheme(value);
@@ -776,7 +778,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   return {
     root, openTab,
     destroy() {
-      clearTimeout(toastTimer);\n      unsubscribeAuth();
+      clearTimeout(toastTimer);
+      unsubscribeAuth();
       window.removeEventListener("click", handleClick, true);
       window.removeEventListener("input", delegatedInputHandler, true);
       window.removeEventListener("change", delegatedChangeHandler, true);

@@ -217,16 +217,16 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     formPhoto = record?.photo || "";
     $("[data-student-modal]").hidden = false;
     $("#student-form-title").textContent = record ? "विद्यार्थी जानकारी एडिट करें" : "नया विद्यार्थी जोड़ें";
-    form.elements.name.value = record?.name || "";
-    form.elements.cls.value = record?.cls || "";
-    form.elements.roll.value = record?.roll || "";
-    form.elements.father.value = record?.father || "";
-    form.elements.dob.value = record?.dob || "";
-    form.elements.phone.value = record?.phone || "";
-    form.elements.address.value = record?.address || "";
+    form.elements.namedItem("name").value = record?.name || "";
+    form.elements.namedItem("cls").value = record?.cls || "";
+    form.elements.namedItem("roll").value = record?.roll || "";
+    form.elements.namedItem("father").value = record?.father || "";
+    form.elements.namedItem("dob").value = record?.dob || "";
+    form.elements.namedItem("phone").value = record?.phone || "";
+    form.elements.namedItem("address").value = record?.address || "";
     $("[data-form-error]").textContent = "";
     renderFormPhoto();
-    form.elements.name.focus();
+    form.elements.namedItem("name").focus();
   }
   function closeStudentForm() {
     $("[data-student-modal]").hidden = true;

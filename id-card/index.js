@@ -614,7 +614,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   async function scanRecovery() {
     const status=$("[data-recovery-status]"),host=$("[data-recovery-results]"),exportBtn=$("[data-action='export-recovery']");
-    if(!backendApi||!backendConnected){status.textContent="डेटाबेस कनेक्ट नहीं है। पहले स्कूल चुनें।";return;}
+    if(!backendApi||!backendSchoolId||!backendSchool){status.textContent="पहले स्कूल सूची से अपना स्कूल चुनें।";return;}
     status.textContent="पुराने रिकॉर्ड की केवल-पढ़ने वाली जाँच चल रही है…";host.textContent="कृपया प्रतीक्षा करें…";exportBtn.disabled=true;
     try{
       recoveryScan=await backendApi.scanRecovery(backendSchoolId,backendSchool?.name||settings.schoolName);

@@ -261,7 +261,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(!school){backendConnected=false;backendSchool=null;backendSchoolId="";setBackendStatus("काम शुरू करने के लिए सही स्कूल चुनें।");return;}
     if(stopStudentListener)stopStudentListener();
     backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;
-    applySchoolSettings(backendSchool);syncIdCardPreferenceControls();renderRecords();renderLiveCard();renderStudioCards();
+    applySchoolSettings(backendSchool);const crumb=$(".mjk-id-card__breadcrumb span:first-child");if(crumb)crumb.textContent=school.name||"स्कूल चुनें";syncIdCardPreferenceControls();renderRecords();renderLiveCard();renderStudioCards();
     const selector=$("[data-school-select]");if(selector)selector.value=school.id;
     setBackendStatus("“"+school.name+"” के रिकॉर्ड लोड हो रहे हैं…");
     stopStudentListener=backendApi.listenStudents(backendSchoolId,school.name,items=>{
@@ -278,6 +278,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     try{
       const context=await backendApi.ready();availableSchools=context.schools||[];
       const selector=$("[data-school-select]");
+      const addSchoolButton=$("[data-action=\"add-school\"]");if(addSchoolButton)addSchoolButton.hidden=context.actor?.role!=="admin";
       if(selector){
         selector.innerHTML=availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");
         selector.hidden=availableSchools.length===0;

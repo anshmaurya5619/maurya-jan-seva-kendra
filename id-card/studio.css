@@ -239,3 +239,57 @@ body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height
  .mjk-id-card .mjk-studio-themes button {font-size:12px}
  .mjk-id-card .mjk-studio-card__actions button {font-size:10px;min-height:32px;padding:6px}
 }
+
+
+/* MJK_ID_SIDEBAR_CONTROLS_NO_OVERLAP_V2 */
+/* Keep each setting on its own row in the narrow mobile navigation drawer. */
+.mjk-id-card .mjk-id-card__sidebar .mjk-id-card__side-settings{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:0!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.mjk-id-card .mjk-id-card__sidebar .mjk-id-card__side-settings>label{
+  display:block!important;
+  grid-column:1!important;
+  width:100%!important;
+  margin:0 0 7px!important;
+  line-height:1.5!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.mjk-id-card .mjk-id-card__sidebar .mjk-id-card__side-settings>.mjk-id-card__choice{
+  display:grid!important;
+  grid-column:1!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0 0 16px!important;
+  padding:4px!important;
+}
+.mjk-id-card .mjk-id-card__sidebar .mjk-id-card__side-settings>.mjk-id-card__choice button{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:42px!important;
+  padding:8px 4px!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  text-align:center!important;
+  line-height:1.35!important;
+  font-size:13px!important;
+}
+.mjk-id-card .mjk-id-card__sidebar .mjk-id-card__side-settings>.mjk-id-card__stats{
+  display:block!important;
+  grid-column:1!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+}

@@ -804,8 +804,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $$("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
     settings.orientation = button.dataset.idOrientation;
     $("[data-id-orientation]").forEach(item => { const active=item.dataset.idOrientation===settings.orientation; item.classList.toggle("is-selected",active); item.classList.toggle("mjk-studio-btn--selected",active && item.classList.contains("mjk-studio-btn")); });
-    $$('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
+    $('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
     renderLiveCard();
+    renderStudioCards();
   }));
   $$("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
     settings.labelLanguage = button.dataset.idLang;

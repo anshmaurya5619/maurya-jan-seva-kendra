@@ -29,7 +29,7 @@ const footer = html.indexOf('<footer', idCardPage);
 check(appShellStart >= 0 && idCardPage > appShellStart && footer > idCardPage, 'ID Card page must be mounted inside the authenticated app before the footer');
 check(html.includes('id="mjkIdCardWorkspaceMount"'), 'Dedicated ID Card mount point must exist');
 check(html.includes("classList.toggle('mjk-id-card-fullscreen',page==='id-card')"), 'ID Card navigation must activate full-screen mode');
-check(html.includes('./id-card/index.js?v=20261224-4'), 'Current isolated ID Card module must be cache-busted');
+check(html.includes('./id-card/index.js?v=20261224-7'), 'Current isolated ID Card module must be cache-busted');
 check(html.includes('./assets/responsive-layout.css?v=20261224-4'), 'Current responsive layout overrides must be cache-busted');
 
 // The old ID Card frontend was intentionally replaced; the new module is isolated.
@@ -41,8 +41,12 @@ check(moduleSource.includes('function printStudioCards') && moduleSource.include
 check(moduleSource.includes('function saveStudioPng') && moduleSource.includes('data-action="studio-png"'), 'PNG export must be wired');
 check(moduleSource.includes('mjk:id-card:upsert') && moduleSource.includes('upsertStudent: upsertExternalStudent'), 'Other ID Card entry points must be able to sync records');
 check(moduleSource.includes('function initIdCardModule') && moduleSource.includes('destroy()'), 'ID Card module must have an isolated lifecycle');
-const executableModuleSource = moduleSource.replace(/^\s*\/\*\*[\s\S]*?\*\/\s*/, '');
-check(!/firebase|firestore|fetch\s*\(|localStorage|sessionStorage/i.test(executableModuleSource), 'ID Card preview module must not introduce backend or persistent writes');
+check(html.includes('window.mjkIdCardBackend') && html.includes('onSnapshot'), 'Authenticated Firebase bridge must expose live Firestore operations');
+check(moduleSource.includes('initializeBackend()') && moduleSource.includes('listenStudents'), 'ID Card module must subscribe to live Firestore records');
+check(moduleSource.includes('backendApi.createStudent') && moduleSource.includes('backendApi.updateStudent') && moduleSource.includes('backendApi.softDeleteStudent'), 'Student create, update, and delete must persist to Firestore');
+check(moduleSource.includes('backendApi.saveSchool') && moduleSource.includes('queueSettingsSave'), 'School design and settings must persist to Firestore');
+check(!moduleSource.includes('PREVIEW_RECORDS') && !moduleSource.includes('Preview Mode'), 'Fake preview student records and preview-only messaging must be removed');
+check(rules.includes('match /schoolIdCards/{cardId}') && rules.includes('match /schoolIdSchools/{schoolId}'), 'Firestore ID Card and school registry rules must remain enabled');
 check(!moduleSource.includes('schoolIdForm'), 'Removed legacy ID Card frontend must not be restored');
 check(studioCss.includes('.mjk-studio-grid') && studioCss.includes('.mjk-studio-sheet--landscape'), 'Studio gallery and A4 layout styles must exist');
 check(moduleCss.includes('.mjk-id-card'), 'Module stylesheet must be scoped to the ID Card module');

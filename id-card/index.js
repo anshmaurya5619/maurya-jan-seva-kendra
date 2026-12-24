@@ -829,36 +829,20 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     renderLiveCard();
   }));
 
-  function upsertExternalStudent(input) {
-    if (!input || typeof input !== "object") return false;
-    const id = String(input.id || ("external-" + Date.now())).trim().slice(0,80);
-    const name = String(input.name || "").trim().slice(0,90);
-    const cls = String(input.cls || input.className || "").trim().slice(0,20);
-    const roll = String(input.roll || input.rollNumber || "").trim().slice(0,20);
-    if (!id || !name || !cls || !roll) return false;
-    const photo = typeof input.photo === "string" ? input.photo : "";
-    if (photo.startsWith("data:") && !/^data:image\/(png|jpeg|webp);base64,/i.test(photo)) return false;
-    if (photo.length > 7 * 1024 * 1024) return false;
-    const next = {
-      id, name, cls, roll,
-      father: String(input.father || input.fatherName || "").trim().slice(0,100),
-      dob: String(input.dob || input.dateOfBirth || "").trim().slice(0,20),
-      phone: String(input.phone || input.mobile || "").trim().slice(0,15),
-      address: String(input.address || "").trim().slice(0,180),
-      photo
-    };
-    const at = records.findIndex(item => item.id === id);
-    if (at >= 0) records[at] = next;
-    else records.push(next);
-    studioScopeIds = null;
-    $("[data-search]").value = "";
-    classFilter.value = "";
-    $("[data-studio-search]").value = "";
-    $("[data-studio-class-filter]").value = "";
-    renderRecords();
-    renderLiveCard();
-    renderStudioCards();
-    return id;
+  async function upsertExternalStudent(input) {
+    if(!input||typeof input!=="object"||!backendConnected)return false;
+    const externalId=String(input.id||("external-"+Date.now())).trim().slice(0,40),name=String(input.name||"").trim().slice(0,90),cls=String(input.cls||input.className||"").trim().slice(0,20),roll=String(input.roll||input.rollNumber||"").trim().slice(0,20);
+    if(!name||!cls||!roll)return false;
+    let photo=typeof input.photo==="string"?input.photo:"";
+    if(photo.startsWith("data:")&&!/^data:image\/(png|jpeg|webp);base64,/i.test(photo))return false;
+    try{
+      photo=await compressImage(photo,380000);
+      const found=records.find(x=>x.id===externalId),next={id:found?.id||"",studentId:externalId,name,cls,roll,father:String(input.father||input.fatherName||"").trim().slice(0,100),dob:String(input.dob||input.dateOfBirth||"").trim().slice(0,20),phone:String(input.phone||input.mobile||"").trim().slice(0,15),address:String(input.address||"").trim().slice(0,180),photo};
+      if(found){await backendApi.updateStudent(backendSchoolId,found.id,next,backendSchool,settings);next.id=found.id;records=records.map(x=>x.id===found.id?next:x);}
+      else{next.id=await backendApi.createStudent(backendSchoolId,next,backendSchool,settings);records.push(next);}
+      studioScopeIds=null;$("[data-search]").value="";classFilter.value="";$("[data-studio-search]").value="";$("[data-studio-class-filter]").value="";
+      renderRecords();renderLiveCard();renderStudioCards();return next.id;
+    }catch(error){console.error("External student sync failed",error);showToast("विद्यार्थी सिंक नहीं हुआ: "+(error.message||""));return false;}
   }
   const externalStudentHandler = event => {
     const savedId = upsertExternalStudent(event.detail);

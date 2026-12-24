@@ -43,7 +43,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   let previewStudentId = "";
   let currentPage = 1, editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
   let studioScopeIds = null, studioView = "cards";
-  let lastPreferencePointerAt = 0;
   const pageSize = 10;
 
   root.innerHTML = `
@@ -778,17 +777,15 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     // Handle these preferences in the existing capture-phase dispatcher so they
     // cannot be bypassed by nested/global handlers or duplicate listeners.
     if (button.dataset.idLang) {
-      if (Date.now() - lastPreferencePointerAt < 900) { event.preventDefault(); event.stopImmediatePropagation(); return; }
       applyIdCardPreference("labelLanguage", button.dataset.idLang);
       event.preventDefault();
-      event.stopImmediatePropagation();
+      event.stopPropagation();
       return;
     }
     if (button.dataset.idOrientation) {
-      if (Date.now() - lastPreferencePointerAt < 900) { event.preventDefault(); event.stopImmediatePropagation(); return; }
       applyIdCardPreference("orientation", button.dataset.idOrientation);
       event.preventDefault();
-      event.stopImmediatePropagation();
+      event.stopPropagation();
       return;
     }
     if (button.dataset.idTab) { if (button.dataset.idTab === "studio") { studioScopeIds = null; renderStudioCards(); } return openTab(button.dataset.idTab); }
@@ -859,8 +856,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
   const schoolSelector=$("[data-school-select]");
   if(schoolSelector)schoolSelector.addEventListener("change",()=>{const school=availableSchools.find(item=>item.id===schoolSelector.value);if(school)connectSchool(school);});
-  root.addEventListener("pointerup", handlePreferencePointerUp, true);
-  window.addEventListener("click", handleClick, true);
+  root.addEventListener("click", handleClick, true);
   $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);
   form.addEventListener("submit", handleFormSubmit);
@@ -928,23 +924,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     renderStudioCards();
     queueSettingsSave();
   }
-  function handlePreferencePointerUp(event) {
-    const button = event.target.closest?.("button");
-    if (!button || !root.contains(button)) return;
-    if (button.dataset.idLang) {
-      lastPreferencePointerAt = Date.now();
-      applyIdCardPreference("labelLanguage", button.dataset.idLang);
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-    if (button.dataset.idOrientation) {
-      lastPreferencePointerAt = Date.now();
-      applyIdCardPreference("orientation", button.dataset.idOrientation);
-      event.preventDefault();
-      event.stopPropagation();
-    }
-  }
   syncIdCardPreferenceControls();
 
   async function upsertExternalStudent(input) {
@@ -980,8 +959,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     root, openTab,
     destroy() {
       clearTimeout(toastTimer); clearTimeout(settingsSaveTimer); if(stopStudentListener)stopStudentListener();
-      root.removeEventListener("pointerup", handlePreferencePointerUp, true);
-      window.removeEventListener("click", handleClick, true);
+      root.removeEventListener("click", handleClick, true);
       window.removeEventListener("input", delegatedInputHandler, true);
       window.removeEventListener("change", delegatedChangeHandler, true);
       window.removeEventListener("mjk:id-card:upsert", externalStudentHandler);

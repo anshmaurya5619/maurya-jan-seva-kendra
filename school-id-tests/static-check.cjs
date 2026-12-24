@@ -38,7 +38,8 @@ check(moduleSource.includes('function printStudioCards') && moduleSource.include
 check(moduleSource.includes('function saveStudioPng') && moduleSource.includes('data-action="studio-png"'), 'PNG export must be wired');
 check(moduleSource.includes('mjk:id-card:upsert') && moduleSource.includes('upsertStudent: upsertExternalStudent'), 'Other ID Card entry points must be able to sync records');
 check(moduleSource.includes('function initIdCardModule') && moduleSource.includes('destroy()'), 'ID Card module must have an isolated lifecycle');
-check(!/firebase|firestore|fetch\s*\(|localStorage|sessionStorage/i.test(moduleSource), 'ID Card preview module must not introduce backend or persistent writes');
+const executableModuleSource = moduleSource.replace(/^\s*\/\*\*[\s\S]*?\*\/\s*/, '');
+check(!/firebase|firestore|fetch\s*\(|localStorage|sessionStorage/i.test(executableModuleSource), 'ID Card preview module must not introduce backend or persistent writes');
 check(!moduleSource.includes('schoolIdForm'), 'Removed legacy ID Card frontend must not be restored');
 check(studioCss.includes('.mjk-studio-grid') && studioCss.includes('.mjk-studio-sheet--landscape'), 'Studio gallery and A4 layout styles must exist');
 check(moduleCss.includes('.mjk-id-card'), 'Module stylesheet must be scoped to the ID Card module');

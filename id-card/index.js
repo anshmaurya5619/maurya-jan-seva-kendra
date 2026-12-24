@@ -315,13 +315,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (logoPreview) logoPreview.innerHTML = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="Logo preview">' : "LOGO";
     const signPreview = $("[data-sign-preview]");
     if (signPreview) signPreview.innerHTML = settings.signImage ? '<img src="' + escapeHtml(settings.signImage) + '" alt="Sign preview">' : "कोई साइन अपलोड नहीं";
-    $("[data-settings-key]").forEach(button => {
+    $$("[data-settings-key]").forEach(button => {
       button.classList.toggle("is-selected", settings[button.dataset.settingsKey] === button.dataset.settingsValue);
     });
-    $("[data-font-value]").forEach(el => el.textContent = (el.dataset.fontValue === "school" ? settings.schoolFont : settings.detailsFont) + "%");
-    $("[data-settings-toggle]").forEach(input => input.checked = Boolean(settings[input.dataset.settingsToggle]));
-    $("[data-color-field]").forEach(input => input.value = settings[input.dataset.colorField]);
-    $("[data-school-field]").forEach(input => { if (document.activeElement !== input) input.value = settings[input.dataset.schoolField] ?? ""; });
+    $$("[data-font-value]").forEach(el => el.textContent = (el.dataset.fontValue === "school" ? settings.schoolFont : settings.detailsFont) + "%");
+    $$("[data-settings-toggle]").forEach(input => input.checked = Boolean(settings[input.dataset.settingsToggle]));
+    $$("[data-color-field]").forEach(input => input.value = settings[input.dataset.colorField]);
+    $$("[data-school-field]").forEach(input => { if (document.activeElement !== input) input.value = settings[input.dataset.schoolField] ?? ""; });
     const studentSelect = $("[data-preview-student]");
     if (studentSelect) {
       const current = previewStudentId;
@@ -422,14 +422,14 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const list=filteredStudioRecords(),count=$("[data-studio-count]"),empty=$("[data-studio-empty]");
     if(count)count.textContent=(Array.isArray(studioScopeIds)?"चुने हुए ":"कुल ")+list.length+" ID Card · कुल विद्यार्थी "+records.length;
     if(empty)empty.hidden=list.length>0;
-    $("[data-studio-view]").forEach(button=>button.classList.toggle("mjk-studio-btn--selected",button.dataset.studioView===studioView));
+    $$("[data-studio-view]").forEach(button=>button.classList.toggle("mjk-studio-btn--selected",button.dataset.studioView===studioView));
     if(studioView==="a4"){
       const sheetClass=settings.orientation==="portrait"?"mjk-studio-sheet--landscape":"mjk-studio-sheet--portrait";
       const pages=[];
       for(let i=0;i<list.length;i+=10){const page=list.slice(i,i+10);pages.push('<section class="mjk-studio-sheet '+sheetClass+'"><div class="mjk-studio-sheet__head"><span>'+escapeHtml(settings.schoolName)+'</span><span>A4 शीट · '+(pages.length+1)+' · '+page.length+' कार्ड</span></div><div class="mjk-studio-sheet__grid">'+page.map(buildStudioCard).join("")+'</div></section>');}
       gallery.className="mjk-studio-gallery";gallery.innerHTML=pages.join("");
     }else{gallery.className="mjk-studio-grid";gallery.innerHTML=list.map(buildStudioCard).join("");}
-    $("[data-studio-card]").forEach(card=>{const record=records.find(item=>item.id===card.dataset.studioCard);if(record)applyStudioCardSettings(card,record);});
+    $$("[data-studio-card]").forEach(card=>{const record=records.find(item=>item.id===card.dataset.studioCard);if(record)applyStudioCardSettings(card,record);});
   }
   function printStudioCards(ids=null) {
     const list=Array.isArray(ids)?records.filter(record=>ids.includes(record.id)):records.slice();
@@ -726,7 +726,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $("[data-studio-sort]").addEventListener("change", renderStudioCards);
   $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); });
   $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); });
-  $("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
+  $$("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
   $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); });
   $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); });
   $("[data-select-all]").addEventListener("change", event => {
@@ -756,16 +756,16 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     }
   };
   window.addEventListener("change", delegatedChangeHandler, true);
-  $("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
+  $$("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
     settings.orientation = button.dataset.idOrientation;
-    $("[data-id-orientation]").forEach(item => item.classList.toggle("is-selected", item.dataset.idOrientation === settings.orientation));
-    $('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
+    $$("[data-id-orientation]").forEach(item => item.classList.toggle("is-selected", item.dataset.idOrientation === settings.orientation));
+    $$('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
     renderLiveCard();
   }));
-  $("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
+  $$("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
     settings.labelLanguage = button.dataset.idLang;
-    $("[data-id-lang]").forEach(item => item.classList.toggle("is-selected", item.dataset.idLang === settings.labelLanguage));
-    $('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
+    $$("[data-id-lang]").forEach(item => item.classList.toggle("is-selected", item.dataset.idLang === settings.labelLanguage));
+    $$('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
     renderLiveCard();
   }));
 

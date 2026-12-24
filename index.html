@@ -478,7 +478,7 @@ window.mjkIdCardBackend={
    // original legacy field; this patch adds the current schema fields without erasing data.
    const normalizeLegacyCard=(data,docId)=>{
     const rawClass=String(data.className??data.class??data.cls??'').trim();
-    const classParts=rawClass.match(/^(.+?)[\\s-]+([A-Za-z0-9]+)$/);
+    const classParts=rawClass.match(/^(.+?)[\s-]+([A-Za-z0-9]+)$/);
     const studentPhoto=typeof data.studentPhoto==='string'&&data.studentPhoto.length<400000?data.studentPhoto:(typeof data.photo==='string'&&data.photo.length<400000?data.photo:'');
     const schoolLogo=typeof data.schoolLogo==='string'&&data.schoolLogo.length<200000?data.schoolLogo:(typeof data.logo==='string'&&data.logo.length<200000?data.logo:'');
     const theme=['navy','black','blue','green','purple','mix','custom'].includes(data.cardTheme)?data.cardTheme:'blue';

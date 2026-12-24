@@ -74,7 +74,7 @@ try {
 check(html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes("format:'MJK-ID-CARD-RECOVERY-AUDIT'") && moduleSource.includes('कोई डेटा अपने-आप नए स्कूल में नहीं जोड़ा जाएगा'), 'Legacy recovery must be an explicit read-only audit before any record migration');
 check(html.includes('uniqueSelectedName=!!selected&&matchingSchools.length===1') && html.includes('registeredIds.has(sid)'), 'Recovery audit must not auto-assign records across registered schools');
 check(html.includes('async listHistory(schoolId,schoolName)') && html.includes('uniqueName='), 'History must include legacy school records without cross-school mixing');
-check(moduleSource.includes('settings.labelLanguage = button.dataset.idLang') && moduleSource.includes('renderLiveCard();\n    renderStudioCards();'), 'Language changes must refresh the live preview and all Studio cards');
+check(moduleSource.includes('applyIdCardPreference("labelLanguage", button.dataset.idLang)') && moduleSource.includes('function applyIdCardPreference(key, value)') && moduleSource.includes('renderLiveCard();\n    renderStudioCards();'), 'Language changes must refresh the live preview and all Studio cards');
 check(html.includes('async restoreStudent(id)') && html.includes("action:'restored'"), 'Deleted student cards must be restorable with an audit event');
 check(moduleSource.includes('data-action="restore-student"') && moduleSource.includes('backendApi.restoreStudent(id)'), 'History screen must expose and execute restore for deleted cards');
 

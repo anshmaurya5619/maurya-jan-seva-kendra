@@ -70,7 +70,7 @@ try {
   try { fs.unlinkSync(syntaxPath); } catch (_) {}
 }
 
-check(html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes("format:'MJK-ID-CARD-RECOVERY-AUDIT'") && html.includes('कोई रिकॉर्ड अपने-आप नए स्कूल में नहीं जोड़ा जाएगा'), 'Legacy recovery must be an explicit read-only audit before any record migration');
+check(html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes("format:'MJK-ID-CARD-RECOVERY-AUDIT'") && moduleSource.includes('कोई डेटा अपने-आप नए स्कूल में नहीं जोड़ा जाएगा'), 'Legacy recovery must be an explicit read-only audit before any record migration');
 check(html.includes('uniqueSelectedName=!!selected&&matchingSchools.length===1') && html.includes('registeredIds.has(sid)'), 'Recovery audit must not auto-assign records across registered schools');
 check(html.includes('async listHistory(schoolId,schoolName)') && html.includes('uniqueName='), 'History must include legacy school records without cross-school mixing');
 check(moduleSource.includes('settings.labelLanguage = button.dataset.idLang') && moduleSource.includes('renderLiveCard();\n    renderStudioCards();'), 'Language changes must refresh the live preview and all Studio cards');

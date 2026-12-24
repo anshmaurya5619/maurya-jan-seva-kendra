@@ -107,7 +107,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
             <div class="mjk-settings-wrap">
               <section class="mjk-settings-panel">
                 <div class="mjk-settings-panel-head"><div><h2>ID Card डिज़ाइन, स्कूल Logo व Principal Sign सेटिंग्स</h2><p>अपना स्कूल का ID Card डिज़ाइन (PNG/JPG) अपलोड करें और सेटिंग्स कस्टमाइज़ करें।</p></div><button type="button" class="mjk-settings-reset" data-action="reset-settings">↻ डिफॉल्ट रीसेट</button></div>
-                <div class="mjk-settings-note">यहाँ चुनी गई सेटिंग्स नीचे दिए गए लाइव ID Card प्रीव्यू में तुरंत दिखाई देंगी। अभी ये बदलाव केवल इस पेज के Preview Mode में रहेंगे।</div>
+                <div class="mjk-settings-note">यहाँ किए गए डिज़ाइन और स्कूल सेटिंग्स सुरक्षित डेटाबेस में सेव होंगे और सभी कार्डों पर लाइव लागू होंगे।</div>
 
                 <section class="mjk-settings-language">
                   <div class="mjk-settings-section-title"><div><strong>◎ ID Card प्रिंट भाषा विकल्प</strong><p>चुनें कि ID Card के लेबल (Class, Roll No, Father Name आदि) किस भाषा में दिखें।</p></div><div class="mjk-settings-inline"><button type="button" data-settings-key="labelLanguage" data-settings-value="en">English सैंपल नाम भरें</button><button type="button" data-settings-key="labelLanguage" data-settings-value="hi">हिंदी सैंपल नाम भरें</button></div></div>
@@ -225,7 +225,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function applySchoolSettings(school) {
     const d=school?.idCardDesigner||{};
-    settings={...settings,schoolName:d.name||school?.name||settings.schoolName,schoolAddress:d.address||school?.schoolAddress||"",schoolPhone:d.phone||school?.schoolPhone||"",logoImage:d.logo||"",signImage:d.signature||"",orientation:d.orientation||"portrait",labelLanguage:d.language||"auto",qrMode:d.code||"both",frameTheme:({royal:"royal",maroon:"maroon",green:"emerald",minimal:"slate",custom:"teal",navy:"royal"}[d.theme]||"royal"),primaryColor:d.primary||"#203f86",accentColor:d.accent||"#b45309",studentText:d.text||"#17243b",session:d.academicYear||"2026-27",principalName:d.principalName||"",signLabel:d.principalTitle||"प्रधानाचार्य हस्ताक्षर",schoolFont:Number(d.schoolNameSize||100),detailsFont:Number(d.studentNameSize||100),extraBold:Boolean(d.extraBold||d.bold),multiColor:Boolean(d.multiColor),cropMarks:d.cropMarks!==false,designImage:school?.cardTemplatePortrait||""};
+    settings={...settings,schoolName:d.name||school?.name||settings.schoolName,schoolAddress:d.address||school?.schoolAddress||"",schoolPhone:d.phone||school?.schoolPhone||"",logoImage:d.logo||"",signImage:d.signature||"",orientation:d.orientation||"portrait",labelLanguage:d.language||"auto",qrMode:d.code||"both",frameTheme:({royal:"royal",maroon:"maroon",green:"emerald",minimal:"slate",custom:"teal",navy:"royal"}[d.theme]||"royal"),primaryColor:d.primary||"#203f86",accentColor:d.accent||"#b45309",studentText:d.text||"#17243b",session:d.academicYear||"2026-27",principalName:d.principalName||"",signLabel:d.principalTitle||"प्रधानाचार्य हस्ताक्षर",schoolFont:Number(d.schoolNameSize||100),detailsFont:Number(d.studentNameSize||100),extraBold:Boolean(d.extraBold||d.bold),multiColor:Boolean(d.multiColor),cropMarks:d.cropMarks!==false,designImage:(d.orientation||"portrait")==="portrait"?(school?.cardTemplatePortrait||""):(school?.cardTemplateLandscape||"")};
     if(d.wordColors&&typeof d.wordColors==="object")Object.assign(settings,d.wordColors);
   }
   function setBackendStatus(message,error=false){const el=$("[data-backend-status]");if(el){el.textContent=message;el.classList.toggle("is-error",error);}}
@@ -849,8 +849,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     }catch(error){console.error("External student sync failed",error);showToast("विद्यार्थी सिंक नहीं हुआ: "+(error.message||""));return false;}
   }
   const externalStudentHandler = event => {
-    const savedId = upsertExternalStudent(event.detail);
-    if (savedId) showToast("नया विद्यार्थी ID Card Studio में जोड़ दिया गया।");
+    upsertExternalStudent(event.detail).then(savedId=>{if(savedId)showToast("विद्यार्थी डेटाबेस में सेव होकर ID Card Studio में जोड़ दिया गया।");});
   };
   window.addEventListener("mjk:id-card:upsert", externalStudentHandler);
   window.mjkIdCardStudio = {

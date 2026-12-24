@@ -597,7 +597,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function csvCell(value) { return '"' + String(value ?? "").replace(/"/g, '""') + '"'; }
   function exportStudentCsv() {
-    if (!backendConnected || !backendSchoolId) return showToast("डेटाबेस कनेक्ट नहीं है। एक्सपोर्ट नहीं हुआ।");
+    if (!backendApi) return showToast("डेटाबेस सेवा शुरू नहीं हुई। पेज Refresh करें।");
+    if (!backendSchoolId) return showToast("पहले ऊपर से स्कूल चुनें; फिर CSV Export करें।");
+    if (!backendConnected) return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।");
     if (!records.length) return showToast("एक्सपोर्ट के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
     const headers = ["विद्यार्थी का नाम","Student ID","कक्षा","Section","Roll Number","पिता का नाम","माता का नाम","जन्मतिथि","मोबाइल","पता","स्कूल","शैक्षणिक सत्र"];
     const rows = records.map(r => [r.name,r.studentId,r.cls.split(/[- ]/)[0]||"",r.cls.match(/[- ]([^- ]+)$/)?.[1]||"",r.roll,r.father,r.mother,r.dob,r.phone,r.address,settings.schoolName,settings.session]);
@@ -606,7 +608,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const status=$("[data-backup-status]"); if(status)status.textContent=records.length+" विद्यार्थी CSV में एक्सपोर्ट हुए।";
   }
   function exportStudentJson() {
-    if (!backendConnected || !backendSchoolId) return showToast("डेटाबेस कनेक्ट नहीं है। बैकअप नहीं बना।");
+    if (!backendApi) return showToast("डेटाबेस सेवा शुरू नहीं हुई। पेज Refresh करें।");
+    if (!backendSchoolId) return showToast("पहले ऊपर से स्कूल चुनें; फिर JSON Backup बनाएँ।");
+    if (!backendConnected) return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।");
     if (!records.length) return showToast("बैकअप के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
     const backup={format:"MJK-ID-CARD-BACKUP",version:1,exportedAt:new Date().toISOString(),school:backendSchool,settings,students:records};
     downloadTextFile("ID-Card-Backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(backup,null,2),"application/json");
@@ -650,16 +654,19 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   function resetSettings(resetFonts = false) {
     const defaults = {
       labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
-      schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
-      schoolAddress: "",
-      schoolPhone: "", session: "2026-27",
-      principalName: "", signLabel: "प्रधानाचार्य हस्ताक्षर",
+      // Reset the visual design, never replace the identity/assets of the selected school.
+      schoolName: settings.schoolName || backendSchool?.name || "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
+      schoolAddress: settings.schoolAddress || backendSchool?.schoolAddress || "",
+      schoolPhone: settings.schoolPhone || backendSchool?.schoolPhone || "",
+      session: settings.session || backendSchool?.idCardDesigner?.academicYear || "2026-27",
+      principalName: settings.principalName || "", signLabel: settings.signLabel || "प्रधानाचार्य हस्ताक्षर",
       schoolFont: 100, detailsFont: 100, wordTheme: "classic", frameTheme: "royal",
       extraBold: false, multiColor: false, cropMarks: true,
       schoolText: "#ffffff", studentText: "#17243b", classText: "#203f86",
       labelText: "#53647d", detailText: "#17243b", fatherText: "#17243b",
       primaryColor: "#203f86", accentColor: "#b45309",
-      designImage: "", logoImage: "", signImage: ""
+      designImage: settings.designImage || "", logoImage: settings.logoImage || "",
+      signImage: settings.signImage || "", stampImage: settings.stampImage || ""
     };
     if (resetFonts) {
       settings.schoolFont = defaults.schoolFont; settings.detailsFont = defaults.detailsFont;
@@ -928,7 +935,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
   $$("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
   $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); saveIdCardUiState(); });
-  $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); });
+  $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); saveIdCardUiState(); });
   $("[data-select-all]").addEventListener("change", event => {
     $$("[data-select-record]").forEach(input => { input.checked = event.target.checked; });
     updateSelectionBar();

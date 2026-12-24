@@ -404,7 +404,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(barcode) barcode.hidden=settings.qrMode==="qr"||settings.qrMode==="none";
     const codes=q(".mjk-live-card__codes");
     if(codes) codes.classList.toggle("is-no-code",settings.qrMode==="none");
-    const qr=q(".mjk-live-card__qr");
     if(qr){
       qr.classList.remove("has-generated-code");
       qr.innerHTML="<i></i>";
@@ -413,7 +412,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         qr.classList.add("has-generated-code");
       }
     }
-    const barcode=q(".mjk-live-card__barcode"),barcodeSvg=q("[data-id-barcode]");
+    const barcodeSvg=q("[data-id-barcode]");
     if(barcode && barcodeSvg && !barcode.hidden && typeof window.JsBarcode==="function"){
       try{window.JsBarcode(barcodeSvg,String(barcode.dataset.codeValue||record.roll||record.id),{format:"CODE128",displayValue:false,margin:0,height:34,width:1.4});barcode.classList.add("has-generated-code");}
       catch(error){console.warn("Barcode generation failed",error);}

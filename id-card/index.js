@@ -573,7 +573,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     try {
       const events=await backendApi.listHistory(backendSchoolId,backendSchool?.name||settings.schoolName);
       if(!events.length){host.innerHTML='<div class="mjk-id-card__empty-state"><strong>अभी कोई इतिहास उपलब्ध नहीं है</strong><p>नए रिकॉर्ड बनाने या बदलने पर इतिहास यहाँ दिखेगा।</p></div>';status.textContent="0 इतिहास रिकॉर्ड";return;}
-      host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>दिनांक / समय</th><th>विद्यार्थी</th><th>कक्षा / रोल</th><th>कार्रवाई</th><th>किसने किया</th><th>विवरण</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+escapeHtml(e.atLabel||"समय उपलब्ध नहीं")+'</td><td>'+escapeHtml(e.studentName||"—")+'</td><td>'+escapeHtml([e.className,e.rollNumber].filter(Boolean).join(" · ")||"—")+'</td><td>'+escapeHtml(({created:"नया रिकॉर्ड",updated:"अपडेट",deleted:"हटाया",restored:"Restore"}[e.action]||e.action||"—"))+'</td><td>'+escapeHtml(e.byName||"—")+'</td><td>'+escapeHtml(e.details||"—")+'</td></tr>').join("")+'</tbody></table></div>';
+      host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>दिनांक / समय</th><th>विद्यार्थी</th><th>कक्षा / रोल</th><th>कार्रवाई</th><th>किसने किया</th><th>विवरण</th><th>कार्रवाई</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+escapeHtml(e.atLabel||"समय उपलब्ध नहीं")+'</td><td>'+escapeHtml(e.studentName||"—")+'</td><td>'+escapeHtml([e.className,e.rollNumber].filter(Boolean).join(" · ")||"—")+'</td><td>'+escapeHtml(({created:"नया रिकॉर्ड",updated:"अपडेट",deleted:"हटाया",restored:"Restore"}[e.action]||e.action||"—"))+'</td><td>'+escapeHtml(e.byName||"—")+'</td><td>'+escapeHtml(e.details||"—")+'</td><td>'+(e.deleted&&e.action==="deleted"?'<button type="button" class="mjk-studio-btn" data-action="restore-student" data-id="'+escapeHtml(e.cardId)+'">↶ Restore</button>':"—")+'</td></tr>').join("")+'</tbody></table></div>';
       status.textContent=events.length+" इतिहास रिकॉर्ड मिले।";
     } catch(error) { console.error("ID Card history load failed",error);status.textContent="इतिहास लोड नहीं हुआ: "+(error.message||"अनुमति जाँचें।");host.textContent="कृपया दोबारा Refresh करें।"; }
   }
@@ -827,6 +827,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     else if (action === "clear-logo") { settings.logoImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
     else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
     else if (action === "refresh-history") loadHistory();
+    else if (action === "restore-student") {
+      if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। Restore नहीं हुआ।");
+      if(window.confirm("इस विद्यार्थी का हटाया गया ID Card वापस सक्रिय करें?")){
+        button.disabled=true;
+        backendApi.restoreStudent(id).then(()=>{showToast("ID Card रिकॉर्ड वापस सक्रिय हो गया।");loadHistory();}).catch(error=>{console.error("ID Card restore failed",error);showToast("Restore नहीं हुआ: "+(error.message||"अनुमति जाँचें।"));}).finally(()=>{button.disabled=false;});
+      }
+    }
     else if (action === "export-csv") exportStudentCsv();
     else if (action === "export-json") exportStudentJson();
   }

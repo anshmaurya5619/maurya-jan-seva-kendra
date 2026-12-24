@@ -468,7 +468,7 @@ window.mjkIdCardBackend={
  },
  async updateStudent(schoolId,id,record,school,settings){
   const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),batch=writeBatch(db);
-  batch.update(ref,{...idCardPayload(schoolId,record,school,settings,actor),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
+  batch.update(ref,{...idCardPayload(schoolId,record,school,settings,actor),deleted:false,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
   batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'updated',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'विद्यार्थी रिकॉर्ड अपडेट किया गया।'});
   await batch.commit();return id;
  },

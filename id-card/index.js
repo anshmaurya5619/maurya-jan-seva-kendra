@@ -280,11 +280,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       const selector=$("[data-school-select]");
       const addSchoolButton=$("[data-action=\"add-school\"]");if(addSchoolButton)addSchoolButton.hidden=context.actor?.role!=="admin";
       if(selector){
-        selector.innerHTML=availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");
+        selector.innerHTML='<option value="">स्कूल चुनें</option>'+availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");
         selector.hidden=availableSchools.length===0;
       }
       if(context.school)connectSchool(context.school);
-      else setBackendStatus("एक से अधिक स्कूल उपलब्ध हैं। ऊपर से सही स्कूल चुनें।",true);
+      else{const selector=$("[data-school-select]");if(selector)selector.value="";setBackendStatus("एक से अधिक स्कूल उपलब्ध हैं। ऊपर से सही स्कूल चुनें।",true);}
     }catch(error){console.error("ID Card backend initialization failed",error);setBackendStatus(error.message||"डेटाबेस कनेक्शन नहीं हो पाया।",true);showToast(error.message||"ID Card डेटाबेस कनेक्शन नहीं हो पाया।");}
   }
   async function persistSettings(){
@@ -873,7 +873,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     else if (action === "clear-logo") { settings.logoImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
     else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
     else if (action === "clear-stamp") { settings.stampImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
-    else if (action === "add-school") { const name=window.prompt("नए स्कूल का पूरा नाम लिखें");if(!name||!name.trim())return;const address=window.prompt("स्कूल का पता (वैकल्पिक)","")||"";const phone=window.prompt("स्कूल संपर्क नंबर (वैकल्पिक)","")||"";if(!window.confirm("नया स्कूल जोड़ें? इसके विद्यार्थी और कार्ड अलग रिकॉर्ड में रहेंगे।"))return;button.disabled=true;backendApi.createSchool(name.trim(),address.trim(),phone.trim()).then(school=>{availableSchools.push(school);const sel=$("[data-school-select]");sel.innerHTML=availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");sel.hidden=false;connectSchool(school);showToast("नया स्कूल जोड़ दिया गया। अब इसकी Logo, मोहर, Sign और जानकारी अलग सेव होगी।");}).catch(error=>{console.error("School create failed",error);showToast("स्कूल नहीं जुड़ा: "+(error.message||"अनुमति जाँचें।"));}).finally(()=>{button.disabled=false;}); }
+    else if (action === "add-school") { const name=window.prompt("नए स्कूल का पूरा नाम लिखें");if(!name||!name.trim())return;const address=window.prompt("स्कूल का पता (वैकल्पिक)","")||"";const phone=window.prompt("स्कूल संपर्क नंबर (वैकल्पिक)","")||"";if(!window.confirm("नया स्कूल जोड़ें? इसके विद्यार्थी और कार्ड अलग रिकॉर्ड में रहेंगे।"))return;button.disabled=true;backendApi.createSchool(name.trim(),address.trim(),phone.trim()).then(school=>{availableSchools.push(school);const sel=$("[data-school-select]");sel.innerHTML='<option value="">स्कूल चुनें</option>'+availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");sel.hidden=false;connectSchool(school);showToast("नया स्कूल जोड़ दिया गया। अब इसकी Logo, मोहर, Sign और जानकारी अलग सेव होगी।");}).catch(error=>{console.error("School create failed",error);showToast("स्कूल नहीं जुड़ा: "+(error.message||"अनुमति जाँचें।"));}).finally(()=>{button.disabled=false;}); }
     else if (action === "refresh-history") loadHistory();
     else if (action === "restore-student") {
       if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। Restore नहीं हुआ।");

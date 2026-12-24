@@ -887,6 +887,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     $$("[data-id-lang]").forEach(item => item.classList.toggle("is-selected", item.dataset.idLang === settings.labelLanguage));
     $$('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
     renderLiveCard();
+    renderStudioCards();
   }));
 
   async function upsertExternalStudent(input) {

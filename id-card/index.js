@@ -511,6 +511,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       settings.labelText = defaults.labelText; settings.detailText = defaults.detailText; settings.fatherText = defaults.fatherText;
     } else settings = defaults;
     renderLiveCard();
+    renderStudioCards();
   }
   function applyWordTheme(theme) {
     const palettes = {
@@ -531,6 +532,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       const key = kind === "design" ? "designImage" : kind === "logo" ? "logoImage" : "signImage";
       settings[key] = dataUrl;
       renderLiveCard();
+      renderStudioCards();
       showToast(kind === "design" ? "कस्टम ID Card डिज़ाइन जोड़ा गया (Preview)।" : kind === "logo" ? "स्कूल Logo जोड़ा गया (Preview)।" : "Principal Sign जोड़ा गया (Preview)।");
     });
   }
@@ -779,7 +781,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   const delegatedInputHandler = event => {
     if (!root.contains(event.target)) return;
     const field = event.target.dataset.schoolField;
-    if (field) { settings[field] = event.target.value; renderLiveCard(); }
+    if (field) { settings[field] = event.target.value; renderLiveCard(); renderStudioCards(); }
   };
   window.addEventListener("input", delegatedInputHandler, true);
   const delegatedChangeHandler = event => {
@@ -788,9 +790,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const field = event.target.dataset.schoolField;
     if (field) { settings[field] = event.target.value; renderLiveCard(); }
     const colorField = event.target.dataset.colorField;
-    if (colorField) { settings[colorField] = event.target.value; renderLiveCard(); }
+    if (colorField) { settings[colorField] = event.target.value; renderLiveCard(); renderStudioCards(); }
     const toggle = event.target.dataset.settingsToggle;
-    if (toggle) { settings[toggle] = event.target.checked; renderLiveCard(); }
+    if (toggle) { settings[toggle] = event.target.checked; renderLiveCard(); renderStudioCards(); }
     if (event.target.matches("[data-preview-student]")) { previewStudentId = event.target.value; renderLiveCard(); }
     if (event.target.matches("[data-select-record]")) updateSelectionBar();
     if (event.target.matches("[data-camera-input], [data-upload-input]")) handlePhotoChange(event);

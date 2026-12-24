@@ -41,6 +41,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     designImage: "", logoImage: "", signImage: ""
   };
   let previewStudentId = "";
+  let recoveryScan = null;
   let currentPage = 1, editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
   let studioScopeIds = null, studioView = "cards";
   const pageSize = 10;
@@ -101,7 +102,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 <p class="mjk-studio-count" data-studio-count>सभी विद्यार्थियों के ID Card</p><div data-studio-gallery class="mjk-studio-grid" aria-live="polite"></div>
 <div class="mjk-studio-empty" data-studio-empty hidden><strong>कोई ID Card नहीं मिला</strong><p>खोज या कक्षा फ़िल्टर बदलें, अथवा नया विद्यार्थी जोड़ें।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="add-student">＋ नया विद्यार्थी</button></div></section>
           <section class="mjk-id-card__page" data-id-page="history"><div class="mjk-id-card__page-heading"><div><h1>स्कूल ID Card इतिहास</h1><p>चुने हुए स्कूल के विद्यार्थी रिकॉर्ड में हुए बदलावों का समय और विवरण।</p></div><button type="button" class="mjk-studio-btn" data-action="refresh-history">↻ इतिहास Refresh</button></div><div class="mjk-id-card__notice" data-history-status role="status">इतिहास लोड करने के लिए प्रतीक्षा करें…</div><div class="mjk-id-card__table-card" data-history-list><div class="mjk-id-card__empty-state">इतिहास लोड हो रहा है…</div></div></section>
-          <section class="mjk-id-card__page" data-id-page="backup"><div class="mjk-id-card__page-heading"><div><h1>Excel एक्सपोर्ट व बैकअप</h1><p>चुने हुए स्कूल के वास्तविक Firestore विद्यार्थी रिकॉर्ड डाउनलोड करें।</p></div></div><div class="mjk-settings-wrap"><section class="mjk-settings-panel"><h2>Excel के लिए CSV Export</h2><p>CSV फ़ाइल Excel और Google Sheets में खुल जाएगी। इसमें विद्यार्थी, कक्षा, रोल नंबर, पिता, जन्मतिथि, मोबाइल, पता और स्कूल का विवरण होगा।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="export-csv">↓ Excel CSV डाउनलोड</button></section><section class="mjk-settings-panel"><h2>पूरा JSON Backup</h2><p>चुने हुए स्कूल के सभी उपलब्ध विद्यार्थी रिकॉर्ड का अलग बैकअप डाउनलोड करें। यह मूल डेटा को बदलेगा नहीं।</p><button type="button" class="mjk-studio-btn" data-action="export-json">↓ JSON Backup डाउनलोड</button></section></div><div class="mjk-id-card__notice" data-backup-status role="status">डेटाबेस से जुड़े रिकॉर्ड ही एक्सपोर्ट होंगे।</div></section>
+          <section class="mjk-id-card__page" data-id-page="backup"><div class="mjk-id-card__page-heading"><div><h1>Excel एक्सपोर्ट व बैकअप</h1><p>चुने हुए स्कूल के वास्तविक Firestore विद्यार्थी रिकॉर्ड डाउनलोड करें।</p></div></div><div class="mjk-settings-wrap"><section class="mjk-settings-panel"><h2>Excel के लिए CSV Export</h2><p>CSV फ़ाइल Excel और Google Sheets में खुल जाएगी। इसमें विद्यार्थी, कक्षा, रोल नंबर, पिता, जन्मतिथि, मोबाइल, पता और स्कूल का विवरण होगा।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="export-csv">↓ Excel CSV डाउनलोड</button></section><section class="mjk-settings-panel"><h2>पूरा JSON Backup</h2><p>चुने हुए स्कूल के सभी उपलब्ध विद्यार्थी रिकॉर्ड का अलग बैकअप डाउनलोड करें। यह मूल डेटा को बदलेगा नहीं।</p><button type="button" class="mjk-studio-btn" data-action="export-json">↓ JSON Backup डाउनलोड</button></section></div><div class="mjk-id-card__notice" data-backup-status role="status">डेटाबेस से जुड़े रिकॉर्ड ही एक्सपोर्ट होंगे।</div><section class="mjk-settings-panel" style="margin-top:14px"><h2>पुराने ID Card डेटा की Recovery जाँच</h2><p>यह जाँच पुराने, बिना स्कूल ID वाले, दूसरे स्कूल ID से जुड़े और हटाए गए रिकॉर्ड खोजेगी। यह केवल पढ़ेगी—किसी रिकॉर्ड को बदलेगी या Restore नहीं करेगी।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="scan-recovery">पुराना डेटा खोजें</button> <button type="button" class="mjk-studio-btn" data-action="export-recovery" disabled>जाँच रिपोर्ट / मिले रिकॉर्ड डाउनलोड करें</button><div class="mjk-id-card__notice" data-recovery-status role="status" style="margin-top:10px">अभी जाँच नहीं हुई है।</div><div data-recovery-results></div></section></section>
           <section class="mjk-id-card__page" data-id-page="settings">
             <div class="mjk-id-card__page-heading"><div><h1>ID Card डिज़ाइन, स्कूल Logo व Principal Sign</h1><p>अपना कस्टम ID Card डिज़ाइन अपलोड करें, स्कूल Logo, Principal Sign और भाषा कस्टमाइज़ करें।</p></div></div>
             <div class="mjk-settings-wrap">
@@ -611,6 +612,29 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     downloadTextFile("ID-Card-Backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(backup,null,2),"application/json");
     const status=$("[data-backup-status]"); if(status)status.textContent=records.length+" विद्यार्थी JSON बैकअप में सुरक्षित किए गए।";
   }
+  async function scanRecovery() {
+    const status=$("[data-recovery-status]"),host=$("[data-recovery-results]"),exportBtn=$("[data-action='export-recovery']");
+    if(!backendApi||!backendConnected){status.textContent="डेटाबेस कनेक्ट नहीं है। पहले स्कूल चुनें।";return;}
+    status.textContent="पुराने रिकॉर्ड की केवल-पढ़ने वाली जाँच चल रही है…";host.textContent="कृपया प्रतीक्षा करें…";exportBtn.disabled=true;
+    try{
+      recoveryScan=await backendApi.scanRecovery(backendSchoolId,backendSchool?.name||settings.schoolName);
+      const c=recoveryScan.counts;
+      status.textContent="जाँच पूरी: "+c.total+" कुल रिकॉर्ड मिले। कोई रिकॉर्ड बदला नहीं गया।";
+      host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>श्रेणी</th><th>रिकॉर्ड</th><th>मतलब</th></tr></thead><tbody>'+
+       '<tr><td>चुने हुए स्कूल के सक्रिय रिकॉर्ड</td><td>'+c.currentActive+'</td><td>नए सिस्टम में जुड़े हुए</td></tr>'+
+       '<tr><td>बिना School ID, नाम मेल खाता है</td><td>'+c.unassignedMatch+'</td><td>पुराने रिकॉर्ड होने की संभावना</td></tr>'+
+       '<tr><td>दूसरे / अज्ञात School ID वाले</td><td>'+c.unknownSchool+'</td><td>स्कूल रजिस्ट्री से मिलान जरूरी</td></tr>'+
+       '<tr><td>हटाए गए रिकॉर्ड</td><td>'+c.deleted+'</td><td>Restore के लिए अलग पुष्टि जरूरी</td></tr>'+
+       '<tr><td>स्कूल नाम नहीं मिला / अस्पष्ट</td><td>'+c.unmatched+'</td><td>मैन्युअल पहचान जरूरी</td></tr>'+
+       '</tbody></table></div><p class="mjk-id-card__notice">पूरा मूल डेटा JSON में डाउनलोड कर जाँच सकते हैं। कोई डेटा अपने-आप नए स्कूल में नहीं जोड़ा जाएगा।</p>';
+      exportBtn.disabled=false;
+    }catch(error){recoveryScan=null;status.textContent="जाँच पूरी नहीं हुई: "+(error.message||"अनुमति या नेटवर्क जाँचें।");host.textContent="कोई रिकॉर्ड बदला नहीं गया।";}
+  }
+  function exportRecoveryScan(){
+    if(!recoveryScan)return showToast("पहले पुराने डेटा की जाँच चलाएँ।");
+    downloadTextFile("MJK-ID-Card-Recovery-Audit-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(recoveryScan,null,2),"application/json");
+    showToast("Recovery जाँच रिपोर्ट डाउनलोड हो गई।");
+  }
   async function loadHistory() {
     const host=$("[data-history-list]"),status=$("[data-history-status]");
     if(!host||!status)return;
@@ -882,6 +906,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         backendApi.restoreStudent(id).then(()=>{showToast("ID Card रिकॉर्ड वापस सक्रिय हो गया।");loadHistory();}).catch(error=>{console.error("ID Card restore failed",error);showToast("Restore नहीं हुआ: "+(error.message||"अनुमति जाँचें।"));}).finally(()=>{button.disabled=false;});
       }
     }
+    else if (action === "scan-recovery") scanRecovery();
+    else if (action === "export-recovery") exportRecoveryScan();
     else if (action === "export-csv") exportStudentCsv();
     else if (action === "export-json") exportStudentJson();
   }

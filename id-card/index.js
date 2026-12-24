@@ -5,14 +5,6 @@
  */
 const ROOT_ID = "mjkIdCardWorkspaceMount";
 
-const PREVIEW_RECORDS = [
-  { id: "201", roll: "201", name: "रोहन वर्मा", cls: "9-B", father: "श्री सुरेश कुमार वर्मा", dob: "2013-01-19", phone: "9414078921", address: "मानसरोवर कॉलोनी", photo: "" },
-  { id: "202", roll: "202", name: "काव्या पटेल", cls: "9-B", father: "श्री महेंद्र पटेल", dob: "2013-11-04", phone: "9928134509", address: "मालवीय नगर, सेक्टर 7", photo: "" },
-  { id: "101", roll: "101", name: "आरव मौर्य", cls: "10-A", father: "श्री राजकुमार मौर्य", dob: "2012-05-14", phone: "9876543210", address: "शास्त्री नगर, सेक्टर 4", photo: "" },
-  { id: "102", roll: "102", name: "अन्या शर्मा", cls: "10-A", father: "श्री दिनेश चंद्र शर्मा", dob: "2012-08-22", phone: "9829045612", address: "वैशाली नगर, ब्लॉक सी", photo: "" },
-  { id: "301", roll: "301", name: "विवेक सिंह राठौड़", cls: "12-A", father: "श्री गजेन्द्र सिंह राठौड़", dob: "2010-03-28", phone: "9785264108", address: "राजापार्क, गली नं. 3", photo: "" },
-  { id: "302", roll: "302", name: "प्रिया गुप्ता", cls: "12-A", father: "श्री आलोक गुप्ता", dob: "2010-07-11", phone: "9660412890", address: "बापू नगर, मेन रोड", photo: "" }
-];
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -33,13 +25,14 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   if (!root || root.dataset.initialized === "true") return null;
   root.dataset.initialized = "true";
   root.classList.add("mjk-id-card");
-  let records = PREVIEW_RECORDS.map(record => ({ ...record }));
+  let records = [];
+  let backendApi = null, backendSchool = null, backendSchoolId = "", stopStudentListener = null, settingsSaveTimer = null, backendConnected = false;
   let settings = {
     labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
     schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
-    schoolAddress: "सिविल लाइन्स, मुख्य मार्ग, जयपुर - 302006",
-    schoolPhone: "+91 98290-11223", session: "2026-27",
-    principalName: "डॉ. आर. के. शर्मा", signLabel: "प्रधानाचार्य हस्ताक्षर",
+    schoolAddress: "",
+    schoolPhone: "", session: "2026-27",
+    principalName: "", signLabel: "प्रधानाचार्य हस्ताक्षर",
     schoolFont: 100, detailsFont: 100, wordTheme: "classic", frameTheme: "royal",
     extraBold: false, multiColor: false, cropMarks: true,
     schoolText: "#ffffff", studentText: "#17243b", classText: "#203f86",
@@ -47,7 +40,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     primaryColor: "#203f86", accentColor: "#b45309",
     designImage: "", logoImage: "", signImage: ""
   };
-  let previewStudentId = PREVIEW_RECORDS[0]?.id || "";
+  let previewStudentId = "";
   let currentPage = 1, editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
   let studioScopeIds = null, studioView = "cards";
   const pageSize = 10;
@@ -83,7 +76,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
             <div class="mjk-id-card__page-heading"><div><h1>विद्यार्थी रिकॉर्ड व प्रबंधन</h1><p>कक्षा और रोल नंबर के अनुसार रिकॉर्ड खोजें, जोड़ें और प्रिंट करें।</p></div>
               <div class="mjk-id-card__record-actions"><button type="button" class="mjk-id-card__add-student" data-action="add-student">＋ नया विद्यार्थी</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-blue" data-open-tab="settings">▧ ID Card डिज़ाइन अपलोड</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="settings">⚙ Logo व Principal Sign</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-green" data-open-tab="studio">▦ A4 पेज (10 कार्ड) शीट</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="studio">⎙ सभी A4 प्रिंट</button></div>
             </div>
-            <div class="mjk-id-card__notice" role="status"><span>i</span> Preview Mode: यहाँ किए बदलाव केवल इस पेज की मेमोरी में रहेंगे; डेटाबेस में सेव नहीं होंगे।</div>
+            <div class="mjk-id-card__notice" data-backend-status role="status"><span>i</span> सुरक्षित डेटाबेस से कनेक्शन की प्रतीक्षा है…</div>
             <section class="mjk-id-card__filter-card" aria-label="विद्यार्थी खोज और फ़िल्टर">
               <label class="mjk-id-card__search-wrap"><span>⌕</span><input type="search" data-search placeholder="नाम, रोल नंबर, पिता का नाम, मोबाइल या पता से विद्यार्थी खोजें..." autocomplete="off"></label>
               <div class="mjk-id-card__filter-row"><select data-class-filter aria-label="कक्षा फ़िल्टर"><option value="">सभी कक्षाएँ (6)</option></select><select data-sort aria-label="क्रम चुनें"><option value="class-roll">कक्षा व रोल नं. अनुसार</option><option value="roll-asc">रोल नंबर — छोटे से बड़े</option><option value="roll-desc">रोल नंबर — बड़े से छोटे</option><option value="name-asc">नाम — A से Z</option></select><select data-code-mode aria-label="QR और Barcode विकल्प"><option value="both">QR + Barcode दोनों</option><option value="qr">केवल QR Code</option><option value="barcode">केवल Barcode</option><option value="none">कोई नहीं</option></select></div>
@@ -197,7 +190,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
       <div class="mjk-id-card__modal" data-student-modal hidden><div class="mjk-id-card__modal-backdrop" data-action="close-modal"></div>
         <section class="mjk-id-card__dialog" role="dialog" aria-modal="true" aria-labelledby="student-form-title">
-          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी भरें। अभी यह केवल Preview Mode में रहेगी।</p></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
+          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी सुरक्षित डेटाबेस में सेव होगी।</p></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
           <form data-student-form><div class="mjk-id-card__form-grid">
             <label>विद्यार्थी का नाम *<input name="name" required maxlength="90" placeholder="पूरा नाम"></label><label>कक्षा *<input name="cls" required maxlength="20" placeholder="जैसे 9-B"></label><label>रोल नंबर *<input name="roll" required maxlength="20" placeholder="रोल नंबर"></label><label>पिता का नाम<input name="father" maxlength="100" placeholder="पिता का पूरा नाम"></label><label>जन्मतिथि<input name="dob" type="date"></label><label>मोबाइल नंबर<input name="phone" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></label><label class="mjk-id-card__form-wide">विद्यार्थी का पता<textarea name="address" rows="2" maxlength="180" placeholder="पूरा पता"></textarea></label>
           </div>
@@ -224,6 +217,46 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     backup: "Excel एक्सपोर्ट व बैकअप",
     settings: "ID Card डिज़ाइन, स्कूल Logo व Principal Sign"
   };
+
+
+  function firestoreRecord(data) {
+    const cls=[data.className||"",data.section||""].filter(Boolean).join("-");
+    return{id:data.id,studentId:data.studentId||data.id,name:data.studentName||"",cls,roll:data.rollNumber||"",father:data.fatherName||"",dob:data.dob||"",phone:data.phone||"",address:data.studentAddress||"",photo:data.studentPhoto||"",mother:data.motherName||""};
+  }
+  function applySchoolSettings(school) {
+    const d=school?.idCardDesigner||{};
+    settings={...settings,schoolName:d.name||school?.name||settings.schoolName,schoolAddress:d.address||school?.schoolAddress||"",schoolPhone:d.phone||school?.schoolPhone||"",logoImage:d.logo||"",signImage:d.signature||"",orientation:d.orientation||"portrait",labelLanguage:d.language||"auto",qrMode:d.code||"both",frameTheme:({royal:"royal",maroon:"maroon",green:"emerald",minimal:"slate",custom:"teal",navy:"royal"}[d.theme]||"royal"),primaryColor:d.primary||"#203f86",accentColor:d.accent||"#b45309",studentText:d.text||"#17243b",session:d.academicYear||"2026-27",principalName:d.principalName||"",signLabel:d.principalTitle||"प्रधानाचार्य हस्ताक्षर",schoolFont:Number(d.schoolNameSize||100),detailsFont:Number(d.studentNameSize||100),extraBold:Boolean(d.extraBold||d.bold),multiColor:Boolean(d.multiColor),cropMarks:d.cropMarks!==false,designImage:school?.cardTemplatePortrait||""};
+    if(d.wordColors&&typeof d.wordColors==="object")Object.assign(settings,d.wordColors);
+  }
+  function setBackendStatus(message,error=false){const el=$("[data-backend-status]");if(el){el.textContent=message;el.classList.toggle("is-error",error);}}
+  async function initializeBackend(){
+    backendApi=window.mjkIdCardBackend;
+    if(!backendApi){setBackendStatus("डेटाबेस कनेक्शन उपलब्ध नहीं है। पेज Refresh करें।",true);return;}
+    setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
+    try{
+      const context=await backendApi.ready();backendSchool=context.school;backendSchoolId=context.school.id;applySchoolSettings(backendSchool);
+      if(stopStudentListener)stopStudentListener();
+      stopStudentListener=backendApi.listenStudents(backendSchoolId,items=>{
+        records=items.map(firestoreRecord);
+        if(!records.some(x=>x.id===previewStudentId))previewStudentId=records[0]?.id||"";
+        renderRecords();renderLiveCard();renderStudioCards();
+        setBackendStatus("डेटाबेस से लाइव कनेक्शन सक्रिय · "+records.length+" विद्यार्थी");
+      },error=>{console.error("ID Card live listener failed",error);setBackendStatus("डेटाबेस से रिकॉर्ड नहीं पढ़ पाए। अनुमति और इंटरनेट कनेक्शन जाँचें।",true);showToast("विद्यार्थी रिकॉर्ड लोड नहीं हुए।");});
+      backendConnected=true;renderLiveCard();renderStudioCards();
+    }catch(error){console.error("ID Card backend initialization failed",error);setBackendStatus(error.message||"डेटाबेस कनेक्शन नहीं हो पाया।",true);showToast(error.message||"ID Card डेटाबेस कनेक्शन नहीं हो पाया।");}
+  }
+  async function persistSettings(){
+    if(!backendConnected||!backendApi||!backendSchoolId)return;
+    try{await backendApi.saveSchool(backendSchoolId,settings);setBackendStatus("डिज़ाइन और स्कूल सेटिंग्स डेटाबेस में सेव हैं · लाइव");}
+    catch(error){console.error("ID Card settings save failed",error);showToast("डिज़ाइन सेटिंग्स सेव नहीं हुईं: "+(error.message||"अनुमति जाँचें।"));}
+  }
+  function queueSettingsSave(){clearTimeout(settingsSaveTimer);settingsSaveTimer=setTimeout(persistSettings,650);}
+  async function compressImage(dataUrl,maxChars=380000){
+    if(!dataUrl||dataUrl.length<=maxChars)return dataUrl||"";
+    const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=dataUrl;});
+    const canvas=document.createElement("canvas"),scale=Math.min(1,900/Math.max(image.width,image.height));canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+    let quality=.78,result=canvas.toDataURL("image/jpeg",quality);while(result.length>maxChars&&quality>.35){quality-=.08;result=canvas.toDataURL("image/jpeg",quality);}if(result.length>maxChars)throw new Error("इमेज का आकार Firestore सीमा से बड़ा है। छोटी फोटो चुनें।");return result;
+  }
 
   function showToast(message) {
     const toast = $("[data-toast]");
@@ -493,9 +526,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const defaults = {
       labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
       schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
-      schoolAddress: "सिविल लाइन्स, मुख्य मार्ग, जयपुर - 302006",
-      schoolPhone: "+91 98290-11223", session: "2026-27",
-      principalName: "डॉ. आर. के. शर्मा", signLabel: "प्रधानाचार्य हस्ताक्षर",
+      schoolAddress: "",
+      schoolPhone: "", session: "2026-27",
+      principalName: "", signLabel: "प्रधानाचार्य हस्ताक्षर",
       schoolFont: 100, detailsFont: 100, wordTheme: "classic", frameTheme: "royal",
       extraBold: false, multiColor: false, cropMarks: true,
       schoolText: "#ffffff", studentText: "#17243b", classText: "#203f86",

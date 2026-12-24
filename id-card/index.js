@@ -426,6 +426,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
   function buildLiveCardMarkup(record) {
     const id = escapeHtml(record.id);
+    const qrPayload=JSON.stringify({v:1,schoolId:backendSchoolId,studentId:record.studentId||record.id,roll:record.roll||"",class:record.cls||""});
     const labels = settings.labelLanguage === "en" || (settings.labelLanguage === "auto" && window.mjkLang === "en")
       ? ["Father Name:","Date of Birth:","Mobile:","Address:"]
       : ["पिता का नाम:","जन्मतिथि:","मोबाइल:","पता:"];
@@ -446,7 +447,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       '<header class="mjk-live-card__header"><div class="mjk-live-card__school-row"><div class="mjk-live-card__logo">' + logoHtml + '</div><div class="mjk-live-card__school-copy"><strong>' + escapeHtml(settings.schoolName) + '</strong><small>शैक्षणिक सत्र : ' + escapeHtml(settings.session) + '</small></div></div><div class="mjk-live-card__band">विद्यार्थी पहचान पत्र</div></header>' +
       '<div class="mjk-live-card__body"><div class="mjk-live-card__photo">' + photoHtml + '</div><strong class="mjk-live-card__student">' + escapeHtml(record.name) + '</strong><span class="mjk-live-card__class">कक्षा : ' + escapeHtml(record.cls) + ' · रोल नं. : ' + escapeHtml(record.roll) + '</span>' +
       '<div class="mjk-live-card__details"><div><span>' + labels[0] + '</span><b>' + escapeHtml(record.father || "—") + '</b></div><div><span>' + labels[1] + '</span><b>' + escapeHtml(formatDate(record.dob)) + '</b></div><div><span>' + labels[2] + '</span><b>' + escapeHtml(record.phone || "—") + '</b></div><div><span>' + labels[3] + '</span><b>' + escapeHtml(record.address || "—") + '</b></div></div>' +
-      '<div class="mjk-live-card__codes">' + stampHtml + '<div class="mjk-live-card__qr" data-id-qr data-code-value="MJK-ID|' + id + '|ROLL|' + escapeHtml(record.roll) + '|CLASS|' + escapeHtml(record.cls) + '" aria-label="Student code"' + qrHidden + '><i></i></div><div class="mjk-live-card__barcode" data-code-value="' + escapeHtml(record.roll || record.id) + '"' + barcodeHidden + '><svg data-id-barcode role="img" aria-label="Barcode"></svg><i></i><small>' + escapeHtml(record.roll) + ' · ' + escapeHtml(record.cls) + '</small></div><div class="mjk-live-card__sign">' + signHtml + '<small>' + escapeHtml(settings.signLabel || "") + '</small></div></div></div>' +
+      '<div class="mjk-live-card__codes">' + stampHtml + '<div class="mjk-live-card__qr" data-id-qr data-code-value="' + escapeHtml(qrPayload) + '" aria-label="Student code"' + qrHidden + '><i></i></div><div class="mjk-live-card__barcode" data-code-value="' + escapeHtml(record.roll || record.id) + '"' + barcodeHidden + '><svg data-id-barcode role="img" aria-label="Barcode"></svg><i></i><small>' + escapeHtml(record.roll) + ' · ' + escapeHtml(record.cls) + '</small></div><div class="mjk-live-card__sign">' + signHtml + '<small>' + escapeHtml(settings.signLabel || "") + '</small></div></div></div>' +
       '<footer class="mjk-live-card__footer"><span>' + escapeHtml(settings.schoolPhone || "") + '</span><span>' + escapeHtml(settings.schoolAddress || "") + '</span></footer></article>';
   }
 

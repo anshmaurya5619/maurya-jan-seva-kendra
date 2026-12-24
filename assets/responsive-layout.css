@@ -112,3 +112,27 @@ body:has(#appShell:not(.hidden)) {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+
+/* ID Card full-screen route: overrides generic responsive dashboard layout.
+   The ID Card page must occupy the workspace; dashboard chrome must not remain. */
+body:has(#appShell.mjk-id-card-fullscreen) > .topbar{display:none!important}
+body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height:100dvh!important;background:#f3f6fb!important;color:#17243b!important}
+#appShell.mjk-id-card-fullscreen{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important;background:#f3f6fb!important}
+#appShell.mjk-id-card-fullscreen>.sidebar{display:none!important}
+#appShell.mjk-id-card-fullscreen>.workspace{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important}
+#appShell.mjk-id-card-fullscreen>.workspace>.page-head,
+#appShell.mjk-id-card-fullscreen>.workspace>#appMsg,
+#appShell.mjk-id-card-fullscreen>.workspace>#dashboardStats{display:none!important}
+#appShell.mjk-id-card-fullscreen #page-id-card{display:block!important;width:100%!important;min-width:0!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important}
+#appShell.mjk-id-card-fullscreen #mjkIdCardWorkspaceMount{display:block;width:100%;min-width:0;min-height:100vh;min-height:100dvh;margin:0;border:0;border-radius:0}
+#appShell.mjk-id-card-fullscreen .mjk-id-card__app{display:flex;flex-direction:column;width:100%;min-height:100vh;min-height:100dvh;border:0;border-radius:0}
+#appShell.mjk-id-card-fullscreen .mjk-id-card__layout{flex:1;min-height:calc(100vh - 62px)!important;min-height:calc(100dvh - 62px)!important}
+@media(max-width:680px){
+ #appShell.mjk-id-card-fullscreen,
+ #appShell.mjk-id-card-fullscreen>.workspace{padding:0!important;gap:0!important}
+ #appShell.mjk-id-card-fullscreen #page-id-card,
+ #appShell.mjk-id-card-fullscreen #mjkIdCardWorkspaceMount,
+ #appShell.mjk-id-card-fullscreen .mjk-id-card__app{min-height:100vh!important;min-height:100dvh!important}
+ #appShell.mjk-id-card-fullscreen .mjk-id-card__layout{min-height:calc(100vh - 58px)!important;min-height:calc(100dvh - 58px)!important}
+}

@@ -592,3 +592,11 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
     margin-bottom:14px;
   }
 }
+
+
+/* School seal is stored and rendered per selected school's card design. */
+.mjk-live-card__stamp{display:block;width:34px;height:34px;max-width:34px;max-height:34px;object-fit:contain;align-self:center;flex:0 0 auto}
+.mjk-live-card__stamp[hidden]{display:none!important}
+.mjk-live-card__codes{align-items:center}
+.mjk-id-card__top-actions [data-school-select]{max-width:min(210px,38vw);min-width:120px}
+@media(max-width:680px){.mjk-id-card__top-actions [data-school-select]{max-width:46vw;min-width:105px}}

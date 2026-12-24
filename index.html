@@ -459,7 +459,7 @@ window.mjkIdCardBackend={
   }
   window.mjkIdCardSelectedSchoolName=school?.name||"";return{actor,school,schools};
  },
- listenStudents(schoolId,next,error){if(!auth.currentUser)throw new Error('लॉगिन की आवश्यकता है।');const schoolName=String((window.mjkIdCardSelectedSchoolName||'')).trim().toLocaleLowerCase('hi');return onSnapshot(collection(db,'schoolIdCards'),snap=>next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true&&(x.schoolId===schoolId||(!x.schoolId&&String(x.schoolName||'').trim().toLocaleLowerCase('hi')===schoolName)))),error)},
+ listenStudents(schoolId,schoolName,next,error){if(!auth.currentUser)throw new Error('लॉगिन की आवश्यकता है।');const selectedName=String(schoolName||'').trim().toLocaleLowerCase('hi');return onSnapshot(collection(db,'schoolIdCards'),snap=>next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true&&(x.schoolId===schoolId||(!x.schoolId&&String(x.schoolName||'').trim().toLocaleLowerCase('hi')===selectedName)))),error)},
  async createStudent(schoolId,record,school,settings){
   const actor=await idCardWaitForActor(),ref=doc(collection(db,'schoolIdCards')),data=idCardPayload(schoolId,record,school,settings,actor);
   const batch=writeBatch(db);batch.set(ref,{...data,createdByUid:actor.uid,createdByName:actor.name,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name,deleted:false});

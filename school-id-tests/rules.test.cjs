@@ -237,6 +237,38 @@ describe('School ID Firestore rules', function () {
     assert.equal(saved.data().studentPhoto, '');
   });
 
+  it('allows safe normalization of pre-Studio legacy cards missing current required fields', async function () {
+    const db = dbFor('admin-user');
+    const schoolRef = doc(db, 'schoolIdSchools', 'legacy-recovery-school');
+    await assertSucceeds(setDoc(schoolRef, schoolData('admin-user', 'Legacy Recovery School')));
+    const legacyRef = doc(db, 'schoolIdCards', 'legacy-card-minimal');
+    await env.withSecurityRulesDisabled(async context => {
+      await setDoc(doc(context.firestore(), 'schoolIdCards', 'legacy-card-minimal'), {
+        name:'Legacy Student', father:'Legacy Father', class:'9-B', roll:'21',
+        address:'Old address', photo:'data:image/png;base64,UE5H',
+        schoolName:'Legacy Recovery School', schoolId:'',
+        createdByUid:'admin-user', createdByName:'Test Admin',
+        createdAt:serverTimestamp()
+      });
+    });
+    await assertSucceeds(updateDoc(legacyRef, {
+      studentName:'Legacy Student', studentId:'legacy-card-minimal',
+      fatherName:'Legacy Father', motherName:'', schoolId:'legacy-recovery-school',
+      language:'hi', schoolName:'Legacy Recovery School', schoolAddress:'Old address',
+      schoolPhone:'', className:'9', section:'B', rollNumber:'21', dob:'', phone:'',
+      studentAddress:'Old address', academicYear:'',
+      studentPhoto:'data:image/png;base64,UE5H', schoolLogo:'',
+      orientation:'portrait', cardTheme:'blue', cardTopColor:'#203f86',
+      cardBottomColor:'#b45309', deleted:false,
+      updatedAt:serverTimestamp(), updatedByUid:'admin-user', updatedByName:'Test Admin'
+    }));
+    const saved = await assertSucceeds(getDoc(legacyRef));
+    assert.equal(saved.data().schoolId, 'legacy-recovery-school');
+    assert.equal(saved.data().studentName, 'Legacy Student');
+    assert.equal(saved.data().studentPhoto, 'data:image/png;base64,UE5H');
+    assert.equal(saved.data().deleted, false);
+  });
+
   it('stores only the selected Hindi or English card language', async function () {
     const db = dbFor();
     const hindiRef = doc(db, 'schoolIdCards', 'card-language-hi');

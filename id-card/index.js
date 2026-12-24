@@ -220,8 +220,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
 
   function firestoreRecord(data) {
-    const cls=[data.className||"",data.section||""].filter(Boolean).join("-");
-    return{id:data.id,studentId:data.studentId||data.id,name:data.studentName||"",cls,roll:data.rollNumber||"",father:data.fatherName||"",dob:data.dob||"",phone:data.phone||"",address:data.studentAddress||"",photo:data.studentPhoto||"",mother:data.motherName||""};
+    const legacyClass=String(data.className||data.class||data.cls||"").trim();
+    const parts=legacyClass.match(/^(.+?)[\s-]+([A-Za-z0-9]+)$/);
+    const cls=[parts?(data.className&&data.className!==parts[0]?data.className:parts[1]):(data.className||legacyClass),data.section||(parts?parts[2]:"")].filter(Boolean).join("-");
+    return{id:data.id,studentId:data.studentId||data.id,name:data.studentName||data.name||data.student_name||"",cls,roll:data.rollNumber||data.roll||"",father:data.fatherName||data.father||data.father_name||"",dob:data.dob||data.dateOfBirth||"",phone:data.phone||data.mobile||"",address:data.studentAddress||data.address||"",photo:data.studentPhoto||data.photo||"",mother:data.motherName||data.mother||data.mother_name||""};
   }
   function applySchoolSettings(school) {
     const d=school?.idCardDesigner||{};

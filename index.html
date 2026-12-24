@@ -439,6 +439,47 @@ const cfg={apiKey:'AIzaSyARVksls_K3TwXGIBcltzcUYbwgh3_dhYc',authDomain:'maurya-j
 const app=getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0)),escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let user=null,profile=null,bills=[],customers=[],chosenCustomer=null,receiptData=null,photoData='',expenses=[];$('year').textContent=new Date().getFullYear();$('billDate').value=dateInputValue();$('expenseDate').value=dateInputValue();
+
+// MJK_DEVICE_SESSION_12H_V1 — one absolute 12-hour session per browser/device.
+const MJK_SESSION_KEY='mjk-device-session-v1',MJK_SESSION_LIMIT=12*60*60*1000;
+let mjkSessionTimer=null;
+function mjkClearSessionTimer(){if(mjkSessionTimer){clearTimeout(mjkSessionTimer);mjkSessionTimer=null}}
+function mjkReadOrStartSession(u){
+ const now=Date.now();let record=null;
+ try{record=JSON.parse(localStorage.getItem(MJK_SESSION_KEY)||'null')}catch(_){}
+ if(record&&record.uid===u.uid&&Number.isFinite(record.startedAt)&&Number.isFinite(record.expiresAt)&&record.expiresAt-record.startedAt===MJK_SESSION_LIMIT){
+  if(record.expiresAt<=now)return null;
+  return record;
+ }
+ record={uid:u.uid,startedAt:now,expiresAt:now+MJK_SESSION_LIMIT};
+ try{localStorage.setItem(MJK_SESSION_KEY,JSON.stringify(record))}
+ catch(_){throw new Error('इस डिवाइस पर सुरक्षित Session सेव नहीं हो सका। Browser storage चालू करके दोबारा Login करें।')}
+ return record;
+}
+function mjkScheduleSessionExpiry(u,record){
+ mjkClearSessionTimer();
+ const remaining=record.expiresAt-Date.now();
+ if(remaining<=0){mjkExpireSession(u);return}
+ mjkSessionTimer=setTimeout(()=>mjkExpireSession(u),Math.min(remaining,2147480000));
+}
+async function mjkExpireSession(u){
+ if(!auth.currentUser||auth.currentUser.uid!==u.uid)return;
+ mjkClearSessionTimer();
+ try{localStorage.removeItem(MJK_SESSION_KEY)}catch(_){}
+ try{await signOut(auth)}catch(e){console.error('MJK session expiry sign-out failed',e)}
+ user=null;profile=null;setPublic();
+ msg('loginMsg','आपका 12 घंटे का Login Session समाप्त हो गया है। कृपया दोबारा Login करें।');
+}
+async function mjkValidateDeviceSession(u){
+ const record=mjkReadOrStartSession(u);
+ if(!record){await mjkExpireSession(u);return false}
+ mjkScheduleSessionExpiry(u,record);
+ return true;
+}
+window.addEventListener('focus',()=>{if(auth.currentUser)mjkValidateDeviceSession(auth.currentUser).catch(e=>console.error('MJK session check failed',e))});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth.currentUser)mjkValidateDeviceSession(auth.currentUser).catch(e=>console.error('MJK session check failed',e))});
+window.addEventListener('storage',e=>{if(e.key===MJK_SESSION_KEY&&!e.newValue&&auth.currentUser){mjkClearSessionTimer();signOut(auth).catch(err=>console.error('MJK cross-tab sign-out failed',err))}});
+
 function idCardActor(){if(!user||!profile||profile.status!=='active'||!['admin','worker'].includes(profile.role))throw new Error('ID Card के लिए सक्रिय Admin/Worker लॉगिन जरूरी है।');return{uid:user.uid,name:String(profile.name||user.email||'Staff').slice(0,100),role:profile.role}}
 async function idCardWaitForActor(){
  let u=auth.currentUser;
@@ -786,7 +827,7 @@ window.mjkNavigateToPage=showPage;
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));$('openLogin').onclick=()=>{$('email').focus();$('loginPanel').scrollIntoView({behavior:'smooth',block:'center'})};$('publicBtn').onclick=setPublic;$('brandHome').onclick=()=>{if(user&&profile){setApp();showPage('dashboard')}else setPublic()};
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;msg('loginMsg','');try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value)}catch(err){console.error('MJK login failed',err.code,err.message);let m=window.mjkLang==='en'?'Login could not be completed. Please try again.':'लॉगिन नहीं हो सका। कृपया दोबारा प्रयास करें।';if(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(err.code))m=window.mjkLang==='en'?'Email or password is incorrect.':'Email या Password गलत है।';else if(err.code==='auth/network-request-failed')m=window.mjkLang==='en'?'Internet connection failed.':'इंटरनेट कनेक्शन जाँचें।';else if(err.code==='auth/too-many-requests')m=window.mjkLang==='en'?'Too many attempts. Wait a while and try again.':'कई बार कोशिश हुई है। कुछ देर बाद दोबारा करें।';else if(err.code==='auth/operation-not-allowed')m='यह लॉगिन तरीका अभी उपलब्ध नहीं है। कृपया Admin से संपर्क करें।';else if(err.code==='auth/unauthorized-domain')m='इस वेबसाइट पर लॉगिन सेवा अभी सही तरह से सेट नहीं है। कृपया Admin से संपर्क करें।';msg('loginMsg',m)}finally{$('loginBtn').disabled=false}};
 $('resetBtn').onclick=async()=>{const email=$('email').value.trim();if(!email)return msg('loginMsg',window.mjkLang==='en'?'Enter your email first.':'पहले Email लिखें।');try{await sendPasswordResetEmail(auth,email);msg('loginMsg',window.mjkLang==='en'?'Password reset email sent. Check Inbox and Spam.':'Password reset email भेजा गया। Inbox और Spam देखें।',true)}catch(e){msg('loginMsg',window.mjkLang==='en'?'Could not send the reset email. Check the email and try again.':'Reset email नहीं भेजा जा सका। Email जाँचकर दोबारा कोशिश करें।')}};
-onAuthStateChanged(auth,async u=>{user=u;profile=null;if(!u){setPublic();return}try{const s=await getDoc(doc(db,'users',u.uid));if(!s.exists()||s.data().status!=='active'||!['admin','worker'].includes(s.data().role)){await signOut(auth);msg('loginMsg','Active Admin/Worker profile नहीं मिला। Admin से संपर्क करें।');return}profile={...s.data(),uid:u.uid,email:u.email||''};$('sideName').textContent=profile.name||u.email;$('sideRole').textContent=profile.role.toUpperCase();$('welcomeName').textContent=`स्वागत है, ${profile.name||u.email}`;$('sideInitial').textContent=(profile.name||'MJ').slice(0,2).toUpperCase();$('workersMenu').classList.toggle('hidden',!admin());$('profileName').value=profile.name||'';$('profilePhone').value=profile.phone||'';$('profileEmail').textContent=u.email;$('profileEmailRead').value=u.email;$('profileRole').textContent=`${profile.role.toUpperCase()} · ${profile.status}`;$('settingsEmail').textContent=u.email;$('cscKendraLinkEditor').classList.toggle('hidden',!admin());photoData=profile.photoData||'';setPhoto(photoData);setApp();await loadBills(true)}catch(e){console.error('MJK profile load failed',e.code,e.message);setPublic();msg('loginMsg','लॉगिन हो गया, लेकिन कर्मचारी की जानकारी लोड नहीं हो सकी। कृपया दोबारा प्रयास करें या Admin से संपर्क करें।')}});
+onAuthStateChanged(auth,async u=>{user=u;profile=null;if(!u){mjkClearSessionTimer();try{localStorage.removeItem(MJK_SESSION_KEY)}catch(_){}setPublic();return}try{if(!await mjkValidateDeviceSession(u))return;const s=await getDoc(doc(db,'users',u.uid));if(!s.exists()||s.data().status!=='active'||!['admin','worker'].includes(s.data().role)){await signOut(auth);msg('loginMsg','Active Admin/Worker profile नहीं मिला। Admin से संपर्क करें।');return}profile={...s.data(),uid:u.uid,email:u.email||''};$('sideName').textContent=profile.name||u.email;$('sideRole').textContent=profile.role.toUpperCase();$('welcomeName').textContent=`स्वागत है, ${profile.name||u.email}`;$('sideInitial').textContent=(profile.name||'MJ').slice(0,2).toUpperCase();$('workersMenu').classList.toggle('hidden',!admin());$('profileName').value=profile.name||'';$('profilePhone').value=profile.phone||'';$('profileEmail').textContent=u.email;$('profileEmailRead').value=u.email;$('profileRole').textContent=`${profile.role.toUpperCase()} · ${profile.status}`;$('settingsEmail').textContent=u.email;$('cscKendraLinkEditor').classList.toggle('hidden',!admin());photoData=profile.photoData||'';setPhoto(photoData);setApp();await loadBills(true)}catch(e){console.error('MJK profile load failed',e.code,e.message);setPublic();msg('loginMsg','लॉगिन हो गया, लेकिन कर्मचारी की जानकारी लोड नहीं हो सकी। कृपया दोबारा प्रयास करें या Admin से संपर्क करें।')}});
 function setPhoto(src){$('profilePhoto').src=src||'';$('sidePhoto').src=src||'';$('sidePhoto').style.display=src?'block':'none';$('sideInitial').style.display=src?'none':'grid'}
 $('photoFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/'))return toast('Image file चुनें।');if(f.size>5*1024*1024)return toast('फोटो 5 MB से छोटी होनी चाहिए।');try{photoData=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,360/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.72))};img.onerror=reject;img.src=url});setPhoto(photoData)}catch{toast('फोटो पढ़ नहीं पाए।')}};
 $('profileForm').onsubmit=async e=>{e.preventDefault();if(!user||!profile)return;try{const name=$('profileName').value.trim(),phone=$( 'profilePhone').value.trim();if(!name)throw Error('नाम लिखें।');if(phone && !/^[0-9+() -]{7,15}$/.test(phone))throw Error('मोबाइल नंबर सही लिखें।');await setDoc(doc(db,'users',user.uid),{name,phone,photoData,updatedAt:serverTimestamp()},{merge:true});profile.name=name;profile.phone=phone;profile.photoData=photoData;$('sideName').textContent=name;$('welcomeName').textContent=`स्वागत है, ${name}`;toast('Profile सेव हो गई।')}catch(e){toast('Profile सेव नहीं हुई: '+friendlyError(e))}};
@@ -1303,7 +1344,7 @@ $('workerList').addEventListener('click',e=>{const btn=e.target.closest('.worker
 
 
 $('workerForm').onsubmit=async e=>{e.preventDefault();if(!admin())return toast('केवल Admin Worker बना सकता है।');const name=$('workerName').value.trim(),email=$('workerEmail').value.trim().toLowerCase(),password=$('workerPassword').value,phone=$('workerPhone').value.trim();if(password.length<6)return msg('workerMsg','पासवर्ड कम से कम 6 अक्षर का हो।');$('workerCreateBtn').disabled=true;let secondary=null;try{secondary=initializeApp(cfg,'worker-creation-'+Date.now());const secondaryAuth=getAuth(secondary);const cred=await createUserWithEmailAndPassword(secondaryAuth,email,password);await setDoc(doc(db,'users',cred.user.uid),{uid:cred.user.uid,name,email,phone,role:'worker',status:'active',createdByUid:user.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});await signOut(secondaryAuth);await deleteApp(secondary);msg('workerMsg',`Worker बनाया गया: ${email}. अस्थायी पासवर्ड सुरक्षित तरीके से दें।` ,true);$('workerForm').reset();await loadWorkerList()}catch(e){msg('workerMsg','Worker नहीं बना: '+friendlyError(e))}finally{if(secondary){try{await deleteApp(secondary)}catch(_){}}$('workerCreateBtn').disabled=false}}
-$('settingsReset').onclick=async()=>{if(!user)return;try{await sendPasswordResetEmail(auth,user.email);toast('Password reset email भेजा गया। Inbox/Spam देखें।')}catch(e){toast('Email नहीं भेजा: '+friendlyError(e))}};$('settingsLogout').onclick=$('logoutBtn').onclick=async()=>{await signOut(auth);setPublic();toast('Logout हो गया।')};
+$('settingsReset').onclick=async()=>{if(!user)return;try{await sendPasswordResetEmail(auth,user.email);toast('Password reset email भेजा गया। Inbox/Spam देखें।')}catch(e){toast('Email नहीं भेजा: '+friendlyError(e))}};$('settingsLogout').onclick=$('logoutBtn').onclick=async()=>{mjkClearSessionTimer();try{localStorage.removeItem(MJK_SESSION_KEY)}catch(_){}await signOut(auth);setPublic();toast('Logout हो गया।')};
 $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Kendra से मुझे इस सेवा की जानकारी चाहिए: ${$('serviceChoice').value}\nसवाल: ${$('serviceQuestion').value.trim()||'कृपया जानकारी दें।'}`;window.open('https://wa.me/919076855003?text='+encodeURIComponent(text),'_blank','noopener')};
 
 </script><script>

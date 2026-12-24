@@ -434,3 +434,31 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
   background:var(--live-primary);border-top:3px solid var(--live-accent);
   border-radius:0 0 8px 8px;
 }
+
+
+/* Reference-matched ID Card Studio shell: single white header, no persistent left column. */
+.mjk-id-card__topbar{display:grid;grid-template-columns:36px minmax(150px,1fr) auto;align-items:center;gap:12px;min-height:54px;padding:8px 14px;border-radius:0;background:#fff}
+.mjk-id-card__menu-toggle{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:7px;background:#fff;color:#475569;font-size:20px}
+.mjk-id-card__topbar>.mjk-id-card__breadcrumb{min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#718096;font-size:11px}
+.mjk-id-card__topbar>.mjk-id-card__breadcrumb strong{color:#24344d}
+.mjk-id-card__top-actions{justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+.mjk-id-card__quiet{padding:7px 9px;font-size:11px}
+.mjk-id-card__top-plus{width:32px;height:32px;border:1px solid #dbe2ee;border-radius:7px;background:#fff;color:#334966;font-size:20px}
+.mjk-id-card__top-pdf{min-height:32px;padding:7px 10px;border:0;border-radius:7px;background:#203f86;color:#fff;font-size:10px;font-weight:800;white-space:nowrap}
+.mjk-id-card__layout{display:block;min-height:calc(100vh - 54px);min-height:calc(100dvh - 54px)}
+.mjk-id-card__main{width:100%;min-width:0;padding:16px 22px 28px;background:#f7f8fc}
+.mjk-id-card__sidebar{position:fixed;z-index:10070;top:0;bottom:0;left:0;width:min(282px,84vw);max-height:100dvh;overflow-y:auto;border:0;border-right:1px solid #dce3ee;border-radius:0 12px 12px 0;box-shadow:0 12px 50px #06132d40;transform:translateX(-105%);transition:transform .18s ease}
+.mjk-id-card.is-menu-open .mjk-id-card__sidebar{transform:translateX(0)}
+.mjk-id-card__drawer-backdrop{position:fixed;z-index:10060;inset:0;display:none;background:#0b17308a}
+.mjk-id-card.is-menu-open .mjk-id-card__drawer-backdrop{display:block}
+.mjk-id-card__menu-toggle{display:grid}
+.mjk-id-card__school-label,.mjk-id-card__back-home{display:none!important}
+.mjk-id-card__page[data-id-page="studio"]{width:100%;max-width:1200px;margin:0 auto}
+@media(max-width:680px){
+ .mjk-id-card__topbar{grid-template-columns:32px minmax(0,1fr);gap:5px 8px;padding:8px 10px}
+ .mjk-id-card__topbar>.mjk-id-card__breadcrumb{font-size:10px}
+ .mjk-id-card__top-actions{grid-column:1/-1;justify-content:flex-end}
+ .mjk-id-card__main{padding:12px 10px 22px}
+ .mjk-id-card__layout{min-height:calc(100dvh - 90px)}
+ .mjk-id-card__sidebar{width:min(282px,84vw)}
+}

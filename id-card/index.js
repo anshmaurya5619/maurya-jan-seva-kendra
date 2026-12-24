@@ -854,7 +854,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $("[data-studio-sort]").addEventListener("change", renderStudioCards);
   $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
   $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
-  $("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
+  $$("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
   $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); });
   $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); });
   $("[data-select-all]").addEventListener("change", event => {

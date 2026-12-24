@@ -41,6 +41,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   let editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
   let currentOrientation = restoredUiState.orientation === "landscape" ? "landscape" : "portrait";
   let restorePending = true;
+  let uiRestoreComplete = false;
   const pageSize = 10;
 
   let currentLanguage = restoredUiState.language === "en" ? "en" : "hi";
@@ -208,6 +209,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   };
 
   function persistUiState() {
+    if (!uiRestoreComplete) return;
     try {
       const activePage = pages.find(page => page.classList.contains("is-active"));
       sessionStorage.setItem(ID_UI_STATE_KEY, JSON.stringify({
@@ -479,6 +481,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $("[data-id-orientation]").forEach(button => button.classList.toggle("is-selected", button.dataset.idOrientation === currentOrientation));
   root.dataset.orientation = currentOrientation;
   renderRecords();
+  uiRestoreComplete = true;
   openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "records", { scroll: false });
   applyLanguage(currentLanguage);
   window.addEventListener("pagehide", persistUiState);

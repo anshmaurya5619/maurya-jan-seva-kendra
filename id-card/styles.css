@@ -462,3 +462,70 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
  .mjk-id-card__layout{min-height:calc(100dvh - 90px)}
  .mjk-id-card__sidebar{width:min(282px,84vw)}
 }
+
+
+/* MJK_ID_READABLE_UI_V1 — UI typography only; does not change printed card dimensions. */
+.mjk-id-card .mjk-id-card__page-heading p,
+.mjk-id-card .mjk-settings-panel-head p,
+.mjk-id-card .mjk-settings-section-title p,
+.mjk-id-card .mjk-settings-note,
+.mjk-id-card .mjk-settings-asset-state,
+.mjk-id-card .mjk-settings-upload-row p {font-size:13px;line-height:1.6}
+.mjk-id-card .mjk-settings-section-title h3,
+.mjk-id-card .mjk-settings-section-title strong,
+.mjk-id-card .mjk-settings-asset h3 {font-size:15px;line-height:1.4}
+.mjk-id-card .mjk-settings-label,
+.mjk-id-card .mjk-settings-field,
+.mjk-id-card .mjk-settings-color-row>label:not(.mjk-settings-crop),
+.mjk-id-card .mjk-settings-custom-colors label,
+.mjk-id-card .mjk-settings-checks {font-size:13px;line-height:1.5}
+.mjk-id-card .mjk-settings-field input,
+.mjk-id-card .mjk-settings-field select {font-size:14px;min-height:42px}
+.mjk-id-card .mjk-settings-inline button,
+.mjk-id-card .mjk-settings-templates button,
+.mjk-id-card .mjk-settings-primary,
+.mjk-id-card .mjk-settings-small,
+.mjk-id-card .mjk-settings-text-btn,
+.mjk-id-card .mjk-settings-theme-presets button {font-size:12px;min-height:36px}
+.mjk-id-card .mjk-settings-reset {font-size:12px}
+.mjk-id-card .mjk-settings-custom-colors>strong {font-size:13px}
+.mjk-id-card .mjk-settings-logo-preview,
+.mjk-id-card .mjk-settings-sign-preview {font-size:12px}
+.mjk-id-card .mjk-settings-segments button {font-size:12px;min-height:38px}
+.mjk-id-card .mjk-font-control strong,
+.mjk-id-card .mjk-font-control b {font-size:13px}
+.mjk-id-card .mjk-font-steps button {font-size:12px;min-height:36px}
+.mjk-id-card .mjk-id-card__form-grid label {font-size:13px}
+.mjk-id-card .mjk-id-card__form-grid input,
+.mjk-id-card .mjk-id-card__form-grid textarea {font-size:14px;min-height:42px}
+.mjk-id-card .mjk-id-card__dialog-head p,
+.mjk-id-card .mjk-id-card__form-error {font-size:13px;line-height:1.5}
+@media(max-width:680px){
+ .mjk-id-card .mjk-id-card__page-heading p,
+ .mjk-id-card .mjk-settings-panel-head p,
+ .mjk-id-card .mjk-settings-section-title p,
+ .mjk-id-card .mjk-settings-note,
+ .mjk-id-card .mjk-settings-asset-state,
+ .mjk-id-card .mjk-settings-upload-row p {font-size:13px}
+ .mjk-id-card .mjk-settings-section-title h3,
+ .mjk-id-card .mjk-settings-section-title strong,
+ .mjk-id-card .mjk-settings-asset h3 {font-size:15px}
+ .mjk-id-card .mjk-settings-label,
+ .mjk-id-card .mjk-settings-field,
+ .mjk-id-card .mjk-settings-color-row>label:not(.mjk-settings-crop),
+ .mjk-id-card .mjk-settings-custom-colors label,
+ .mjk-id-card .mjk-settings-checks {font-size:13px}
+ .mjk-id-card .mjk-settings-field input,
+ .mjk-id-card .mjk-settings-field select,
+ .mjk-id-card .mjk-id-card__form-grid input,
+ .mjk-id-card .mjk-id-card__form-grid textarea {font-size:16px;min-height:44px}
+ .mjk-id-card .mjk-settings-inline button,
+ .mjk-id-card .mjk-settings-templates button,
+ .mjk-id-card .mjk-settings-primary,
+ .mjk-id-card .mjk-settings-small,
+ .mjk-id-card .mjk-settings-text-btn,
+ .mjk-id-card .mjk-settings-theme-presets button,
+ .mjk-id-card .mjk-settings-segments button,
+ .mjk-id-card .mjk-font-steps button {font-size:12px;min-height:40px}
+ .mjk-id-card .mjk-settings-reset {font-size:12px}
+}

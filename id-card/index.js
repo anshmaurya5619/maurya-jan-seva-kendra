@@ -614,10 +614,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   async function scanRecovery() {
     const status=$("[data-recovery-status]"),host=$("[data-recovery-results]"),exportBtn=$("[data-action='export-recovery']");
-    if(!backendApi||!backendSchoolId||!backendSchool){status.textContent="पहले स्कूल सूची से अपना स्कूल चुनें।";return;}
+    if(!backendApi){status.textContent="ID Card डेटाबेस सेवा शुरू नहीं हुई। पेज Refresh करें; कोई रिकॉर्ड नहीं बदला गया।";return;}
     status.textContent="पुराने रिकॉर्ड की केवल-पढ़ने वाली जाँच चल रही है…";host.textContent="कृपया प्रतीक्षा करें…";exportBtn.disabled=true;
     try{
-      recoveryScan=await backendApi.scanRecovery(backendSchoolId,backendSchool?.name||settings.schoolName);
+      recoveryScan=await backendApi.scanRecovery(backendSchoolId||"",backendSchool?.name||"");
       const c=recoveryScan.counts;
       status.textContent="जाँच पूरी: "+c.total+" कुल रिकॉर्ड मिले। कोई रिकॉर्ड बदला नहीं गया।";
       host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>श्रेणी</th><th>रिकॉर्ड</th><th>मतलब</th></tr></thead><tbody>'+

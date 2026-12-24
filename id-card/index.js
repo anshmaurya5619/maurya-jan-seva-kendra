@@ -1,7 +1,7 @@
 /**
  * Vidyarthi ID Studio — new, isolated frontend.
- * Student Records phase: in-memory preview only; no backend writes.
- * No legacy ID Card code, Firebase, Firestore, API calls, or persistent writes.
+ * Isolated ID Card Management module backed by the host Firebase Authentication and Firestore bridge.
+ * Student records and school design settings are persisted remotely; no mock student rows are seeded.
  */
 const ROOT_ID = "mjkIdCardWorkspaceMount";
 
@@ -685,9 +685,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(!name||!cls||!roll){$("[data-form-error]").textContent="विद्यार्थी का नाम, कक्षा और रोल नंबर भरना जरूरी है।";return;}
     if(!backendConnected||!backendApi||!backendSchool)return showToast("डेटाबेस कनेक्ट नहीं है। रिकॉर्ड सेव नहीं किया गया।");
     const wasEditing=Boolean(editingId),button=form.querySelector('[type="submit"]');
-    const record={id:editingId||"",studentId:editingId||("STU-"+Date.now()),name,cls,roll,father:String(data.get("father")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:await compressImage(formPhoto,380000)};
+    const record={id:editingId||"",studentId:editingId||("STU-"+Date.now()),name,cls,roll,father:String(data.get("father")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:formPhoto};
     if(button)button.disabled=true;
     try{
+      record.photo=await compressImage(formPhoto,380000);
       if(wasEditing){await backendApi.updateStudent(backendSchoolId,editingId,record,backendSchool,settings);records=records.map(item=>item.id===editingId?record:item);}
       else{record.id=await backendApi.createStudent(backendSchoolId,record,backendSchool,settings);records.push(record);studioScopeIds=null;$("[data-search]").value="";classFilter.value="";$("[data-studio-search]").value="";$("[data-studio-class-filter]").value="";}
       closeStudentForm();currentPage=Math.max(1,Math.ceil(filteredRecords().length/pageSize));renderRecords();renderStudioCards();
@@ -737,7 +738,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (button.dataset.fontStep || button.dataset.fontPreset) {
       const [field, amount] = (button.dataset.fontStep || button.dataset.fontPreset).split(":");
       const key = field === "school" ? "schoolFont" : "detailsFont";
-      settings[key] = button.dataset.fontPreset ? Number(amount) : Math.max(70, Math.min(140, settings[key] + Number(amount)));
+      settings[key] = button.dataset.fontPreset ? Number(amount) : Math.max(70, Math.min(140, settings[key] + Number(amount))); queueSettingsSave();
       renderLiveCard(); renderStudioCards(); queueSettingsSave(); return;
     }
     if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
@@ -787,7 +788,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $("[data-studio-search]").addEventListener("input", renderStudioCards);
   $("[data-studio-class-filter]").addEventListener("change", renderStudioCards);
   $("[data-studio-sort]").addEventListener("change", renderStudioCards);
-  $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); renderStudioCards(); });
+  $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
   $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); renderStudioCards(); });
   $$("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
   $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); });

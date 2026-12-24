@@ -675,39 +675,21 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     reader.onerror = () => showToast("फोटो पढ़ी नहीं जा सकी। दोबारा कोशिश करें।");
     reader.readAsDataURL(file);
   }
-  function handleFormSubmit(event) {
+  async function handleFormSubmit(event) {
     event.preventDefault();
-    const data = new FormData(form);
-    const name = String(data.get("name") || "").trim();
-    const cls = String(data.get("cls") || "").trim();
-    const roll = String(data.get("roll") || "").trim();
-    if (!name || !cls || !roll) {
-      $("[data-form-error]").textContent = "विद्यार्थी का नाम, कक्षा और रोल नंबर भरना जरूरी है।";
-      return;
-    }
-    const wasEditing = Boolean(editingId);
-    const record = {
-      id: editingId || "new-" + Date.now(), name, cls, roll,
-      father: String(data.get("father") || "").trim(),
-      dob: String(data.get("dob") || ""),
-      phone: String(data.get("phone") || "").trim(),
-      address: String(data.get("address") || "").trim(),
-      photo: formPhoto
-    };
-    if (wasEditing) records = records.map(item => item.id === editingId ? record : item);
-    else {
-      records.push(record);
-      studioScopeIds = null;
-      $("[data-search]").value = "";
-      classFilter.value = "";
-      $("[data-studio-search]").value = "";
-      $("[data-studio-class-filter]").value = "";
-    }
-    closeStudentForm();
-    currentPage = Math.max(1, Math.ceil(filteredRecords().length / pageSize));
-    renderRecords();
-    renderStudioCards();
-    showToast(wasEditing ? "विद्यार्थी की जानकारी अपडेट हुई (Preview)।" : "विद्यार्थी जोड़ा गया और ID Card Studio में दिखाया गया (Preview)।");
+    const data=new FormData(form),name=String(data.get("name")||"").trim(),cls=String(data.get("cls")||"").trim(),roll=String(data.get("roll")||"").trim();
+    if(!name||!cls||!roll){$("[data-form-error]").textContent="विद्यार्थी का नाम, कक्षा और रोल नंबर भरना जरूरी है।";return;}
+    if(!backendConnected||!backendApi||!backendSchool)return showToast("डेटाबेस कनेक्ट नहीं है। रिकॉर्ड सेव नहीं किया गया।");
+    const wasEditing=Boolean(editingId),button=form.querySelector('[type="submit"]');
+    const record={id:editingId||"",studentId:editingId||("STU-"+Date.now()),name,cls,roll,father:String(data.get("father")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:await compressImage(formPhoto,380000)};
+    if(button)button.disabled=true;
+    try{
+      if(wasEditing){await backendApi.updateStudent(backendSchoolId,editingId,record,backendSchool,settings);records=records.map(item=>item.id===editingId?record:item);}
+      else{record.id=await backendApi.createStudent(backendSchoolId,record,backendSchool,settings);records.push(record);studioScopeIds=null;$("[data-search]").value="";classFilter.value="";$("[data-studio-search]").value="";$("[data-studio-class-filter]").value="";}
+      closeStudentForm();currentPage=Math.max(1,Math.ceil(filteredRecords().length/pageSize));renderRecords();renderStudioCards();
+      showToast(wasEditing?"विद्यार्थी की जानकारी डेटाबेस में अपडेट हुई।":"विद्यार्थी डेटाबेस में सेव हुआ और ID Card Studio में दिखेगा।");
+    }catch(error){console.error("ID Card student save failed",error);$("[data-form-error]").textContent=error.message||"विद्यार्थी सेव नहीं हुआ।";showToast("विद्यार्थी सेव नहीं हुआ। "+(error.message||"अनुमति जाँचें।"));}
+    finally{if(button)button.disabled=false;}
   }
   function openPhotoPicker(id, mode) {
     selectedPhotoTarget = id;
@@ -716,14 +698,14 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     input.click();
   }
   function handlePhotoChange(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    readPhoto(file, dataUrl => {
-      records = records.map(record => record.id === selectedPhotoTarget ? { ...record, photo: dataUrl } : record);
-      renderRecords();
-      renderStudioCards();
-      renderLiveCard();
-      showToast("विद्यार्थी की फोटो कार्ड प्रीव्यू में अपडेट हुई (Preview)।");
+    const file=event.target.files?.[0];if(!file)return;
+    readPhoto(file,async dataUrl=>{
+      const record=records.find(item=>item.id===selectedPhotoTarget);if(!record)return;
+      try{const photo=await compressImage(dataUrl,380000),updated={...record,photo};
+        if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। फोटो सेव नहीं हुई।");
+        await backendApi.updateStudent(backendSchoolId,record.id,updated,backendSchool,settings);
+        records=records.map(item=>item.id===record.id?updated:item);renderRecords();renderStudioCards();renderLiveCard();showToast("विद्यार्थी की फोटो डेटाबेस में सेव हो गई।");
+      }catch(error){console.error("Student photo save failed",error);showToast("फोटो सेव नहीं हुई: "+(error.message||"दोबारा प्रयास करें।"));}
     });
   }
   function printOrDownloadStudent(id, mode) {
@@ -762,11 +744,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if (record) openStudentForm(record);
     } else if (action === "delete-student") {
       const record = records.find(item => item.id === id);
-      if (record && window.confirm(record.name + " का Preview रिकॉर्ड हटाएँ?")) {
-        records = records.filter(item => item.id !== id);
-        if (Array.isArray(studioScopeIds)) studioScopeIds = studioScopeIds.filter(itemId => itemId !== id);
-        renderRecords(); renderLiveCard(); renderStudioCards();
-        showToast("Preview रिकॉर्ड हटाया गया। डेटाबेस से कुछ नहीं हटाया गया।");
+      if(record&&window.confirm(record.name+" का ID Card रिकॉर्ड हटाएँ?")){
+        if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। रिकॉर्ड नहीं हटाया गया।");
+        button.disabled=true;
+        backendApi.softDeleteStudent(id).then(()=>{if(Array.isArray(studioScopeIds))studioScopeIds=studioScopeIds.filter(itemId=>itemId!==id);showToast("विद्यार्थी रिकॉर्ड हटाया गया। इतिहास सुरक्षित रखा गया।");}).catch(error=>{console.error("Student delete failed",error);showToast("रिकॉर्ड नहीं हटाया गया: "+(error.message||"अनुमति जाँचें।"));}).finally(()=>{button.disabled=false;});
       }
     } else if (action === "camera-photo") openPhotoPicker(id, "camera");
     else if (action === "upload-photo") openPhotoPicker(id, "upload");

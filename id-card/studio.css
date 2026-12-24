@@ -113,3 +113,19 @@
  .mjk-studio-sheet{box-shadow:none;border:0;margin:0;padding:0;break-after:page;page-break-after:always}
  .mjk-studio-sheet__head{display:none}
 }
+
+
+/* Full-screen ID Card workspace: prevent the host page background from showing below the module. */
+body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height:100dvh!important;background:#f3f6fb!important;background-attachment:scroll!important;color:#17243b!important}
+#appShell.mjk-id-card-fullscreen{display:block!important;width:100%!important;max-width:none!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important;background:#f3f6fb!important}
+#appShell.mjk-id-card-fullscreen>.workspace{display:block!important;width:100%!important;min-width:0!important;min-height:100vh!important;min-height:100dvh!important;margin:0!important;padding:0!important}
+#appShell.mjk-id-card-fullscreen #page-id-card{display:block;min-height:100vh;min-height:100dvh;margin:0;padding:0}
+#appShell.mjk-id-card-fullscreen #page-id-card:not(.hidden){min-height:100vh;min-height:100dvh}
+#appShell.mjk-id-card-fullscreen .mjk-id-card__app{display:flex;flex-direction:column;width:100%;min-height:100vh;min-height:100dvh;background:#f3f6fb}
+#appShell.mjk-id-card-fullscreen .mjk-id-card__layout{flex:1;min-height:calc(100vh - 68px)!important;min-height:calc(100dvh - 68px)!important}
+#appShell.mjk-id-card-fullscreen .mjk-id-card__main{min-height:100%;background:#f3f6fb}
+@media(max-width:680px){
+ #appShell.mjk-id-card-fullscreen{padding:0!important}
+ #appShell.mjk-id-card-fullscreen .mjk-id-card__layout{min-height:calc(100vh - 112px)!important;min-height:calc(100dvh - 112px)!important}
+ #appShell.mjk-id-card-fullscreen .mjk-id-card__main{padding:12px}
+}

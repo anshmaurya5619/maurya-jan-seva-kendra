@@ -247,8 +247,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   async function persistSettings(){
     if(!backendConnected||!backendApi||!backendSchoolId)return;
-    try{await backendApi.saveSchool(backendSchoolId,settings);setBackendStatus("डिज़ाइन और स्कूल सेटिंग्स डेटाबेस में सेव हैं · लाइव");}
-    catch(error){console.error("ID Card settings save failed",error);showToast("डिज़ाइन सेटिंग्स सेव नहीं हुईं: "+(error.message||"अनुमति जाँचें।"));}
+    try{
+      settings.logoImage=await compressImage(settings.logoImage,185000);
+      settings.signImage=await compressImage(settings.signImage,340000);
+      settings.designImage=await compressImage(settings.designImage,340000);
+      await backendApi.saveSchool(backendSchoolId,settings);
+      setBackendStatus("डिज़ाइन और स्कूल सेटिंग्स डेटाबेस में सेव हैं · लाइव");
+    }catch(error){console.error("ID Card settings save failed",error);showToast("डिज़ाइन सेटिंग्स सेव नहीं हुईं: "+(error.message||"अनुमति जाँचें।"));}
   }
   function queueSettingsSave(){clearTimeout(settingsSaveTimer);settingsSaveTimer=setTimeout(persistSettings,650);}
   async function compressImage(dataUrl,maxChars=380000){
@@ -545,6 +550,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     } else settings = defaults;
     renderLiveCard();
     renderStudioCards();
+    queueSettingsSave();
   }
   function applyWordTheme(theme) {
     const palettes = {
@@ -561,12 +567,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (!file) return;
     if (!["image/png","image/jpeg"].includes(file.type)) return showToast("कृपया PNG या JPG इमेज चुनें।");
     if (file.size > 5 * 1024 * 1024) return showToast("इमेज 5 MB से छोटी होनी चाहिए।");
-    readPhoto(file, dataUrl => {
-      const key = kind === "design" ? "designImage" : kind === "logo" ? "logoImage" : "signImage";
-      settings[key] = dataUrl;
-      renderLiveCard();
-      renderStudioCards();
-      showToast(kind === "design" ? "कस्टम ID Card डिज़ाइन जोड़ा गया (Preview)।" : kind === "logo" ? "स्कूल Logo जोड़ा गया (Preview)।" : "Principal Sign जोड़ा गया (Preview)।");
+    readPhoto(file, async dataUrl => {
+      const key=kind==="design"?"designImage":kind==="logo"?"logoImage":"signImage";
+      try{settings[key]=await compressImage(dataUrl,kind==="logo"?185000:340000);renderLiveCard();renderStudioCards();queueSettingsSave();showToast(kind==="design"?"कस्टम ID Card डिज़ाइन डेटाबेस में सेव हो रहा है।":kind==="logo"?"स्कूल Logo डेटाबेस में सेव हो रहा है।":"Principal Sign डेटाबेस में सेव हो रहा है।");}
+      catch(error){showToast(error.message||"इमेज सेव नहीं हुई।");}
     });
   }
   function updateStats() {

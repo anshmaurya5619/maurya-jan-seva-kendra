@@ -221,7 +221,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
   function firestoreRecord(data) {
     const legacyClass=String(data.className??data.class??data.cls??"").trim();
-    const parts=legacyClass.match(/^(.+?)[\\s-]+([A-Za-z0-9]+)$/);
+    const parts=legacyClass.match(/^(.+?)[\s-]+([A-Za-z0-9]+)$/);
     const cls=[data.className||(parts?parts[1]:legacyClass),data.section||(parts?parts[2]:"")].filter(Boolean).join("-");
     return{id:data.id,studentId:data.studentId||data.id,name:data.studentName||data.name||data.student_name||"",cls,roll:data.rollNumber||data.roll||"",father:data.fatherName||data.father||data.father_name||"",dob:data.dob||data.dateOfBirth||"",phone:data.phone||data.mobile||"",address:data.studentAddress||data.address||"",photo:data.studentPhoto||data.photo||"",mother:data.motherName||data.mother||data.mother_name||""};
   }

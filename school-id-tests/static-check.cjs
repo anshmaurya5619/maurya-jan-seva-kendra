@@ -29,7 +29,7 @@ const footer = html.indexOf('<footer', idCardPage);
 check(appShellStart >= 0 && idCardPage > appShellStart && footer > idCardPage, 'ID Card page must be mounted inside the authenticated app before the footer');
 check(html.includes('id="mjkIdCardWorkspaceMount"'), 'Dedicated ID Card mount point must exist');
 check(html.includes("classList.toggle('mjk-id-card-fullscreen',page==='id-card')"), 'ID Card navigation must activate full-screen mode');
-check(html.includes('./id-card/index.js?v=20261224-15'), 'Current isolated ID Card module must be cache-busted');
+check(html.includes('./id-card/index.js?v=20261224-16'), 'Current isolated ID Card module must be cache-busted');
 check(html.includes('./assets/responsive-layout.css?v=20261224-4'), 'Current responsive layout overrides must be cache-busted');
 
 // The old ID Card frontend was intentionally replaced; the new module is isolated.

@@ -663,7 +663,14 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       photo: formPhoto
     };
     if (wasEditing) records = records.map(item => item.id === editingId ? record : item);
-    else records.push(record);
+    else {
+      records.push(record);
+      studioScopeIds = null;
+      $("[data-search]").value = "";
+      classFilter.value = "";
+      $("[data-studio-search]").value = "";
+      $("[data-studio-class-filter]").value = "";
+    }
     closeStudentForm();
     currentPage = Math.max(1, Math.ceil(filteredRecords().length / pageSize));
     renderRecords();
@@ -808,6 +815,47 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     renderLiveCard();
   }));
 
+  function upsertExternalStudent(input) {
+    if (!input || typeof input !== "object") return false;
+    const id = String(input.id || ("external-" + Date.now())).trim().slice(0,80);
+    const name = String(input.name || "").trim().slice(0,90);
+    const cls = String(input.cls || input.className || "").trim().slice(0,20);
+    const roll = String(input.roll || input.rollNumber || "").trim().slice(0,20);
+    if (!id || !name || !cls || !roll) return false;
+    const photo = typeof input.photo === "string" ? input.photo : "";
+    if (photo.startsWith("data:") && !/^data:image\/(png|jpeg|webp);base64,/i.test(photo)) return false;
+    if (photo.length > 7 * 1024 * 1024) return false;
+    const next = {
+      id, name, cls, roll,
+      father: String(input.father || input.fatherName || "").trim().slice(0,100),
+      dob: String(input.dob || input.dateOfBirth || "").trim().slice(0,20),
+      phone: String(input.phone || input.mobile || "").trim().slice(0,15),
+      address: String(input.address || "").trim().slice(0,180),
+      photo
+    };
+    const at = records.findIndex(item => item.id === id);
+    if (at >= 0) records[at] = next;
+    else records.push(next);
+    studioScopeIds = null;
+    $("[data-search]").value = "";
+    classFilter.value = "";
+    $("[data-studio-search]").value = "";
+    $("[data-studio-class-filter]").value = "";
+    renderRecords();
+    renderLiveCard();
+    return id;
+  }
+  const externalStudentHandler = event => {
+    const savedId = upsertExternalStudent(event.detail);
+    if (savedId) showToast("नया विद्यार्थी ID Card Studio में जोड़ दिया गया।");
+  };
+  window.addEventListener("mjk:id-card:upsert", externalStudentHandler);
+  window.mjkIdCardStudio = {
+    upsertStudent: upsertExternalStudent,
+    refresh() { renderRecords(); renderLiveCard(); },
+    openStudio() { studioScopeIds = null; renderStudioCards(); openTab("studio"); }
+  };
+
   renderRecords();
   renderLiveCard();
   return {
@@ -817,6 +865,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       window.removeEventListener("click", handleClick, true);
       window.removeEventListener("input", delegatedInputHandler, true);
       window.removeEventListener("change", delegatedChangeHandler, true);
+      window.removeEventListener("mjk:id-card:upsert", externalStudentHandler);
+      if (window.mjkIdCardStudio) delete window.mjkIdCardStudio;
       root.replaceChildren();
       delete root.dataset.initialized;
     }

@@ -153,3 +153,26 @@ body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height
  .mjk-studio-card__actions button{font-size:8px;padding:5px 5px}
 }
 @media(max-width:360px){.mjk-studio-grid{grid-template-columns:1fr}.mjk-studio-card .mjk-live-card{max-width:218px}}
+
+
+/* Final reference-match corrections: fixed card print proportion and truly hide the empty state. */
+.mjk-studio-empty[hidden]{display:none!important}
+.mjk-studio-grid{grid-template-columns:repeat(2,minmax(210px,1fr));column-gap:clamp(28px,8vw,90px);row-gap:24px;max-width:1040px}
+.mjk-studio-card .mjk-live-card{width:210px!important;max-width:210px!important;height:333px!important;min-height:333px!important;flex:0 0 210px;aspect-ratio:54/85.6;overflow:hidden}
+.mjk-studio-card__actions{width:min(100%,250px);justify-content:center;flex-wrap:wrap}
+.mjk-studio-card__name{min-height:14px}
+.mjk-studio-card .mjk-live-card__photo{width:68px;height:78px}
+.mjk-studio-card .mjk-live-card__codes{grid-template-columns:36px minmax(58px,1fr) minmax(42px,.7fr);align-items:end}
+.mjk-studio-card .mjk-live-card__qr{width:34px;height:34px}
+.mjk-studio-card .mjk-live-card__barcode svg{display:block;width:100%;height:27px}
+.mjk-studio-card .mjk-live-card__barcode:before{display:none}
+.mjk-studio-card .mjk-live-card__qr.has-generated-code{background:#fff}
+.mjk-studio-card .mjk-live-card__qr.has-generated-code canvas,
+.mjk-studio-card .mjk-live-card__qr.has-generated-code img{display:block;width:100%!important;height:100%!important;image-rendering:pixelated}
+@media(max-width:480px){
+ .mjk-studio-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;row-gap:18px}
+ .mjk-studio-card .mjk-live-card{width:min(100%,210px)!important;max-width:210px!important;height:auto!important;min-height:333px!important;aspect-ratio:54/85.6}
+ .mjk-studio-card__actions{width:100%;gap:3px}
+ .mjk-studio-card__actions button{font-size:8px;padding:4px 4px}
+}
+@media(max-width:360px){.mjk-studio-grid{grid-template-columns:1fr}.mjk-studio-card .mjk-live-card{width:210px!important}}

@@ -43,6 +43,11 @@ check(moduleSource.includes('mjk:id-card:upsert') && moduleSource.includes('upse
 check(moduleSource.includes('function initIdCardModule') && moduleSource.includes('destroy()'), 'ID Card module must have an isolated lifecycle');
 check(html.includes('window.mjkIdCardBackend') && html.includes('onSnapshot'), 'Authenticated Firebase bridge must expose live Firestore operations');
 check(moduleSource.includes('initializeBackend()') && moduleSource.includes('listenStudents'), 'ID Card module must subscribe to live Firestore records');
+check(html.includes("onSnapshot(collection(db,'schoolIdCards')") && html.includes("!x.schoolId&&String(x.schoolName||'').trim()"), 'Legacy records without schoolId must sync by matching school name');
+check(html.includes('async listHistory(schoolId,schoolName)'), 'ID Card history must load existing Firestore audit events');
+check(moduleSource.includes('function loadHistory()') && moduleSource.includes('data-history-list'), 'ID Card history screen must render real audit events');
+check(moduleSource.includes('function exportStudentCsv()') && moduleSource.includes('function exportStudentJson()'), 'CSV and JSON backup actions must be implemented');
+check(!moduleSource.includes('यह स्क्रीन अलग चरण में बनेगी'), 'ID Card history and backup pages must not remain placeholders');
 check(moduleSource.includes('backendApi.createStudent') && moduleSource.includes('backendApi.updateStudent') && moduleSource.includes('backendApi.softDeleteStudent'), 'Student create, update, and delete must persist to Firestore');
 check(moduleSource.includes('backendApi.saveSchool') && moduleSource.includes('queueSettingsSave'), 'School design and settings must persist to Firestore');
 check(!moduleSource.includes('PREVIEW_RECORDS') && !moduleSource.includes('Preview Mode'), 'Fake preview student records and preview-only messaging must be removed');

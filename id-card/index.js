@@ -100,8 +100,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 <div class="mjk-studio-toolbar__row"><span class="mjk-studio-toolbar__label">रंग थीम:</span><div class="mjk-studio-themes"><button type="button" data-settings-key="frameTheme" data-settings-value="royal" class="is-selected">🟦 रॉयल ब्लू</button><button type="button" data-settings-key="frameTheme" data-settings-value="maroon">🟥 मरून</button><button type="button" data-settings-key="frameTheme" data-settings-value="emerald">🟩 एमराल्ड</button><button type="button" data-settings-key="frameTheme" data-settings-value="slate">⬛ स्लेट</button><button type="button" data-settings-key="frameTheme" data-settings-value="teal">🟦 टील</button></div></div></section>
 <p class="mjk-studio-count" data-studio-count>सभी विद्यार्थियों के ID Card</p><div data-studio-gallery class="mjk-studio-grid" aria-live="polite"></div>
 <div class="mjk-studio-empty" data-studio-empty hidden><strong>कोई ID Card नहीं मिला</strong><p>खोज या कक्षा फ़िल्टर बदलें, अथवा नया विद्यार्थी जोड़ें।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="add-student">＋ नया विद्यार्थी</button></div></section>
-          <section class="mjk-id-card__page" data-id-page="history"><div class="mjk-id-card__page-heading"><div><h1>अलग-अलग स्कूल का ID Card इतिहास</h1><p>स्कूल के अनुसार पुराने प्रिंट और बदलाव का इतिहास।</p></div></div><div class="mjk-id-card__placeholder"><h2>History Log</h2><p>यह स्क्रीन अलग चरण में बनेगी।</p></div></section>
-          <section class="mjk-id-card__page" data-id-page="backup"><div class="mjk-id-card__page-heading"><div><h1>Excel एक्सपोर्ट व बैकअप</h1><p>रिकॉर्ड एक्सपोर्ट और बैकअप प्रबंधन।</p></div></div><div class="mjk-id-card__placeholder"><h2>Excel व Backup</h2><p>यह स्क्रीन अलग चरण में बनेगी।</p></div></section>
+          <section class="mjk-id-card__page" data-id-page="history"><div class="mjk-id-card__page-heading"><div><h1>स्कूल ID Card इतिहास</h1><p>चुने हुए स्कूल के विद्यार्थी रिकॉर्ड में हुए बदलावों का समय और विवरण।</p></div><button type="button" class="mjk-studio-btn" data-action="refresh-history">↻ इतिहास Refresh</button></div><div class="mjk-id-card__notice" data-history-status role="status">इतिहास लोड करने के लिए प्रतीक्षा करें…</div><div class="mjk-id-card__table-card" data-history-list><div class="mjk-id-card__empty-state">इतिहास लोड हो रहा है…</div></div></section>
+          <section class="mjk-id-card__page" data-id-page="backup"><div class="mjk-id-card__page-heading"><div><h1>Excel एक्सपोर्ट व बैकअप</h1><p>चुने हुए स्कूल के वास्तविक Firestore विद्यार्थी रिकॉर्ड डाउनलोड करें।</p></div></div><div class="mjk-id-card__settings-grid"><section class="mjk-settings-panel"><h2>Excel के लिए CSV Export</h2><p>CSV फ़ाइल Excel और Google Sheets में खुल जाएगी। इसमें विद्यार्थी, कक्षा, रोल नंबर, पिता, जन्मतिथि, मोबाइल, पता और स्कूल का विवरण होगा।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="export-csv">↓ Excel CSV डाउनलोड</button></section><section class="mjk-settings-panel"><h2>पूरा JSON Backup</h2><p>चुने हुए स्कूल के सभी उपलब्ध विद्यार्थी रिकॉर्ड का अलग बैकअप डाउनलोड करें। यह मूल डेटा को बदलेगा नहीं।</p><button type="button" class="mjk-studio-btn" data-action="export-json">↓ JSON Backup डाउनलोड</button></section></div><div class="mjk-id-card__notice" data-backup-status role="status">डेटाबेस से जुड़े रिकॉर्ड ही एक्सपोर्ट होंगे।</div></section>
           <section class="mjk-id-card__page" data-id-page="settings">
             <div class="mjk-id-card__page-heading"><div><h1>ID Card डिज़ाइन, स्कूल Logo व Principal Sign</h1><p>अपना कस्टम ID Card डिज़ाइन अपलोड करें, स्कूल Logo, Principal Sign और भाषा कस्टमाइज़ करें।</p></div></div>
             <div class="mjk-settings-wrap">
@@ -293,6 +293,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     });
     pages.forEach(page => page.classList.toggle("is-active", page.dataset.idPage === id));
     if (breadcrumb) breadcrumb.textContent = labels[id];
+    if (id === "history") loadHistory();
     root.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function renderLiveCard() {
@@ -540,6 +541,42 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     catch(error){console.error("ID Card PNG export failed",error);showToast("PNG नहीं बन पाया। दोबारा कोशिश करें।");}
   }
 
+  function downloadTextFile(filename, content, mimeType) {
+    const blob = new Blob([content], {type:mimeType});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  function csvCell(value) { return '"' + String(value ?? "").replace(/"/g, '""') + '"'; }
+  function exportStudentCsv() {
+    if (!backendConnected || !backendSchoolId) return showToast("डेटाबेस कनेक्ट नहीं है। एक्सपोर्ट नहीं हुआ।");
+    if (!records.length) return showToast("एक्सपोर्ट के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
+    const headers = ["विद्यार्थी का नाम","Student ID","कक्षा","Section","Roll Number","पिता का नाम","माता का नाम","जन्मतिथि","मोबाइल","पता","स्कूल","शैक्षणिक सत्र"];
+    const rows = records.map(r => [r.name,r.studentId,r.cls.split(/[- ]/)[0]||"",r.cls.match(/[- ]([^- ]+)$/)?.[1]||"",r.roll,r.father,r.mother,r.dob,r.phone,r.address,settings.schoolName,settings.session]);
+    const csv = "\uFEFF" + [headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
+    downloadTextFile("ID-Card-Students-"+new Date().toISOString().slice(0,10)+".csv",csv,"text/csv;charset=utf-8");
+    const status=$("[data-backup-status]"); if(status)status.textContent=records.length+" विद्यार्थी CSV में एक्सपोर्ट हुए।";
+  }
+  function exportStudentJson() {
+    if (!backendConnected || !backendSchoolId) return showToast("डेटाबेस कनेक्ट नहीं है। बैकअप नहीं बना।");
+    if (!records.length) return showToast("बैकअप के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
+    const backup={format:"MJK-ID-CARD-BACKUP",version:1,exportedAt:new Date().toISOString(),school:{id:backendSchoolId,name:settings.schoolName},students:records};
+    downloadTextFile("ID-Card-Backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(backup,null,2),"application/json");
+    const status=$("[data-backup-status]"); if(status)status.textContent=records.length+" विद्यार्थी JSON बैकअप में सुरक्षित किए गए।";
+  }
+  async function loadHistory() {
+    const host=$("[data-history-list]"),status=$("[data-history-status]");
+    if(!host||!status)return;
+    if(!backendConnected||!backendApi||!backendSchoolId){status.textContent="डेटाबेस कनेक्ट नहीं है। इतिहास उपलब्ध नहीं है।";host.textContent="इतिहास लोड नहीं हो सका।";return;}
+    status.textContent="स्कूल का इतिहास लोड हो रहा है…";host.textContent="कृपया प्रतीक्षा करें…";
+    try {
+      const events=await backendApi.listHistory(backendSchoolId,backendSchool?.name||settings.schoolName);
+      if(!events.length){host.innerHTML='<div class="mjk-id-card__empty-state"><strong>अभी कोई इतिहास उपलब्ध नहीं है</strong><p>नए रिकॉर्ड बनाने या बदलने पर इतिहास यहाँ दिखेगा।</p></div>';status.textContent="0 इतिहास रिकॉर्ड";return;}
+      host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>दिनांक / समय</th><th>विद्यार्थी</th><th>कक्षा / रोल</th><th>कार्रवाई</th><th>किसने किया</th><th>विवरण</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+escapeHtml(e.atLabel||"समय उपलब्ध नहीं")+'</td><td>'+escapeHtml(e.studentName||"—")+'</td><td>'+escapeHtml([e.className,e.rollNumber].filter(Boolean).join(" · ")||"—")+'</td><td>'+escapeHtml(({created:"नया रिकॉर्ड",updated:"अपडेट",deleted:"हटाया",restored:"Restore"}[e.action]||e.action||"—"))+'</td><td>'+escapeHtml(e.byName||"—")+'</td><td>'+escapeHtml(e.details||"—")+'</td></tr>').join("")+'</tbody></table></div>';
+      status.textContent=events.length+" इतिहास रिकॉर्ड मिले।";
+    } catch(error) { console.error("ID Card history load failed",error);status.textContent="इतिहास लोड नहीं हुआ: "+(error.message||"अनुमति जाँचें।");host.textContent="कृपया दोबारा Refresh करें।"; }
+  }
   function resetSettings(resetFonts = false) {
     const defaults = {
       labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
@@ -789,6 +826,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     else if (action === "reset-fonts") resetSettings(true);
     else if (action === "clear-logo") { settings.logoImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
     else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
+    else if (action === "refresh-history") loadHistory();
+    else if (action === "export-csv") exportStudentCsv();
+    else if (action === "export-json") exportStudentJson();
   }
 
   const schoolSelector=$("[data-school-select]");
@@ -804,8 +844,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $("[data-studio-class-filter]").addEventListener("change", renderStudioCards);
   $("[data-studio-sort]").addEventListener("change", renderStudioCards);
   $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
-  $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); renderStudioCards(); });
-  $$("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
+  $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
+  $("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
   $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); });
   $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); });
   $("[data-select-all]").addEventListener("change", event => {

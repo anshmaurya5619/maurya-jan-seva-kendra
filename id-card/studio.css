@@ -197,3 +197,45 @@ body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height
 }
 /* The single QR stays in the card's bottom code row, beside the barcode/sign area. */
 .mjk-id-card .mjk-live-card__codes { break-inside:avoid; page-break-inside:avoid; }
+
+
+/* MJK_ID_STUDIO_READABLE_UI_V1 — larger on-screen controls; physical A4 print sizing remains unchanged. */
+.mjk-id-card .mjk-studio-head p,
+.mjk-id-card .mjk-studio-count,
+.mjk-id-card .mjk-studio-empty p {font-size:13px;line-height:1.55}
+.mjk-id-card .mjk-studio-btn,
+.mjk-id-card .mjk-studio-filter__row select,
+.mjk-id-card .mjk-studio-search input {font-size:13px}
+.mjk-id-card .mjk-studio-toolbar__label,
+.mjk-id-card .mjk-studio-font button,
+.mjk-id-card .mjk-studio-themes button,
+.mjk-id-card .mjk-studio-sheet__head {font-size:12px}
+.mjk-id-card .mjk-studio-btn {min-height:40px;padding:9px 12px}
+.mjk-id-card .mjk-studio-font button,
+.mjk-id-card .mjk-studio-themes button {min-height:36px;padding:7px 10px}
+.mjk-id-card .mjk-studio-search {min-height:42px}
+.mjk-id-card .mjk-studio-filter__row select {height:40px}
+.mjk-id-card .mjk-studio-card__name {font-size:12px}
+.mjk-id-card .mjk-studio-card__actions button {font-size:10px;min-height:32px;padding:6px 7px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__school-copy strong {font-size:10px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__school-copy small {font-size:8px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__band {font-size:8px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__student {font-size:12px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__class {font-size:9px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__details {font-size:8px;line-height:1.35}
+.mjk-id-card .mjk-studio-card .mjk-live-card__barcode small,
+.mjk-id-card .mjk-studio-card .mjk-live-card__sign,
+.mjk-id-card .mjk-studio-card .mjk-live-card__sign small {font-size:7px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__footer {font-size:7px}
+@media(max-width:680px){
+ .mjk-id-card .mjk-studio-head p,
+ .mjk-id-card .mjk-studio-count,
+ .mjk-id-card .mjk-studio-empty p {font-size:13px}
+ .mjk-id-card .mjk-studio-btn,
+ .mjk-id-card .mjk-studio-filter__row select,
+ .mjk-id-card .mjk-studio-search input {font-size:13px}
+ .mjk-id-card .mjk-studio-toolbar__label,
+ .mjk-id-card .mjk-studio-font button,
+ .mjk-id-card .mjk-studio-themes button {font-size:12px}
+ .mjk-id-card .mjk-studio-card__actions button {font-size:10px;min-height:32px;padding:6px}
+}

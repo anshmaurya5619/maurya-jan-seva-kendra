@@ -711,13 +711,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         const frameColors = {royal:"#203f86",maroon:"#8b1f2d",emerald:"#08765b",slate:"#334155",teal:"#006b68"};
         settings.primaryColor = frameColors[value] || frameColors.royal;
       }
-      renderLiveCard(); return;
+      renderLiveCard(); renderStudioCards(); return;
     }
     if (button.dataset.fontStep || button.dataset.fontPreset) {
       const [field, amount] = (button.dataset.fontStep || button.dataset.fontPreset).split(":");
       const key = field === "school" ? "schoolFont" : "detailsFont";
       settings[key] = button.dataset.fontPreset ? Number(amount) : Math.max(70, Math.min(140, settings[key] + Number(amount)));
-      renderLiveCard(); return;
+      renderLiveCard(); renderStudioCards(); return;
     }
     if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
     if (action === "close-menu") { root.classList.remove("is-menu-open"); return; }
@@ -730,7 +730,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if (record && window.confirm(record.name + " का Preview रिकॉर्ड हटाएँ?")) {
         records = records.filter(item => item.id !== id);
         if (Array.isArray(studioScopeIds)) studioScopeIds = studioScopeIds.filter(itemId => itemId !== id);
-        renderRecords(); renderLiveCard();
+        renderRecords(); renderLiveCard(); renderStudioCards();
         showToast("Preview रिकॉर्ड हटाया गया। डेटाबेस से कुछ नहीं हटाया गया।");
       }
     } else if (action === "camera-photo") openPhotoPicker(id, "camera");
@@ -767,8 +767,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $("[data-studio-search]").addEventListener("input", renderStudioCards);
   $("[data-studio-class-filter]").addEventListener("change", renderStudioCards);
   $("[data-studio-sort]").addEventListener("change", renderStudioCards);
-  $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); });
-  $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); });
+  $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); renderStudioCards(); });
+  $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); renderStudioCards(); });
   $$("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
   $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); });
   $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); });
@@ -840,6 +840,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     $("[data-studio-class-filter]").value = "";
     renderRecords();
     renderLiveCard();
+    renderStudioCards();
     return id;
   }
   const externalStudentHandler = event => {
@@ -849,7 +850,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   window.addEventListener("mjk:id-card:upsert", externalStudentHandler);
   window.mjkIdCardStudio = {
     upsertStudent: upsertExternalStudent,
-    refresh() { renderRecords(); renderLiveCard(); },
+    refresh() { renderRecords(); renderLiveCard(); renderStudioCards(); },
     openStudio() { studioScopeIds = null; renderStudioCards(); openTab("studio"); }
   };
 

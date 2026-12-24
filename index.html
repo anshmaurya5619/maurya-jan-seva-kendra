@@ -474,12 +474,48 @@ window.mjkIdCardBackend={
     const data=d.data(),oldId=String(data.schoolId||'').trim();
     return data.deleted!==true&&sameNameCount===1&&(!oldId||!registeredIds.has(oldId))&&oldId!==schoolId;
    });
+   // Normalize only unassigned records from this uniquely named school. Keep every
+   // original legacy field; this patch adds the current schema fields without erasing data.
+   const normalizeLegacyCard=(data,docId)=>{
+    const rawClass=String(data.className??data.class??data.cls??'').trim();
+    const classParts=rawClass.match(/^(.+?)[\\s-]+([A-Za-z0-9]+)$/);
+    const studentPhoto=typeof data.studentPhoto==='string'&&data.studentPhoto.length<400000?data.studentPhoto:(typeof data.photo==='string'&&data.photo.length<400000?data.photo:'');
+    const schoolLogo=typeof data.schoolLogo==='string'&&data.schoolLogo.length<200000?data.schoolLogo:(typeof data.logo==='string'&&data.logo.length<200000?data.logo:'');
+    const theme=['navy','black','blue','green','purple','mix','custom'].includes(data.cardTheme)?data.cardTheme:'blue';
+    const topColor=typeof data.cardTopColor==='string'&&/^#[0-9a-fA-F]{6}$/.test(data.cardTopColor)?data.cardTopColor:'#203f86';
+    const bottomColor=typeof data.cardBottomColor==='string'&&/^#[0-9a-fA-F]{6}$/.test(data.cardBottomColor)?data.cardBottomColor:'#b45309';
+    const patch={
+     studentName:String(data.studentName??data.name??data.student_name??'').slice(0,100),
+     studentId:String(data.studentId??data.id??docId).slice(0,40),
+     fatherName:String(data.fatherName??data.father??data.father_name??'').slice(0,100),
+     motherName:String(data.motherName??data.mother??data.mother_name??'').slice(0,100),
+     schoolId,language:['hi','en'].includes(data.language)?data.language:'hi',
+     schoolName:String(data.schoolName||selectedName).slice(0,150),
+     schoolAddress:String(data.schoolAddress??data.address??'').slice(0,250),
+     schoolPhone:String(data.schoolPhone??'').slice(0,15),
+     className:String(data.className??(classParts?classParts[1]:rawClass)).slice(0,30),
+     section:String(data.section??(classParts?classParts[2]:'')).slice(0,20),
+     rollNumber:String(data.rollNumber??data.roll??'').slice(0,30),
+     dob:String(data.dob??data.dateOfBirth??'').slice(0,30),
+     phone:String(data.phone??data.mobile??'').slice(0,20),
+     studentAddress:String(data.studentAddress??data.address??'').slice(0,250),
+     academicYear:String(data.academicYear??data.session??'').slice(0,20),
+     studentPhoto,schoolLogo,
+     orientation:['portrait','landscape'].includes(data.orientation)?data.orientation:'portrait',
+     cardTheme:theme,cardTopColor:topColor,cardBottomColor:bottomColor,
+     deleted:false,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name
+    };
+    if('deletedAt' in data)patch.deletedAt=deleteField();
+    if('deletedByUid' in data)patch.deletedByUid=deleteField();
+    if('deletedByName' in data)patch.deletedByName=deleteField();
+    return patch;
+   };
    for(let offset=0;offset<legacy.length;offset+=200){
     if(closed)return;
     const batch=writeBatch(db);
     legacy.slice(offset,offset+200).forEach(d=>{
-     batch.update(d.ref,{schoolId,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
-     batch.set(doc(collection(d.ref,'history')),{action:'updated',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'पुराने ID Card सिस्टम का रिकॉर्ड उसके सही स्कूल से जोड़ा गया।'});
+     batch.update(d.ref,normalizeLegacyCard(d.data(),d.id));
+     batch.set(doc(collection(d.ref,'history')),{action:'updated',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'पुराने ID Card सिस्टम का रिकॉर्ड सुरक्षित रूप से नए Studio के अनुकूल किया गया।'});
     });
     await batch.commit();
    }

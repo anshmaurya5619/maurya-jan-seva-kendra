@@ -290,7 +290,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(!backendConnected||!backendApi||!backendSchoolId)return;
     try{
       settings.logoImage=await compressImage(settings.logoImage,120000);
-      settings.signImage=await compressImage(settings.signImage,180000);
+      settings.signImage=await compressImage(settings.signImage,150000);
+      settings.stampImage=await compressImage(settings.stampImage,150000);
       settings.designImage=await compressImage(settings.designImage,180000);
       await backendApi.saveSchool(backendSchoolId,settings);
       setBackendStatus("डिज़ाइन और स्कूल सेटिंग्स डेटाबेस में सेव हैं · लाइव");

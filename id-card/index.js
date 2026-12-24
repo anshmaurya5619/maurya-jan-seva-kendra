@@ -209,6 +209,28 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   const pages = $$("[data-id-page]");
   const breadcrumb = $(".mjk-id-card__breadcrumb strong");
   const classFilter = $("[data-class-filter]");
+  const ID_UI_STATE_KEY = "mjk-id-card-ui-state-v1";
+  let restoredUiState = {};
+  try {
+    const raw = sessionStorage.getItem(ID_UI_STATE_KEY);
+    if (raw) restoredUiState = JSON.parse(raw) || {};
+  } catch (_) { restoredUiState = {}; }
+  if (typeof restoredUiState.search === "string") $("[data-search]").value = restoredUiState.search;
+  if (["class-roll","roll-asc","roll-desc","name-asc"].includes(restoredUiState.sort)) $("[data-sort]").value = restoredUiState.sort;
+  if (typeof restoredUiState.classFilter === "string") classFilter.value = restoredUiState.classFilter;
+  if (Number.isInteger(restoredUiState.currentPage) && restoredUiState.currentPage > 0) currentPage = restoredUiState.currentPage;
+  function saveIdCardUiState() {
+    try {
+      sessionStorage.setItem(ID_UI_STATE_KEY, JSON.stringify({
+        activeTab: root.querySelector("[data-id-tab].is-active")?.dataset.idTab || "studio",
+        search: $("[data-search]")?.value || "",
+        classFilter: classFilter?.value || "",
+        sort: $("[data-sort]")?.value || "class-roll",
+        currentPage
+      }));
+    } catch (_) {}
+  }
+  window.addEventListener("pagehide", saveIdCardUiState);
   const form = $("[data-student-form]");
   const labels = {
     records: "विद्यार्थी रिकॉर्ड व प्रबंधन",
@@ -285,7 +307,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 3200);
   }
-  function openTab(id) {
+  function openTab(id, options = {}) {
     if (!labels[id]) return;
     root.classList.remove("is-menu-open");
     navButtons.forEach(button => {
@@ -296,7 +318,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     pages.forEach(page => page.classList.toggle("is-active", page.dataset.idPage === id));
     if (breadcrumb) breadcrumb.textContent = labels[id];
     if (id === "history") loadHistory();
-    root.scrollIntoView({ behavior: "smooth", block: "start" });
+    saveIdCardUiState();
+    if (options.scroll !== false) root.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function renderLiveCard() {
     const record = records.find(item => item.id === previewStudentId) || records[0] || null;
@@ -846,16 +869,16 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);
   form.addEventListener("submit", handleFormSubmit);
-  $("[data-search]").addEventListener("input", () => { currentPage = 1; renderRecords(); });
-  classFilter.addEventListener("change", () => { currentPage = 1; renderRecords(); });
-  $("[data-sort]").addEventListener("change", renderRecords);
+  $("[data-search]").addEventListener("input", () => { currentPage = 1; renderRecords(); saveIdCardUiState(); });
+  classFilter.addEventListener("change", () => { currentPage = 1; renderRecords(); saveIdCardUiState(); });
+  $("[data-sort]").addEventListener("change", () => { renderRecords(); saveIdCardUiState(); });
   $("[data-studio-search]").addEventListener("input", renderStudioCards);
   $("[data-studio-class-filter]").addEventListener("change", renderStudioCards);
   $("[data-studio-sort]").addEventListener("change", renderStudioCards);
   $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
   $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
   $$("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
-  $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); });
+  $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); saveIdCardUiState(); });
   $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); });
   $("[data-select-all]").addEventListener("change", event => {
     $$("[data-select-record]").forEach(input => { input.checked = event.target.checked; });
@@ -954,7 +977,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   renderRecords();
   renderLiveCard();
   renderStudioCards();
-  openTab("studio");
+  openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "studio", { scroll: false });
   return {
     root, openTab,
     destroy() {

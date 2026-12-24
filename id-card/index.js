@@ -34,10 +34,16 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.dataset.initialized = "true";
   root.classList.add("mjk-id-card");
   let records = PREVIEW_RECORDS.map(record => ({ ...record }));
-  let currentPage = 1, editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
+  const ID_UI_STATE_KEY = "mjk-id-card-ui-state-v1";
+  let restoredUiState = {};
+  try { restoredUiState = JSON.parse(sessionStorage.getItem(ID_UI_STATE_KEY) || "{}") || {}; } catch (_) {}
+  let currentPage = Number.isInteger(restoredUiState.currentPage) && restoredUiState.currentPage > 0 ? restoredUiState.currentPage : 1;
+  let editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
+  let currentOrientation = restoredUiState.orientation === "landscape" ? "landscape" : "portrait";
+  let restorePending = true;
   const pageSize = 10;
 
-  let currentLanguage = "hi";
+  let currentLanguage = restoredUiState.language === "en" ? "en" : "hi";
   const englishText = {
     "कार्य मेनू":"WORK MENU","विद्यार्थी रिकॉर्ड":"Student Records","ID Card व A4 (10 कार्ड) प्रिंट":"ID Card & A4 (10 Cards) Print",
     "स्कूल कार्ड इतिहास":"School Card History","Excel एक्सपोर्ट व बैकअप":"Excel Export & Backup","डिज़ाइन, Logo व Sign":"Design, Logo & Signature",
@@ -201,6 +207,22 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     settings: "ID Card डिज़ाइन, स्कूल Logo व Principal Sign"
   };
 
+  function persistUiState() {
+    try {
+      const activePage = pages.find(page => page.classList.contains("is-active"));
+      sessionStorage.setItem(ID_UI_STATE_KEY, JSON.stringify({
+        activeTab: activePage?.dataset.idPage || "records",
+        language: currentLanguage,
+        orientation: currentOrientation,
+        search: $("[data-search]")?.value || "",
+        classFilter: classFilter?.value || "",
+        sort: $("[data-sort]")?.value || "class-roll",
+        codeMode: $("[data-code-mode]")?.value || "both",
+        currentPage
+      }));
+    } catch (_) {}
+  }
+
   function showToast(message) {
     const toast = $("[data-toast]");
     toast.textContent = message;
@@ -208,7 +230,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 3200);
   }
-  function openTab(id) {
+  function openTab(id, options = {}) {
     if (!labels[id]) return;
     root.classList.remove("is-menu-open");
     navButtons.forEach(button => {
@@ -218,7 +240,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     });
     pages.forEach(page => page.classList.toggle("is-active", page.dataset.idPage === id));
     if (breadcrumb) breadcrumb.textContent = labels[id];
-    root.scrollIntoView({ behavior: "smooth", block: "start" });
+    persistUiState();
+    if (options.scroll !== false) root.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function updateStats() {
     const classes = new Set(records.map(record => record.cls).filter(Boolean));
@@ -263,6 +286,12 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function renderRecords() {
     updateClassFilter();
+    if (restorePending) {
+      if ([...classFilter.options].some(option => option.value === restoredUiState.classFilter)) {
+        classFilter.value = restoredUiState.classFilter;
+      }
+      restorePending = false;
+    }
     const list = filteredRecords();
     const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
     currentPage = Math.min(currentPage, totalPages);
@@ -288,6 +317,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     updateStats();
     updateSelectionBar();
     applyLanguage(currentLanguage);
+    persistUiState();
   }
   function renderFormPhoto() {
     $("[data-form-photo-preview]").innerHTML = formPhoto
@@ -415,11 +445,12 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);
   form.addEventListener("submit", handleFormSubmit);
-  $("[data-search]").addEventListener("input", () => { currentPage = 1; renderRecords(); });
-  classFilter.addEventListener("change", () => { currentPage = 1; renderRecords(); });
-  $("[data-sort]").addEventListener("change", renderRecords);
-  $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); });
-  $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); });
+  $("[data-search]").addEventListener("input", () => { currentPage = 1; renderRecords(); persistUiState(); });
+  classFilter.addEventListener("change", () => { currentPage = 1; renderRecords(); persistUiState(); });
+  $("[data-sort]").addEventListener("change", () => { currentPage = 1; renderRecords(); persistUiState(); });
+  $("[data-code-mode]").addEventListener("change", persistUiState);
+  $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); persistUiState(); });
+  $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); persistUiState(); });
   $("[data-select-all]").addEventListener("change", event => {
     $$("[data-select-record]").forEach(input => { input.checked = event.target.checked; });
     updateSelectionBar();
@@ -431,15 +462,26 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       readPhoto(event.target.files?.[0], dataUrl => { formPhoto = dataUrl; renderFormPhoto(); });
     }
   });
-  $$("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
-    $$("[data-id-orientation]").forEach(item => item.classList.toggle("is-selected", item === button));
+  $("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
+    currentOrientation = button.dataset.idOrientation;
+    $("[data-id-orientation]").forEach(item => item.classList.toggle("is-selected", item.dataset.idOrientation === currentOrientation));
+    root.dataset.orientation = currentOrientation;
+    persistUiState();
   }));
   $("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
     applyLanguage(button.dataset.idLang);
+    persistUiState();
   }));
 
+  if (restoredUiState.search) $("[data-search]").value = String(restoredUiState.search).slice(0, 120);
+  if (["class-roll", "roll-asc", "roll-desc", "name-asc"].includes(restoredUiState.sort)) $("[data-sort]").value = restoredUiState.sort;
+  if (["both", "qr", "barcode", "none"].includes(restoredUiState.codeMode)) $("[data-code-mode]").value = restoredUiState.codeMode;
+  $("[data-id-orientation]").forEach(button => button.classList.toggle("is-selected", button.dataset.idOrientation === currentOrientation));
+  root.dataset.orientation = currentOrientation;
   renderRecords();
+  openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "records", { scroll: false });
   applyLanguage(currentLanguage);
+  window.addEventListener("pagehide", persistUiState);
   return {
     root, openTab,
     destroy() {

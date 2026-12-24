@@ -1034,6 +1034,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   renderLiveCard();
   renderStudioCards();
   openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "studio", { scroll: false });
+  // Start the authenticated Firestore bridge after the module controls are mounted.
+  // idCardWaitForActor() safely waits for Firebase Auth restoration when needed.
+  void initializeBackend();
   return {
     root, openTab,
     destroy() {

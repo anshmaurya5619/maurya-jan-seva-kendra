@@ -235,7 +235,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(!school){backendConnected=false;backendSchool=null;backendSchoolId="";setBackendStatus("काम शुरू करने के लिए सही स्कूल चुनें।");return;}
     if(stopStudentListener)stopStudentListener();
     backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;
-    applySchoolSettings(backendSchool);renderRecords();renderLiveCard();renderStudioCards();
+    applySchoolSettings(backendSchool);syncIdCardPreferenceControls();renderRecords();renderLiveCard();renderStudioCards();
     const selector=$("[data-school-select]");if(selector)selector.value=school.id;
     setBackendStatus("“"+school.name+"” के रिकॉर्ड लोड हो रहे हैं…");
     stopStudentListener=backendApi.listenStudents(backendSchoolId,school.name,items=>{
@@ -774,6 +774,20 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   function handleClick(event) {
     const button = event.target.closest("button");
     if (!button || !root.contains(button)) return;
+    // Handle these preferences in the existing capture-phase dispatcher so they
+    // cannot be bypassed by nested/global handlers or duplicate listeners.
+    if (button.dataset.idLang) {
+      applyIdCardPreference("labelLanguage", button.dataset.idLang);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    if (button.dataset.idOrientation) {
+      applyIdCardPreference("orientation", button.dataset.idOrientation);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     if (button.dataset.idTab) { if (button.dataset.idTab === "studio") { studioScopeIds = null; renderStudioCards(); } return openTab(button.dataset.idTab); }
     if (button.dataset.openTab) { if (button.dataset.openTab === "studio") { studioScopeIds = null; renderStudioCards(); } return openTab(button.dataset.openTab); }
     const action = button.dataset.action, id = button.dataset.id;
@@ -896,29 +910,19 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       item.classList.toggle("is-selected", active);
       item.setAttribute("aria-pressed", String(active));
     });
+    $('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
+    $('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
+  }
+  function applyIdCardPreference(key, value) {
+    if (key === "orientation" && !["portrait", "landscape"].includes(value)) return;
+    if (key === "labelLanguage" && !["hi", "en"].includes(value)) return;
+    settings[key] = value;
+    syncIdCardPreferenceControls();
+    renderLiveCard();
+    renderStudioCards();
+    queueSettingsSave();
   }
   syncIdCardPreferenceControls();
-
-  $("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
-    const nextOrientation = button.dataset.idOrientation;
-    if (!['portrait', 'landscape'].includes(nextOrientation)) return;
-    settings.orientation = nextOrientation;
-    queueSettingsSave();
-    syncIdCardPreferenceControls();
-    $('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
-    renderLiveCard();
-    renderStudioCards();
-  }));
-  $("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
-    const nextLanguage = button.dataset.idLang;
-    if (!['hi', 'en'].includes(nextLanguage)) return;
-    settings.labelLanguage = nextLanguage;
-    queueSettingsSave();
-    syncIdCardPreferenceControls();
-    $('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
-    renderLiveCard();
-    renderStudioCards();
-  }));
 
   async function upsertExternalStudent(input) {
     if(!input||typeof input!=="object"||!backendConnected)return false;

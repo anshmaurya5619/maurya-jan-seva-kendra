@@ -70,7 +70,7 @@ try {
   try { fs.unlinkSync(syntaxPath); } catch (_) {}
 }
 
-check(html.includes('const legacy=snapshot.docs.filter') && html.includes('पुराने ID Card सिस्टम का रिकॉर्ड उसके सही स्कूल से जोड़ा गया'), 'Legacy student cards with missing or orphaned school IDs must be safely recovered by unique school-name match');
+check(html.includes("legacySnap=await getDocs(query(collection(db,'schoolIdCards'),where('schoolName','==',selectedName)))") && html.includes('पुराने ID Card सिस्टम का रिकॉर्ड उसके सही स्कूल से जोड़ा गया'), 'Legacy student cards must be safely recovered from the selected school name bucket');
 check(html.includes('sameNameCount===1') && html.includes('registeredIds.has(oldId)'), 'Legacy recovery must not reassign cards across duplicate or still-registered schools');
 check(html.includes('async listHistory(schoolId,schoolName)') && html.includes('uniqueName='), 'History must include legacy school records without cross-school mixing');
 console.log('PASS: ID Card workspace, isolation, responsive routing, legacy data recovery, and preserved host checks');

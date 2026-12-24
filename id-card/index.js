@@ -26,7 +26,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.dataset.initialized = "true";
   root.classList.add("mjk-id-card");
   let records = [];
-  let backendApi = null, backendSchool = null, backendSchoolId = "", stopStudentListener = null, settingsSaveTimer = null, backendConnected = false;
+  let backendApi = null, backendSchool = null, backendSchoolId = "", availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false;
   let settings = {
     labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
     schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
@@ -50,7 +50,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       <header class="mjk-id-card__topbar">
         <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button>
         <div class="mjk-id-card__breadcrumb"><span>आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><span>/</span><strong>ID Card स्टूडियो व A4 (10 कार्ड) प्रिंट</strong></div>
-        <div class="mjk-id-card__top-actions"><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-action="studio-print-all">⇩ सभी PDF (<span data-count-pdf>6</span>)</button></div>
+        <div class="mjk-id-card__top-actions"><select class="mjk-id-card__quiet" data-school-select aria-label="स्कूल चुनें" hidden></select><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-action="studio-print-all">⇩ सभी PDF (<span data-count-pdf>0</span>)</button></div>
       </header>
       <div class="mjk-id-card__layout">
         <div class="mjk-id-card__drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
@@ -58,7 +58,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
           <div class="mjk-id-card__drawer-head"><div><strong>Vidyarthi ID Studio</strong><small>Student ID Card Management</small></div><button type="button" data-action="close-menu" aria-label="मेनू बंद करें">×</button></div>
           <div class="mjk-id-card__side-heading"><span>कार्य मेनू</span><span class="mjk-id-card__live-dot"></span></div>
           <nav class="mjk-id-card__nav">
-            <button type="button" class="mjk-id-card__nav-btn is-active" data-id-tab="records"><span>♙</span><span>विद्यार्थी रिकॉर्ड</span><b data-count-records>6</b></button>
+            <button type="button" class="mjk-id-card__nav-btn is-active" data-id-tab="records"><span>♙</span><span>विद्यार्थी रिकॉर्ड</span><b data-count-records>0</b></button>
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="studio"><span>▣</span><span>ID Card व A4 (10 कार्ड) प्रिंट</span></button>
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="history"><span>◷</span><span>स्कूल कार्ड इतिहास</span><b>0</b></button>
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="backup"><span>▤</span><span>Excel एक्सपोर्ट व बैकअप</span></button>
@@ -68,7 +68,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
           <section class="mjk-id-card__side-settings">
             <label>भाषा चुनें (Language)</label><div class="mjk-id-card__choice"><button type="button" class="is-selected" data-id-lang="hi">हिंदी</button><button type="button" data-id-lang="en">English</button></div>
             <label>कार्ड ओरिएंटेशन (Orientation)</label><div class="mjk-id-card__choice"><button type="button" class="is-selected" data-id-orientation="portrait">Portrait</button><button type="button" data-id-orientation="landscape">Landscape</button></div>
-            <dl class="mjk-id-card__stats"><div><dt>कुल विद्यार्थी:</dt><dd data-stat-total>6</dd></div><div><dt>कुल कक्षाएँ:</dt><dd data-stat-classes>3</dd></div><div><dt>फोटो उपलब्ध:</dt><dd data-stat-photos>0 / 6</dd></div></dl>
+            <dl class="mjk-id-card__stats"><div><dt>कुल विद्यार्थी:</dt><dd data-stat-total>0</dd></div><div><dt>कुल कक्षाएँ:</dt><dd data-stat-classes>0</dd></div><div><dt>फोटो उपलब्ध:</dt><dd data-stat-photos>0 / 0</dd></div></dl>
           </section>
         </aside>
         <main class="mjk-id-card__main">
@@ -229,20 +229,33 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(d.wordColors&&typeof d.wordColors==="object")Object.assign(settings,d.wordColors);
   }
   function setBackendStatus(message,error=false){const el=$("[data-backend-status]");if(el){el.textContent=message;el.classList.toggle("is-error",error);}}
+  function connectSchool(school){
+    if(!school){backendConnected=false;backendSchool=null;backendSchoolId="";setBackendStatus("काम शुरू करने के लिए सही स्कूल चुनें।");return;}
+    if(stopStudentListener)stopStudentListener();
+    backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;
+    applySchoolSettings(backendSchool);renderRecords();renderLiveCard();renderStudioCards();
+    const selector=$("[data-school-select]");if(selector)selector.value=school.id;
+    setBackendStatus("“"+school.name+"” के रिकॉर्ड लोड हो रहे हैं…");
+    stopStudentListener=backendApi.listenStudents(backendSchoolId,items=>{
+      records=items.map(firestoreRecord);
+      if(!records.some(x=>x.id===previewStudentId))previewStudentId=records[0]?.id||"";
+      backendConnected=true;renderRecords();renderLiveCard();renderStudioCards();
+      setBackendStatus("“"+school.name+"” · डेटाबेस से लाइव कनेक्शन सक्रिय · "+records.length+" विद्यार्थी");
+    },error=>{console.error("ID Card live listener failed",error);backendConnected=false;setBackendStatus("डेटाबेस से रिकॉर्ड नहीं पढ़ पाए। अनुमति और इंटरनेट कनेक्शन जाँचें।",true);showToast("विद्यार्थी रिकॉर्ड लोड नहीं हुए।");});
+  }
   async function initializeBackend(){
     backendApi=window.mjkIdCardBackend;
     if(!backendApi){setBackendStatus("डेटाबेस कनेक्शन उपलब्ध नहीं है। पेज Refresh करें।",true);return;}
     setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
     try{
-      const context=await backendApi.ready();backendSchool=context.school;backendSchoolId=context.school.id;applySchoolSettings(backendSchool);
-      if(stopStudentListener)stopStudentListener();
-      stopStudentListener=backendApi.listenStudents(backendSchoolId,items=>{
-        records=items.map(firestoreRecord);
-        if(!records.some(x=>x.id===previewStudentId))previewStudentId=records[0]?.id||"";
-        renderRecords();renderLiveCard();renderStudioCards();
-        setBackendStatus("डेटाबेस से लाइव कनेक्शन सक्रिय · "+records.length+" विद्यार्थी");
-      },error=>{console.error("ID Card live listener failed",error);setBackendStatus("डेटाबेस से रिकॉर्ड नहीं पढ़ पाए। अनुमति और इंटरनेट कनेक्शन जाँचें।",true);showToast("विद्यार्थी रिकॉर्ड लोड नहीं हुए।");});
-      backendConnected=true;renderLiveCard();renderStudioCards();
+      const context=await backendApi.ready();availableSchools=context.schools||[];
+      const selector=$("[data-school-select]");
+      if(selector){
+        selector.innerHTML=availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");
+        selector.hidden=availableSchools.length<2;
+      }
+      if(context.school)connectSchool(context.school);
+      else setBackendStatus("एक से अधिक स्कूल उपलब्ध हैं। ऊपर से सही स्कूल चुनें।",true);
     }catch(error){console.error("ID Card backend initialization failed",error);setBackendStatus(error.message||"डेटाबेस कनेक्शन नहीं हो पाया।",true);showToast(error.message||"ID Card डेटाबेस कनेक्शन नहीं हो पाया।");}
   }
   async function persistSettings(){
@@ -778,6 +791,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
   }
 
+  const schoolSelector=$("[data-school-select]");
+  if(schoolSelector)schoolSelector.addEventListener("change",()=>{const school=availableSchools.find(item=>item.id===schoolSelector.value);if(school)connectSchool(school);});
   window.addEventListener("click", handleClick, true);
   $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);

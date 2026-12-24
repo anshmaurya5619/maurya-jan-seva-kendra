@@ -885,19 +885,19 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   };
   window.addEventListener("change", delegatedChangeHandler, true);
   function syncIdCardPreferenceControls() {
-    $("[data-id-orientation]").forEach(item => {
+    $$("[data-id-orientation]").forEach(item => {
       const active = item.dataset.idOrientation === settings.orientation;
       item.classList.toggle("is-selected", active);
       item.classList.toggle("mjk-studio-btn--selected", active && item.classList.contains("mjk-studio-btn"));
       item.setAttribute("aria-pressed", String(active));
     });
-    $("[data-id-lang]").forEach(item => {
+    $$("[data-id-lang]").forEach(item => {
       const active = item.dataset.idLang === settings.labelLanguage;
       item.classList.toggle("is-selected", active);
       item.setAttribute("aria-pressed", String(active));
     });
-    $('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
-    $('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
+    $$('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
+    $$('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
   }
   function applyIdCardPreference(key, value) {
     if (key === "orientation" && !["portrait", "landscape"].includes(value)) return;
@@ -912,13 +912,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   // Bind these controls directly to each button. This avoids depending on the
   // sidebar's delegated/capture event path on mobile browsers.
-  $("[data-id-lang]").forEach(button => {
+  $$("[data-id-lang]").forEach(button => {
     button.addEventListener("click", event => {
       event.preventDefault();
       applyIdCardPreference("labelLanguage", button.dataset.idLang);
     });
   });
-  $("[data-id-orientation]").forEach(button => {
+  $$("[data-id-orientation]").forEach(button => {
     button.addEventListener("click", event => {
       event.preventDefault();
       applyIdCardPreference("orientation", button.dataset.idOrientation);

@@ -29,7 +29,7 @@ const footer = html.indexOf('<footer', idCardPage);
 check(appShellStart >= 0 && idCardPage > appShellStart && footer > idCardPage, 'ID Card page must be mounted inside the authenticated app before the footer');
 check(html.includes('id="mjkIdCardWorkspaceMount"'), 'Dedicated ID Card mount point must exist');
 check(html.includes("classList.toggle('mjk-id-card-fullscreen',page==='id-card')"), 'ID Card navigation must activate full-screen mode');
-check(html.includes('./id-card/index.js?v=20261224-14'), 'Current isolated ID Card module must be cache-busted');
+check(html.includes('./id-card/index.js?v=20261224-15'), 'Current isolated ID Card module must be cache-busted');
 check(html.includes('./assets/responsive-layout.css?v=20261224-4'), 'Current responsive layout overrides must be cache-busted');
 
 // The old ID Card frontend was intentionally replaced; the new module is isolated.
@@ -74,4 +74,6 @@ check(html.includes("legacySnap=await getDocs(query(collection(db,'schoolIdCards
 check(html.includes('sameNameCount===1') && html.includes('registeredIds.has(oldId)'), 'Legacy recovery must not reassign cards across duplicate or still-registered schools');
 check(html.includes('async listHistory(schoolId,schoolName)') && html.includes('uniqueName='), 'History must include legacy school records without cross-school mixing');
 check(moduleSource.includes('settings.labelLanguage = button.dataset.idLang') && moduleSource.includes('renderLiveCard();\n    renderStudioCards();'), 'Language changes must refresh the live preview and all Studio cards');
-console.log('PASS: ID Card workspace, isolation, responsive routing, legacy data recovery, language sync, and preserved host checks');
+check(html.includes('async restoreStudent(id)') && html.includes("action:'restored'"), 'Deleted student cards must be restorable with an audit event');
+check(moduleSource.includes('data-action="restore-student"') && moduleSource.includes('backendApi.restoreStudent(id)'), 'History screen must expose and execute restore for deleted cards');
+console.log('PASS: ID Card workspace, isolation, responsive routing, legacy recovery, history restore, and preserved host checks');

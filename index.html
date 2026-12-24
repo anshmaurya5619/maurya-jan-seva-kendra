@@ -528,9 +528,15 @@ window.mjkIdCardBackend={
   const cards=[...byId.values()];
   const groups=await Promise.all(cards.map(async card=>{
    const hs=await getDocs(query(collection(db,'schoolIdCards',card.id,'history'),orderBy('at','desc'),limit(50)));
-   return hs.docs.map(item=>{const e=item.data(),at=e.at?.toDate?e.at.toDate():e.at?.seconds?new Date(e.at.seconds*1000):null;return{id:item.id,studentName:card.studentName||'',className:card.className||'',rollNumber:card.rollNumber||'',action:e.action||'',byName:e.byName||'',details:e.details||'',at:at?at.toISOString():'',atLabel:at?at.toLocaleString('hi-IN',{timeZone:'Asia/Kolkata'}):''}});
+   return hs.docs.map(item=>{const e=item.data(),at=e.at?.toDate?e.at.toDate():e.at?.seconds?new Date(e.at.seconds*1000):null;return{id:item.id,cardId:card.id,deleted:card.deleted===true,studentName:card.studentName||'',className:card.className||'',rollNumber:card.rollNumber||'',action:e.action||'',byName:e.byName||'',details:e.details||'',at:at?at.toISOString():'',atLabel:at?at.toLocaleString('hi-IN',{timeZone:'Asia/Kolkata'}):''}});
   }));
   return groups.flat().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,500);
+ },
+ async restoreStudent(id){
+  const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),batch=writeBatch(db);
+  batch.update(ref,{deleted:false,deletedAt:deleteField(),deletedByUid:deleteField(),deletedByName:deleteField(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
+  batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'restored',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'हटाया गया ID Card रिकॉर्ड वापस Restore किया गया।'});
+  await batch.commit();return true;
  }
 };
 function idCardPayload(schoolId,r,school,settings,actor){
@@ -1479,5 +1485,5 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
 
 
 
-<script type="module" src="./id-card/index.js?v=20261224-14"></script>
+<script type="module" src="./id-card/index.js?v=20261224-15"></script>
 </body></html>

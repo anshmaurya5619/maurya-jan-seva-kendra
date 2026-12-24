@@ -623,7 +623,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>श्रेणी</th><th>रिकॉर्ड</th><th>मतलब</th></tr></thead><tbody>'+
        '<tr><td>चुने हुए स्कूल के सक्रिय रिकॉर्ड</td><td>'+c.currentActive+'</td><td>नए सिस्टम में जुड़े हुए</td></tr>'+
        '<tr><td>बिना School ID, नाम मेल खाता है</td><td>'+c.unassignedMatch+'</td><td>पुराने रिकॉर्ड होने की संभावना</td></tr>'+
-       '<tr><td>दूसरे / अज्ञात School ID वाले</td><td>'+c.unknownSchool+'</td><td>स्कूल रजिस्ट्री से मिलान जरूरी</td></tr>'+
+       '<tr><td>दूसरे / अज्ञात School ID वाले</td><td>'+c.unknownSchool+'</td><td>स्कूल रजिस्ट्री से मिलान जरूरी</td></tr><tr><td>दूसरे ज्ञात स्कूल के रिकॉर्ड</td><td>'+c.otherRegisteredSchool+'</td><td>दूसरे स्कूल से जुड़े हैं; उन्हें नहीं मिलाएँगे</td></tr>'+
        '<tr><td>हटाए गए रिकॉर्ड</td><td>'+c.deleted+'</td><td>Restore के लिए अलग पुष्टि जरूरी</td></tr>'+
        '<tr><td>स्कूल नाम नहीं मिला / अस्पष्ट</td><td>'+c.unmatched+'</td><td>मैन्युअल पहचान जरूरी</td></tr>'+
        '</tbody></table></div><p class="mjk-id-card__notice">पूरा मूल डेटा JSON में डाउनलोड कर जाँच सकते हैं। कोई डेटा अपने-आप नए स्कूल में नहीं जोड़ा जाएगा।</p>';

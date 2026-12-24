@@ -37,6 +37,86 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   let currentPage = 1, editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
   const pageSize = 10;
 
+  let currentLanguage = "hi";
+  const englishText = {
+    "कार्य मेनू":"WORK MENU","विद्यार्थी रिकॉर्ड":"Student Records","ID Card व A4 (10 कार्ड) प्रिंट":"ID Card & A4 (10 Cards) Print",
+    "स्कूल कार्ड इतिहास":"School Card History","Excel एक्सपोर्ट व बैकअप":"Excel Export & Backup","डिज़ाइन, Logo व Sign":"Design, Logo & Signature",
+    "सुरक्षित":"SECURE","इस मॉड्यूल में मुख्य वेबसाइट का Admin / Staff प्रवेश ही उपयोग होगा।":"This module uses the Admin / Staff access from the main website.",
+    "मुख्य वेबसाइट लॉगिन":"Main Website Login","भाषा चुनें (Language)":"LANGUAGE","कार्ड ओरिएंटेशन (Orientation)":"CARD ORIENTATION",
+    "कुल विद्यार्थी:":"Total students:","कुल कक्षाएँ:":"Total classes:","फोटो उपलब्ध:":"Photos available:",
+    "विद्यार्थी रिकॉर्ड व प्रबंधन":"Student Records & Management","ID Card स्टूडियो व A4 प्रिंट":"ID Card Studio & A4 Print",
+    "अलग-अलग स्कूल का ID Card इतिहास":"School ID Card History","Excel एक्सपोर्ट व बैकअप":"Excel Export & Backup",
+    "ID Card डिज़ाइन, स्कूल Logo व Principal Sign":"ID Card Design, School Logo & Principal Signature",
+    "कक्षा और रोल नंबर के अनुसार रिकॉर्ड खोजें, जोड़ें और प्रिंट करें।":"Search, add and print records by class and roll number.",
+    "नया विद्यार्थी":"Add Student","ID Card डिज़ाइन अपलोड":"Upload ID Card Design","Logo व Principal Sign":"Logo & Principal Signature",
+    "A4 पेज (10 कार्ड) शीट":"A4 Sheet (10 Cards)","सभी A4 प्रिंट":"Print All A4",
+    "Preview Mode: यहाँ किए बदलाव केवल इस पेज की मेमोरी में रहेंगे; डेटाबेस में सेव नहीं होंगे.":"Preview Mode: Changes remain in this page memory only and are not saved to the database.",
+    "Preview Mode: यहाँ किए बदलाव केवल इस पेज की मेमोरी में रहेंगे; डेटाबेस में सेव नहीं होंगे।":"Preview Mode: Changes remain in this page memory only and are not saved to the database.",
+    "नाम, रोल नंबर, पिता का नाम, मोबाइल या पता से विद्यार्थी खोजें...":"Search by student name, roll number, father's name, mobile or address...",
+    "सभी कक्षाएँ (6)":"All Classes (6)","कक्षा व रोल नं. अनुसार":"By Class & Roll No.","रोल नंबर — छोटे से बड़े":"Roll Number — Low to High",
+    "रोल नंबर — बड़े से छोटे":"Roll Number — High to Low","नाम — A से Z":"Name — A to Z",
+    "QR + Barcode दोनों":"Both QR + Barcode","केवल QR Code":"QR Code Only","केवल Barcode":"Barcode Only","कोई नहीं":"None",
+    "फोटो":"Photo","रोल नं.":"Roll No.","विद्यार्थी का नाम":"Student Name","कक्षा":"Class","पिता का नाम":"Father's Name",
+    "जन्मतिथि":"Date of Birth","मोबाइल नं.":"Mobile No.","विद्यार्थी का पता":"Student Address","कार्रवाई (Print / PDF / Edit)":"Actions (Print / PDF / Edit)",
+    "कोई विद्यार्थी नहीं मिला":"No students found","खोज या कक्षा फ़िल्टर बदलकर दोबारा देखें।":"Try changing the search or class filter.",
+    "पिछला":"Previous","अगला":"Next","चुने हुए कार्ड देखें":"View Selected Cards","चयन हटाएँ":"Clear Selection",
+    "कुल 6 विद्यार्थी":"Total 6 students","कुल ":"Total ","विद्यार्थी चुने गए":"students selected",
+    "ID Card स्टूडियो व A4 प्रिंट":"ID Card Studio & A4 Print","Portrait":"Portrait","Landscape":"Landscape",
+    "Preview Mode:":"Preview Mode:","अगले चरण में कार्ड डिज़ाइन, लाइव प्रीव्यू और A4 प्रिंटिंग बनेगी।":"Card design, live preview and A4 printing will be added in the next phase.",
+    "यह स्क्रीन अलग चरण में बनेगी।":"This screen will be available in a later phase.",
+    "रिकॉर्ड एक्सपोर्ट और बैकअप प्रबंधन।":"Export records and manage backups.",
+    "स्कूल की पहचान, कार्ड टेम्पलेट और प्रिंट सेटिंग।":"School identity, card templates and print settings.",
+    "नया विद्यार्थी जोड़ें":"Add New Student","विद्यार्थी की जानकारी भरें। अभी यह केवल Preview Mode में रहेगी।":"Enter student details. This will remain in Preview Mode for now.",
+    "विद्यार्थी जानकारी एडिट करें":"Edit Student Details","विद्यार्थी का नाम *":"Student Name *","कक्षा *":"Class *","रोल नंबर *":"Roll Number *",
+    "पूरा नाम":"Full name","जैसे 9-B":"e.g. 9-B","पिता का पूरा नाम":"Father's full name","मोबाइल नंबर":"Mobile number",
+    "विद्यार्थी की फोटो":"Student Photo","JPG / PNG, अधिकतम 5 MB।":"JPG / PNG, maximum 5 MB.","फोटो चुनें":"Choose Photo","फोटो हटाएँ":"Remove Photo",
+    "रद्द करें":"Cancel","विद्यार्थी सेव करें":"Save Student","विद्यार्थी का नाम, कक्षा और रोल नंबर भरना जरूरी है।":"Student name, class and roll number are required.",
+    "कृपया JPG या PNG फोटो चुनें।":"Please choose a JPG or PNG photo.","फोटो 5 MB से छोटी होनी चाहिए।":"Photo must be smaller than 5 MB.",
+    "फोटो पढ़ी नहीं जा सकी। दोबारा कोशिश करें।":"Could not read the photo. Please try again.",
+    "विद्यार्थी की जानकारी अपडेट हुई (Preview)।":"Student details updated (Preview).","विद्यार्थी जोड़ा गया (Preview)।":"Student added (Preview).",
+    "विद्यार्थी की फोटो जोड़ी गई (Preview)।":"Student photo added (Preview).","Preview रिकॉर्ड हटाया गया। डेटाबेस से कुछ नहीं हटाया गया।":"Preview record removed. Nothing was deleted from the database.",
+    "मुख्य वेबसाइट का Admin / Staff लॉगिन उपयोग होगा।":"The main website Admin / Staff login will be used.",
+    "विद्यार्थी चुना गया; प्रिंट स्टूडियो अगला चरण है।":"Student selected; the print studio is coming in the next phase.",
+    "PDF डाउनलोड सुविधा अगले स्टूडियो चरण में बनेगी।":"PDF download will be added in the next studio phase.",
+    "कैमरा से फोटो लें":"Take photo with camera","फोटो अपलोड करें":"Upload photo","फोटो बदलें":"Change photo","एडिट करें":"Edit","डिलीट करें":"Delete",
+    "ID Card प्रिंट":"Print ID Card","PDF डाउनलोड":"Download PDF","बंद करें":"Close","मेनू बंद करें":"Close menu","ID Card menu खोलें":"Open ID Card menu",
+    "Preview Mode":"Preview Mode","कुल विद्यार्थी":"Total Students"
+  };
+  const originalTextNodes = new WeakMap();
+  const attributeTranslations = {
+    "नाम, रोल नंबर, पिता का नाम, मोबाइल या पता से विद्यार्थी खोजें...":"Search by student name, roll number, father's name, mobile or address...",
+    "कक्षा फ़िल्टर":"Class filter","क्रम चुनें":"Sort records","QR और Barcode विकल्प":"QR and Barcode options",
+    "सभी विद्यार्थी चुनें":"Select all students","नया विद्यार्थी जोड़ें":"Add new student","बंद करें":"Close",
+    "मेनू बंद करें":"Close menu","ID Card menu खोलें":"Open ID Card menu"
+  };
+  function applyLanguage(language = currentLanguage) {
+    currentLanguage = language === "en" ? "en" : "hi";
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      const original = originalTextNodes.get(node);
+      const trimmed = original.trim();
+      if (!trimmed) continue;
+      const translated = currentLanguage === "en" ? (englishText[trimmed] || trimmed) : trimmed;
+      const leading = original.match(/^\\s*/)?.[0] || "";
+      const trailing = original.match(/\\s*$/)?.[0] || "";
+      node.nodeValue = leading + translated + trailing;
+    }
+    root.querySelectorAll("[placeholder], [aria-label], [title]").forEach(element => {
+      ["placeholder", "aria-label", "title"].forEach(attribute => {
+        if (!element.hasAttribute(attribute)) return;
+        const original = element.dataset["original" + attribute.replace(/(^|-)([a-z])/g, (_,a,b) => b.toUpperCase())] ?? element.getAttribute(attribute);
+        const key = "original" + attribute;
+        if (!element.dataset[key]) element.dataset[key] = original;
+        const source = element.dataset[key];
+        element.setAttribute(attribute, currentLanguage === "en" ? (attributeTranslations[source] || source) : source);
+      });
+    });
+    $( "[data-id-lang]" ).forEach(button => button.classList.toggle("is-selected", button.dataset.idLang === currentLanguage));
+    root.setAttribute("lang", currentLanguage);
+  }
+
   root.innerHTML = `
     <div class="mjk-id-card__app">
       <header class="mjk-id-card__topbar">
@@ -207,6 +287,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     );
     updateStats();
     updateSelectionBar();
+    applyLanguage(currentLanguage);
   }
   function renderFormPhoto() {
     $("[data-form-photo-preview]").innerHTML = formPhoto
@@ -353,11 +434,12 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $$("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
     $$("[data-id-orientation]").forEach(item => item.classList.toggle("is-selected", item === button));
   }));
-  $$("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
-    $$("[data-id-lang]").forEach(item => item.classList.toggle("is-selected", item.dataset.idLang === button.dataset.idLang));
+  $("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
+    applyLanguage(button.dataset.idLang);
   }));
 
   renderRecords();
+  applyLanguage(currentLanguage);
   return {
     root, openTab,
     destroy() {

@@ -591,24 +591,25 @@ window.mjkIdCardBackend={
   ]);
   const schoolDocs=schoolsSnap.docs.map(d=>({id:d.id,...d.data()}));
   const registeredIds=new Set(schoolDocs.map(s=>s.id));
-  const selected=schoolDocs.find(s=>s.id===selectedSchoolId);
-  if(!selected)throw new Error('चुना हुआ स्कूल रजिस्ट्री में नहीं मिला।');
-  const selectedName=String(selectedSchoolName||selected.name||'').trim().toLocaleLowerCase('hi');
+  const selected=selectedSchoolId?schoolDocs.find(s=>s.id===selectedSchoolId):null;
+  if(selectedSchoolId&&!selected)throw new Error('चुना हुआ स्कूल रजिस्ट्री में नहीं मिला।');
+  const selectedName=String(selectedSchoolName||selected?.name||'').trim().toLocaleLowerCase('hi');
   const matchingSchools=schoolDocs.filter(s=>String(s.name||'').trim().toLocaleLowerCase('hi')===selectedName);
-  const uniqueSelectedName=matchingSchools.length===1;
+  const uniqueSelectedName=!!selected&&matchingSchools.length===1;
   const counts={total:cardsSnap.size,currentActive:0,unassignedMatch:0,unknownSchool:0,otherRegisteredSchool:0,deleted:0,unmatched:0};
   const records=cardsSnap.docs.map(d=>{
    const data=d.data(),sid=String(data.schoolId||'').trim(),sname=String(data.schoolName||'').trim().toLocaleLowerCase('hi');
    let category='unmatched';
    if(data.deleted===true){category='deleted';counts.deleted++;}
-   else if(sid===selectedSchoolId){category='currentActive';counts.currentActive++;}
-   else if(!sid&&uniqueSelectedName&&sname===selectedName){category='unassignedMatch';counts.unassignedMatch++;}
+   else if(selected&&sid===selectedSchoolId){category='currentActive';counts.currentActive++;}
+   else if(selected&& !sid&&uniqueSelectedName&&sname===selectedName){category='unassignedMatch';counts.unassignedMatch++;}
+   else if(!sid&&!selected){category='unassignedMatch';counts.unassignedMatch++;}
    else if(sid&&registeredIds.has(sid)){category='otherRegisteredSchool';counts.otherRegisteredSchool++;}
    else if(sid&&!registeredIds.has(sid)){category='unknownSchool';counts.unknownSchool++;}
    else{counts.unmatched++;}
    return{id:d.id,category,data};
   });
-  return{format:'MJK-ID-CARD-RECOVERY-AUDIT',version:1,createdAt:new Date().toISOString(),selectedSchool:{id:selectedSchoolId,name:selected.name||selectedSchoolName},schoolNameUnique:uniqueSelectedName,counts,records};
+  return{format:'MJK-ID-CARD-RECOVERY-AUDIT',version:1,createdAt:new Date().toISOString(),scope:selected?{id:selectedSchoolId,name:selected.name||selectedSchoolName}:{type:'all-schools',note:'सभी स्कूलों के रिकॉर्ड की read-only जाँच'},schools:schoolDocs.map(s=>({id:s.id,name:s.name||''})),counts,records};
  },
  async listHistory(schoolId,schoolName){
   await idCardWaitForActor();

@@ -70,7 +70,7 @@ try {
   try { fs.unlinkSync(syntaxPath); } catch (_) {}
 }
 
-check(html.includes("legacySnap=await getDocs(query(collection(db,'schoolIdCards'),where('schoolName','==',selectedName)))") && html.includes('पुराने ID Card सिस्टम का रिकॉर्ड उसके सही स्कूल से जोड़ा गया'), 'Legacy student cards must be safely recovered from the selected school name bucket');
+check(html.includes('normalizeLegacyCard') && html.includes('पुराने ID Card सिस्टम का रिकॉर्ड सुरक्षित रूप से नए Studio के अनुकूल किया गया'), 'Legacy ID Card records must be normalized to current Firestore fields without deleting original legacy fields');
 check(html.includes('sameNameCount===1') && html.includes('registeredIds.has(oldId)'), 'Legacy recovery must not reassign cards across duplicate or still-registered schools');
 check(html.includes('async listHistory(schoolId,schoolName)') && html.includes('uniqueName='), 'History must include legacy school records without cross-school mixing');
 check(moduleSource.includes('settings.labelLanguage = button.dataset.idLang') && moduleSource.includes('renderLiveCard();\n    renderStudioCards();'), 'Language changes must refresh the live preview and all Studio cards');

@@ -857,7 +857,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(photo.startsWith("data:")&&!/^data:image\/(png|jpeg|webp);base64,/i.test(photo))return false;
     try{
       photo=await compressImage(photo,380000);
-      const found=records.find(x=>x.id===externalId),next={id:found?.id||"",studentId:externalId,name,cls,roll,father:String(input.father||input.fatherName||"").trim().slice(0,100),dob:String(input.dob||input.dateOfBirth||"").trim().slice(0,20),phone:String(input.phone||input.mobile||"").trim().slice(0,15),address:String(input.address||"").trim().slice(0,180),photo};
+      const found=records.find(x=>x.id===externalId||x.studentId===externalId),next={id:found?.id||"",studentId:externalId,name,cls,roll,father:String(input.father||input.fatherName||"").trim().slice(0,100),dob:String(input.dob||input.dateOfBirth||"").trim().slice(0,20),phone:String(input.phone||input.mobile||"").trim().slice(0,15),address:String(input.address||"").trim().slice(0,180),photo};
       if(found){await backendApi.updateStudent(backendSchoolId,found.id,next,backendSchool,settings);next.id=found.id;records=records.map(x=>x.id===found.id?next:x);}
       else{next.id=await backendApi.createStudent(backendSchoolId,next,backendSchool,settings);records.push(next);}
       studioScopeIds=null;$("[data-search]").value="";classFilter.value="";$("[data-studio-search]").value="";$("[data-studio-class-filter]").value="";

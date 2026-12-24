@@ -55,10 +55,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.innerHTML = `
     <div class="mjk-id-card__app">
       <header class="mjk-id-card__topbar">
-        <button type="button" class="mjk-id-card__back-home" data-action="go-home" aria-label="मुख्य पेज पर वापस जाएँ">← वापस</button>
         <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button>
-        <div class="mjk-id-card__brand"><span class="mjk-id-card__brand-mark">ID</span><div><strong>Vidyarthi ID Studio</strong><small>Student ID Card Management</small></div></div>
-        <div class="mjk-id-card__top-actions"><span class="mjk-id-card__school-label">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-action="studio-print-all">⇩ सभी PDF (<span data-count-pdf>6</span>)</button></div>
+        <div class="mjk-id-card__breadcrumb"><span>आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><span>/</span><strong>ID Card स्टूडियो व A4 (10 कार्ड) प्रिंट</strong></div>
+        <div class="mjk-id-card__top-actions"><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-action="studio-print-all">⇩ सभी PDF (<span data-count-pdf>6</span>)</button></div>
       </header>
       <div class="mjk-id-card__layout">
         <div class="mjk-id-card__drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
@@ -80,7 +79,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
           </section>
         </aside>
         <main class="mjk-id-card__main">
-          <div class="mjk-id-card__breadcrumb">आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल <span>/</span> <strong>विद्यार्थी रिकॉर्ड व प्रबंधन</strong></div>
           <section class="mjk-id-card__page is-active" data-id-page="records">
             <div class="mjk-id-card__page-heading"><div><h1>विद्यार्थी रिकॉर्ड व प्रबंधन</h1><p>कक्षा और रोल नंबर के अनुसार रिकॉर्ड खोजें, जोड़ें और प्रिंट करें।</p></div>
               <div class="mjk-id-card__record-actions"><button type="button" class="mjk-id-card__add-student" data-action="add-student">＋ नया विद्यार्थी</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-blue" data-open-tab="settings">▧ ID Card डिज़ाइन अपलोड</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="settings">⚙ Logo व Principal Sign</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-green" data-open-tab="studio">▦ A4 पेज (10 कार्ड) शीट</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="studio">⎙ सभी A4 प्रिंट</button></div>
@@ -857,6 +855,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
   renderRecords();
   renderLiveCard();
+  renderStudioCards();
+  openTab("studio");
   return {
     root, openTab,
     destroy() {

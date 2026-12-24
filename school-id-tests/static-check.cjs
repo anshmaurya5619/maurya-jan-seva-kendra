@@ -77,6 +77,9 @@ check(moduleSource.includes('settings.labelLanguage = button.dataset.idLang') &&
 check(html.includes('async restoreStudent(id)') && html.includes("action:'restored'"), 'Deleted student cards must be restorable with an audit event');
 check(moduleSource.includes('data-action="restore-student"') && moduleSource.includes('backendApi.restoreStudent(id)'), 'History screen must expose and execute restore for deleted cards');
 
+check(moduleSource.includes('पहले ऊपर से स्कूल चुनें; फिर CSV Export करें।') && moduleSource.includes('पहले ऊपर से स्कूल चुनें; फिर JSON Backup बनाएँ।'), 'Backup actions must distinguish missing school selection from a database outage');
+check(moduleSource.includes('schoolName: settings.schoolName || backendSchool?.name') && moduleSource.includes('stampImage: settings.stampImage || ""'), 'Resetting visual settings must preserve selected school identity and official assets');
+check(moduleSource.includes('currentPage += 1; renderRecords(); saveIdCardUiState();'), 'Pagination changes must persist the current page state');
 // Every visible action button must have a delegated click-handler branch.
 const actionNames = [...new Set([...moduleSource.matchAll(/data-action=["']([^"']+)["']/g)].map(match => match[1]))];
 const clickHandlerStart = moduleSource.indexOf('function handleClick(event)');

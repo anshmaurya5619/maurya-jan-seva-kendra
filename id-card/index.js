@@ -728,13 +728,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         const frameColors = {royal:"#203f86",maroon:"#8b1f2d",emerald:"#08765b",slate:"#334155",teal:"#006b68"};
         settings.primaryColor = frameColors[value] || frameColors.royal;
       }
-      renderLiveCard(); renderStudioCards(); return;
+      renderLiveCard(); renderStudioCards(); queueSettingsSave(); return;
     }
     if (button.dataset.fontStep || button.dataset.fontPreset) {
       const [field, amount] = (button.dataset.fontStep || button.dataset.fontPreset).split(":");
       const key = field === "school" ? "schoolFont" : "detailsFont";
       settings[key] = button.dataset.fontPreset ? Number(amount) : Math.max(70, Math.min(140, settings[key] + Number(amount)));
-      renderLiveCard(); renderStudioCards(); return;
+      renderLiveCard(); renderStudioCards(); queueSettingsSave(); return;
     }
     if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
     if (action === "close-menu") { root.classList.remove("is-menu-open"); return; }
@@ -769,8 +769,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     } else if (action === "go-home") { if (typeof window.mjkNavigateToPage === "function") window.mjkNavigateToPage("dashboard"); else { const dashboardButton = document.querySelector('#appShell [data-page="dashboard"]'); if (dashboardButton) dashboardButton.click(); else window.location.assign("./"); } }
     else if (action === "reset-settings") resetSettings(false);
     else if (action === "reset-fonts") resetSettings(true);
-    else if (action === "clear-logo") { settings.logoImage = ""; renderLiveCard(); }
-    else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); }
+    else if (action === "clear-logo") { settings.logoImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
+    else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
   }
 
   window.addEventListener("click", handleClick, true);
@@ -795,18 +795,18 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   const delegatedInputHandler = event => {
     if (!root.contains(event.target)) return;
     const field = event.target.dataset.schoolField;
-    if (field) { settings[field] = event.target.value; renderLiveCard(); renderStudioCards(); }
+    if (field) { settings[field] = event.target.value; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
   };
   window.addEventListener("input", delegatedInputHandler, true);
   const delegatedChangeHandler = event => {
     if (!root.contains(event.target)) return;
     if (event.target.matches("[data-settings-file]")) loadSettingsAsset(event.target.dataset.settingsFile, event.target.files?.[0]);
     const field = event.target.dataset.schoolField;
-    if (field) { settings[field] = event.target.value; renderLiveCard(); }
+    if (field) { settings[field] = event.target.value; renderLiveCard(); queueSettingsSave(); }
     const colorField = event.target.dataset.colorField;
-    if (colorField) { settings[colorField] = event.target.value; renderLiveCard(); renderStudioCards(); }
+    if (colorField) { settings[colorField] = event.target.value; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
     const toggle = event.target.dataset.settingsToggle;
-    if (toggle) { settings[toggle] = event.target.checked; renderLiveCard(); renderStudioCards(); }
+    if (toggle) { settings[toggle] = event.target.checked; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
     if (event.target.matches("[data-preview-student]")) { previewStudentId = event.target.value; renderLiveCard(); }
     if (event.target.matches("[data-select-record]")) updateSelectionBar();
     if (event.target.matches("[data-camera-input], [data-upload-input]")) handlePhotoChange(event);
@@ -816,14 +816,14 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   };
   window.addEventListener("change", delegatedChangeHandler, true);
   $$("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
-    settings.orientation = button.dataset.idOrientation;
+    settings.orientation = button.dataset.idOrientation; queueSettingsSave();
     $("[data-id-orientation]").forEach(item => { const active=item.dataset.idOrientation===settings.orientation; item.classList.toggle("is-selected",active); item.classList.toggle("mjk-studio-btn--selected",active && item.classList.contains("mjk-studio-btn")); });
     $('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
     renderLiveCard();
     renderStudioCards();
   }));
   $$("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
-    settings.labelLanguage = button.dataset.idLang;
+    settings.labelLanguage = button.dataset.idLang; queueSettingsSave();
     $$("[data-id-lang]").forEach(item => item.classList.toggle("is-selected", item.dataset.idLang === settings.labelLanguage));
     $$('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
     renderLiveCard();
@@ -862,7 +862,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   return {
     root, openTab,
     destroy() {
-      clearTimeout(toastTimer);
+      clearTimeout(toastTimer); clearTimeout(settingsSaveTimer); if(stopStudentListener)stopStudentListener();
       window.removeEventListener("click", handleClick, true);
       window.removeEventListener("input", delegatedInputHandler, true);
       window.removeEventListener("change", delegatedChangeHandler, true);

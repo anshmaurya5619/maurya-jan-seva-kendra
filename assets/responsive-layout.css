@@ -1,0 +1,114 @@
+/* MJK_AUTOMATIC_RESPONSIVE_LAYOUT_V1
+   Applies only layout/viewport behavior; does not change business logic or data.
+*/
+html {
+  width: 100%;
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body:has(#appShell:not(.hidden)) {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f3f6fb;
+  background-attachment: scroll;
+  color: #17243b;
+}
+#appShell:not(.hidden) {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  min-height: calc(100vh - 72px);
+  min-height: calc(100dvh - 72px);
+  margin: 0;
+  padding: 16px clamp(10px, 2vw, 28px) 24px;
+  grid-template-columns: 245px minmax(0, 1fr);
+  align-items: start;
+}
+#appShell .workspace,
+#appShell .page,
+#appShell .page > * {
+  min-width: 0;
+}
+#appShell .sidebar {
+  align-self: start;
+}
+#appShell .mjk-id-card {
+  width: 100%;
+  max-width: none;
+  min-height: calc(100vh - 112px);
+  min-height: calc(100dvh - 112px);
+}
+#appShell .mjk-id-card__layout {
+  min-height: inherit;
+}
+#appShell .mjk-id-card__main {
+  min-width: 0;
+}
+#appShell .mjk-id-card__table-scroll,
+#appShell .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 850px) {
+  #appShell:not(.hidden) {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: calc(100vh - 64px);
+    min-height: calc(100dvh - 64px);
+    padding: 10px 12px 20px;
+  }
+  #appShell .sidebar {
+    position: static;
+    width: 100%;
+  }
+  #appShell .workspace {
+    width: 100%;
+  }
+}
+@media (max-width: 680px) {
+  #appShell:not(.hidden) {
+    padding: 8px 8px calc(12px + env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+  #appShell .page-head {
+    flex-wrap: wrap;
+  }
+  #appShell .panel {
+    max-width: 100%;
+  }
+  #appShell .mjk-id-card {
+    min-height: 0;
+    border-radius: 10px;
+  }
+  #appShell .mjk-id-card__layout {
+    min-height: 0;
+  }
+  #appShell .mjk-id-card__main {
+    padding: 12px;
+  }
+}
+@media (max-width: 380px) {
+  #appShell:not(.hidden) {
+    padding-inline: 5px;
+  }
+  #appShell .menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #appShell:not(.hidden) {
+    min-height: 100dvh;
+  }
+  #appShell .sidebar {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

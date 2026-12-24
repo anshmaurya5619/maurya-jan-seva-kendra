@@ -29,11 +29,14 @@ const footer = html.indexOf('<footer', idCardPage);
 check(appShellStart >= 0 && idCardPage > appShellStart && footer > idCardPage, 'ID Card page must be mounted inside the authenticated app before the footer');
 check(html.includes('id="mjkIdCardWorkspaceMount"'), 'Dedicated ID Card mount point must exist');
 check(html.includes("classList.toggle('mjk-id-card-fullscreen',page==='id-card')"), 'ID Card navigation must activate full-screen mode');
-check(html.includes('./id-card/index.js?v=20261224-3'), 'Current isolated ID Card module must be cache-busted');
-check(html.includes('./assets/responsive-layout.css?v=20261224-3'), 'Current responsive layout overrides must be cache-busted');
+check(html.includes('./id-card/index.js?v=20261224-4'), 'Current isolated ID Card module must be cache-busted');
+check(html.includes('./assets/responsive-layout.css?v=20261224-4'), 'Current responsive layout overrides must be cache-busted');
 
 // The old ID Card frontend was intentionally replaced; the new module is isolated.
 check(moduleSource.includes('function renderStudioCards()') && moduleSource.includes('data-studio-gallery'), 'Studio gallery must render student cards');
+check(moduleSource.includes('ID Card स्टूडियो व A4 (10 कार्ड) प्रिंट') && !moduleSource.includes('data-action="login"'), 'Reference header must omit redundant login control');
+check(moduleSource.includes('renderStudioCards();\n  openTab("studio");'), 'ID Card route must open directly on the Studio gallery');
+check(moduleSource.includes('data-action="toggle-menu"') && moduleSource.includes('data-id-tab="records"'), 'Reference hamburger must retain the ID Card navigation drawer');
 check(moduleSource.includes('function printStudioCards') && moduleSource.includes('i+=10'), 'A4 print must group up to ten cards per sheet');
 check(moduleSource.includes('function saveStudioPng') && moduleSource.includes('data-action="studio-png"'), 'PNG export must be wired');
 check(moduleSource.includes('mjk:id-card:upsert') && moduleSource.includes('upsertStudent: upsertExternalStudent'), 'Other ID Card entry points must be able to sync records');

@@ -430,10 +430,63 @@ window.addEventListener('unhandledrejection',function(e){var reason=e&&e.reason;
 <script type="module">
 import{initializeApp,getApps,deleteApp}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,createUserWithEmailAndPassword}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,writeBatch,collection,addDoc,getDocs,query,orderBy,limit,serverTimestamp,runTransaction,where,deleteField}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import{getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,writeBatch,collection,addDoc,getDocs,query,orderBy,limit,serverTimestamp,runTransaction,where,deleteField,onSnapshot}from'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const cfg={apiKey:'AIzaSyARVksls_K3TwXGIBcltzcUYbwgh3_dhYc',authDomain:'maurya-jan-seva-kendra.firebaseapp.com',projectId:'maurya-jan-seva-kendra',storageBucket:'maurya-jan-seva-kendra.firebasestorage.app',messagingSenderId:'340620457116',appId:'1:340620457116:web:d7c2a099603500d12d2959',measurementId:'G-JX4PRTGSZ9'};
 const app=getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(cfg),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0)),escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 let user=null,profile=null,bills=[],customers=[],chosenCustomer=null,receiptData=null,photoData='',expenses=[];$('year').textContent=new Date().getFullYear();$('billDate').value=dateInputValue();$('expenseDate').value=dateInputValue();
+function idCardActor(){if(!user||!profile||profile.status!=='active'||!['admin','worker'].includes(profile.role))throw new Error('ID Card के लिए सक्रिय Admin/Worker लॉगिन जरूरी है।');return{uid:user.uid,name:String(profile.name||user.email||'Staff').slice(0,100),role:profile.role}}
+function idCardDesignerDefaults(name){return{name,address:'',phone:'',logo:'',signature:'',orientation:'portrait',language:'auto',code:'both',theme:'royal',primary:'#203f86',accent:'#b45309',text:'#17243b',font:'medium',bold:false,templateMode:'classic',academicYear:'2026-27',principalName:'',principalTitle:'प्रधानाचार्य हस्ताक्षर',schoolNameSize:100,studentNameSize:100,extraBold:false,multiColor:false,wordColors:{schoolText:'#ffffff',studentText:'#17243b',classText:'#203f86',labelText:'#53647d',detailText:'#17243b',fatherText:'#17243b'},border:true,banner:true,footer:true,borderColor:'#203f86',cropMarks:true}}
+window.mjkIdCardBackend={
+ async ready(){
+  const actor=idCardActor();
+  const snap=await getDocs(collection(db,'schoolIdSchools'));
+  let schools=snap.docs.map(d=>({id:d.id,...d.data()}));
+  let school=schools.find(x=>x.id===String(profile.schoolId||''))||schools.find(x=>x.name==='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल')||(schools.length===1?schools[0]:schools[0]);
+  if(!school){
+   const id='adarsh-vidya-mandir-senior-secondary-school',name='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल',designer=idCardDesignerDefaults(name),ref=doc(db,'schoolIdSchools',id);
+   const emptyMap={schoolName:'',schoolAddress:'',studentName:'',studentId:'',fatherName:'',motherName:'',className:'',section:'',rollNumber:'',dob:'',schoolPhone:'',phone:'',academicYear:'',studentPhoto:'',schoolLogo:''};
+   await setDoc(ref,{name,schoolAddress:'',schoolPhone:'',cardTemplateLandscape:'',cardTemplatePortrait:'',templateMappingLandscape:emptyMap,templateMappingPortrait:emptyMap,idCardDesigner:designer,createdByUid:actor.uid,createdByName:actor.name,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
+   const created=await getDoc(ref);school={id,...created.data()};schools=[...schools,school];
+  }
+  return{actor,school,schools};
+ },
+ listenStudents(schoolId,next,error){idCardActor();return onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId)),snap=>next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true)),error)},
+ async createStudent(schoolId,record,school,settings){
+  const actor=idCardActor(),ref=doc(collection(db,'schoolIdCards')),data=idCardPayload(schoolId,record,school,settings,actor);
+  const batch=writeBatch(db);batch.set(ref,{...data,createdByUid:actor.uid,createdByName:actor.name,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name,deleted:false});
+  batch.set(doc(collection(db,'schoolIdCards',ref.id,'history')),{action:'created',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'विद्यार्थी रिकॉर्ड बनाया गया।'});
+  await batch.commit();return ref.id;
+ },
+ async updateStudent(schoolId,id,record,school,settings){
+  const actor=idCardActor(),ref=doc(db,'schoolIdCards',id),batch=writeBatch(db);
+  batch.update(ref,{...idCardPayload(schoolId,record,school,settings,actor),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
+  batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'updated',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'विद्यार्थी रिकॉर्ड अपडेट किया गया।'});
+  await batch.commit();return id;
+ },
+ async softDeleteStudent(id){
+  const actor=idCardActor(),ref=doc(db,'schoolIdCards',id),batch=writeBatch(db);
+  batch.update(ref,{deleted:true,deletedAt:serverTimestamp(),deletedByUid:actor.uid,deletedByName:actor.name,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
+  batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'deleted',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'विद्यार्थी रिकॉर्ड हटाया गया।'});
+  await batch.commit();
+ },
+ async saveSchool(schoolId,settings){
+  const actor=idCardActor(),ref=doc(db,'schoolIdSchools',schoolId),snap=await getDoc(ref);
+  if(!snap.exists())throw new Error('चुना गया स्कूल रिकॉर्ड उपलब्ध नहीं है।');
+  const old=snap.data(),designer={...(old.idCardDesigner||idCardDesignerDefaults(settings.schoolName))};
+  Object.assign(designer,{name:String(settings.schoolName||'').slice(0,150),address:String(settings.schoolAddress||'').slice(0,250),phone:String(settings.schoolPhone||'').slice(0,15),logo:String(settings.logoImage||'').slice(0,349000),signature:String(settings.signImage||'').slice(0,349000),orientation:settings.orientation,language:settings.labelLanguage,code:settings.qrMode,theme:({royal:'royal',maroon:'maroon',emerald:'green',slate:'minimal',teal:'custom'}[settings.frameTheme]||'royal'),primary:settings.primaryColor,accent:settings.accentColor,text:settings.studentText,font:settings.detailsFont>=115?'large':settings.detailsFont<=85?'small':'medium',bold:Boolean(settings.extraBold),templateMode:settings.designImage?'uploaded':settings.template,academicYear:String(settings.session||'').slice(0,20),principalName:String(settings.principalName||'').slice(0,80),principalTitle:String(settings.signLabel||'').slice(0,50),schoolNameSize:settings.schoolFont,studentNameSize:settings.detailsFont,extraBold:Boolean(settings.extraBold),multiColor:Boolean(settings.multiColor),wordColors:{schoolText:settings.schoolText,studentText:settings.studentText,classText:settings.classText,labelText:settings.labelText,detailText:settings.detailText,fatherText:settings.fatherText},border:true,banner:true,footer:true,borderColor:settings.primaryColor,cropMarks:Boolean(settings.cropMarks)});
+  const patch={name:designer.name,schoolAddress:designer.address,schoolPhone:designer.phone,idCardDesigner:designer,cardTemplatePortrait:settings.orientation==='portrait'?(settings.designImage||old.cardTemplatePortrait||''):(old.cardTemplatePortrait||''),cardTemplateLandscape:settings.orientation==='landscape'?(settings.designImage||old.cardTemplateLandscape||''):(old.cardTemplateLandscape||''),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name};
+  await updateDoc(ref,patch);return true;
+ },
+ async history(id){idCardActor();const snap=await getDocs(query(collection(db,'schoolIdCards',id,'history'),orderBy('at','desc'),limit(100)));return snap.docs.map(d=>({id:d.id,...d.data()}))}
+};
+function idCardPayload(schoolId,r,school,settings,actor){
+ const cls=String(r.cls||'').trim(),parts=cls.match(/^(.+?)[\\s-]+([A-Za-z0-9]+)$/),designer=school.idCardDesigner||{};
+ const photo=String(r.photo||'');if(photo.length>=400000)throw new Error('विद्यार्थी की फोटो बहुत बड़ी है। छोटी फोटो चुनें।');
+ const logo=String(settings.logoImage||designer.logo||'');if(logo.length>=200000)throw new Error('स्कूल Logo बहुत बड़ा है। छोटी इमेज चुनें।');
+ return{studentName:String(r.name||'').slice(0,100),studentId:String(r.studentId||r.id||'').slice(0,40),fatherName:String(r.father||'').slice(0,100),motherName:String(r.mother||'').slice(0,100),schoolId,language:settings.labelLanguage==='en'?'en':'hi',schoolName:String(settings.schoolName||school.name||'').slice(0,150),schoolAddress:String(settings.schoolAddress||'').slice(0,250),schoolPhone:String(settings.schoolPhone||'').slice(0,15),className:String(parts?parts[1]:cls).slice(0,30),section:String(parts?parts[2]:'').slice(0,20),rollNumber:String(r.roll||'').slice(0,30),dob:String(r.dob||'').slice(0,30),phone:String(r.phone||'').slice(0,20),studentAddress:String(r.address||'').slice(0,250),academicYear:String(settings.session||'').slice(0,20),studentPhoto:photo,schoolLogo:logo,orientation:settings.orientation,cardTheme:({royal:'blue',maroon:'maroon',emerald:'green',slate:'black',teal:'blue'}[settings.frameTheme]||'blue'),cardTopColor:settings.primaryColor,cardBottomColor:settings.accentColor};
+}
+
 function msg(id,t,ok=false){$(id).innerHTML=t?`<div class="msg ${ok?'ok':''}">${escapeHtml(t)}</div>`:''}
 function friendlyError(error,context=''){
  const code=String(error?.code||'').toLowerCase(),name=String(error?.name||'');

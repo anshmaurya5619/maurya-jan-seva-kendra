@@ -436,10 +436,17 @@ const app=getApps().find(a=>a.name==='[DEFAULT]')||initializeApp(cfg),auth=getAu
 
 let user=null,profile=null,bills=[],customers=[],chosenCustomer=null,receiptData=null,photoData='',expenses=[];$('year').textContent=new Date().getFullYear();$('billDate').value=dateInputValue();$('expenseDate').value=dateInputValue();
 function idCardActor(){if(!user||!profile||profile.status!=='active'||!['admin','worker'].includes(profile.role))throw new Error('ID Card के लिए सक्रिय Admin/Worker लॉगिन जरूरी है।');return{uid:user.uid,name:String(profile.name||user.email||'Staff').slice(0,100),role:profile.role}}
+async function idCardWaitForActor(){
+ let u=auth.currentUser;
+ if(!u)u=await new Promise(resolve=>{let stop=()=>{};stop=onAuthStateChanged(auth,next=>{if(next){stop();resolve(next)}})});
+ const snap=await getDoc(doc(db,'users',u.uid));
+ if(!snap.exists()||snap.data().status!=='active'||!['admin','worker'].includes(snap.data().role))throw new Error('सक्रिय Admin/Worker अनुमति नहीं मिली।');
+ return{uid:u.uid,name:String(snap.data().name||u.email||'Staff').slice(0,100),role:snap.data().role};
+}
 function idCardDesignerDefaults(name){return{name,address:'',phone:'',logo:'',signature:'',orientation:'portrait',language:'auto',code:'both',theme:'royal',primary:'#203f86',accent:'#b45309',text:'#17243b',font:'medium',bold:false,templateMode:'classic',academicYear:'2026-27',principalName:'',principalTitle:'प्रधानाचार्य हस्ताक्षर',schoolNameSize:100,studentNameSize:100,extraBold:false,multiColor:false,wordColors:{schoolText:'#ffffff',studentText:'#17243b',classText:'#203f86',labelText:'#53647d',detailText:'#17243b',fatherText:'#17243b'},border:true,banner:true,footer:true,borderColor:'#203f86',cropMarks:true}}
 window.mjkIdCardBackend={
  async ready(){
-  const actor=idCardActor();
+  const actor=await idCardWaitForActor();
   const snap=await getDocs(collection(db,'schoolIdSchools'));
   let schools=snap.docs.map(d=>({id:d.id,...d.data()}));
   let school=schools.find(x=>x.id===String(profile.schoolId||''))||schools.find(x=>x.name==='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल')||(schools.length===1?schools[0]:schools[0]);

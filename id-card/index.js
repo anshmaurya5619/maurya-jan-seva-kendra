@@ -236,7 +236,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     applySchoolSettings(backendSchool);renderRecords();renderLiveCard();renderStudioCards();
     const selector=$("[data-school-select]");if(selector)selector.value=school.id;
     setBackendStatus("“"+school.name+"” के रिकॉर्ड लोड हो रहे हैं…");
-    stopStudentListener=backendApi.listenStudents(backendSchoolId,items=>{
+    stopStudentListener=backendApi.listenStudents(backendSchoolId,school.name,items=>{
       records=items.map(firestoreRecord);
       if(!records.some(x=>x.id===previewStudentId))previewStudentId=records[0]?.id||"";
       backendConnected=true;renderRecords();renderLiveCard();renderStudioCards();

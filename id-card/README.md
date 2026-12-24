@@ -1,30 +1,57 @@
-# Vidyarthi ID Studio — new frontend module
+# Vidyarthi ID Studio — isolated frontend module
 
-This module is a fresh, isolated ID Card frontend. It does not reuse the removed ID Card implementation.
+This is a fresh ID Card module in its own folder. It does not restore or reuse the removed ID Card frontend.
 
-## Current phase: Student Records UI
-- Six visual preview rows are provided from the supplied design reference.
-- Search by student name, roll number, father's name, mobile number, address, or class.
+## Current functionality
+
+### Student Records
+- Six sample records are supplied for visual preview.
+- Search by student name, roll number, father's name, mobile, address, or class.
 - Filter by class and sort by class/roll, roll number, or name.
-- Select individual/all visible rows and use the pagination controls.
-- Add and edit student details in a modal form.
-- Remove a preview row, attach a photo from the device, or launch the camera input.
-- Row print/PDF controls route to the future Studio screen; actual card rendering and export are a later phase.
+- Add/edit student details in a modal; attach a photo by upload or camera.
+- Delete preview records.
+- New records, edits, and photo changes refresh the Studio gallery immediately.
 
-## Important data boundary
-All six rows are frontend preview data. New/edit/delete/photo actions exist only in browser memory. They are lost on reload and are not written to localStorage, Firebase, Firestore, or any remote service. The data source and permissions must be agreed before a later backend integration.
+### ID Card Studio and A4
+- Shows one rendered card for every student record.
+- Uses the selected school name, academic session, logo, principal signature, student photo, class/roll, and available student details.
+- Applies the selected template, orientation, theme, typography, colors, language, and QR/barcode visibility to every gallery card.
+- Search/filter/sort the Studio gallery independently from Student Records.
+- Switch between card gallery and A4 sheet preview, grouped in batches of up to 10 cards per page.
+- Individual actions: live preview, print, Save PDF (through the browser print dialog), Save PNG, and edit.
+- Bulk A4 print creates one print job with up to 10 cards on each sheet.
+- QR content is limited to the internal record ID, roll number, and class; it does not encode the student's phone, date of birth, or address.
+- QR and Code 128 generation use the qrcodejs and JsBarcode browser libraries loaded from jsDelivr. PNG export uses html2canvas.
+
+### Shared entry point
+The module exposes `window.mjkIdCardStudio.upsertStudent(record)` and the custom event `mjk:id-card:upsert`. Other authenticated ID Card entry points can send a record through this interface; the Studio uses the same in-memory records array and rerenders the gallery.
+
+Example:
+```js
+window.mjkIdCardStudio?.upsertStudent({
+  id: "school-record-id",
+  name: "विद्यार्थी का नाम",
+  cls: "9-B",
+  roll: "201",
+  father: "पिता का नाम",
+  dob: "2013-01-19",
+  phone: "9876543210",
+  address: "पता",
+  photo: ""
+});
+```
+
+## Data and security boundary
+
+All six sample rows and add/edit/delete/photo operations are still frontend Preview Mode data held only in browser memory. They reset after a full page reload and are not written to localStorage, Firebase, Firestore, APIs, or any remote service. The new Studio does not change Firebase configuration, Firestore rules, existing website authentication, billing, payment, or unrelated website features.
+
+Persistent multi-user records, school-level data isolation, and server-side authorization require a separately reviewed data-source and rules change. They are intentionally not claimed by this frontend-only change.
 
 ## Folder ownership
-- `index.js`: page shell, internal navigation, student list interactions, in-memory preview state and form handling.
-- `styles.css`: ID Card styles scoped to `.mjk-id-card`, plus a narrowly scoped host-page rule for `#appShell.mjk-id-card-fullscreen` so only the dedicated ID Card page hides the host sidebar/header and receives full width.
-- `README.md`: module scope and implementation boundaries.
+- `index.js`: isolated page shell, student records, Studio gallery, card rendering, per-card actions, and A4 print/export.
+- `styles.css`: scoped ID Card module styling and existing live designer.
+- `studio.css`: scoped card gallery, A4 sheet, responsive studio, and full-viewport ID Card workspace styles.
+- `README.md`: module scope and data boundary.
 
 ## Integration boundary
-The host website includes one mount point: `#mjkIdCardWorkspaceMount`. The module is loaded by a separate stylesheet and ES module script from this folder. Keep all code inside this module unless a narrowly scoped host integration change is required.
-
-## Non-negotiable rules
-- Do not restore, copy, or adapt any old ID Card HTML, CSS, JavaScript, assets, or interaction logic.
-- Do not write global CSS selectors or change global page typography, body, buttons, inputs, or root variables. The only host layout exception is the unique `mjk-id-card-fullscreen` state, toggled while the ID Card page is active and removed when leaving it.
-- Do not edit the website's existing authentication, Firebase configuration, Firestore rules, collections, or data.
-- Do not modify unrelated website features.
-- Finish and verify one screen/feature before starting the next.
+The host website exposes one mount point: `#mjkIdCardWorkspaceMount`. The module is loaded from this folder. Keep the module's code and CSS scoped to `.mjk-id-card`; do not add global page styles here.

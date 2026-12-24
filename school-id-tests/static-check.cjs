@@ -119,4 +119,26 @@ assert.equal(storedDateKey('20/10/2026'), '2026-10-20');
 assert.equal(storedDateKey('31-02-2026'), '');
 assert.equal(storedDateKey('20'), '', 'Do not invent month/year when an old bill only has a day number');
 
+
+const idCardModule = fs.readFileSync(path.join(root, 'id-card/index.js'), 'utf8');
+const idCardStudioCss = fs.readFileSync(path.join(root, 'id-card/studio.css'), 'utf8');
+assert.ok(html.includes('./id-card/studio.css?v=20261224-2'), 'The isolated Studio stylesheet must be loaded');
+assert.ok(html.includes('qrcodejs@1.0.0') && html.includes('JsBarcode.all.min.js'), 'QR and Code 128 libraries must be available to the module');
+assert.ok(idCardModule.includes('data-studio-gallery') && idCardModule.includes('function renderStudioCards()'), 'The Studio must render the student card gallery');
+assert.equal(idCardModule.includes('अगले चरण में कार्ड डिज़ाइन'), false, 'The old Studio placeholder must be removed');
+assert.ok(idCardModule.includes('function printStudioCards') && idCardModule.includes('i+=10'), 'A4 printing must group cards in batches of ten');
+assert.ok(idCardModule.includes('function saveStudioPng') && idCardModule.includes('data-action="studio-png"'), 'Individual PNG export must be wired');
+assert.ok(idCardModule.includes('mjk:id-card:upsert') && idCardModule.includes('upsertStudent: upsertExternalStudent'), 'Other ID Card entry points must be able to sync new records into the Studio');
+assert.ok(idCardStudioCss.includes('.mjk-studio-grid') && idCardStudioCss.includes('.mjk-studio-sheet--landscape'), 'Card gallery and A4 sheet styles must exist');
+assert.ok(idCardStudioCss.includes('100dvh') && idCardStudioCss.includes('body:has(#appShell.mjk-id-card-fullscreen)'), 'The ID Card workspace must fill the mobile viewport');
+
+const syntaxCheckPath = path.join(require('node:os').tmpdir(), 'mjk-id-card-module-' + process.pid + '.mjs');
+try {
+  fs.writeFileSync(syntaxCheckPath, idCardModule, 'utf8');
+  const syntaxCheck = require('node:child_process').spawnSync(process.execPath, ['--check', syntaxCheckPath], { encoding: 'utf8' });
+  assert.equal(syntaxCheck.status, 0, 'Isolated ID Card module must parse: ' + (syntaxCheck.stderr || syntaxCheck.stdout || 'unknown syntax error'));
+} finally {
+  try { fs.unlinkSync(syntaxCheckPath); } catch (_) {}
+}
+
 console.log('PASS: School ID static checks');

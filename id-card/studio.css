@@ -176,3 +176,24 @@ body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height
  .mjk-studio-card__actions button{font-size:8px;padding:4px 4px}
 }
 @media(max-width:360px){.mjk-studio-grid{grid-template-columns:1fr}.mjk-studio-card .mjk-live-card{width:210px!important}}
+
+
+/* QRCode.js creates both a canvas and an image fallback for the same symbol.
+   Keep only the canvas visible; showing both produces a doubled QR on cards and printouts. */
+.mjk-id-card .mjk-live-card__qr.has-generated-code canvas,
+.mjk-studio-card .mjk-live-card__qr.has-generated-code canvas,
+.mjk-studio-sheet .mjk-live-card__qr.has-generated-code canvas {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  image-rendering:pixelated;
+}
+.mjk-id-card .mjk-live-card__qr.has-generated-code img,
+.mjk-studio-card .mjk-live-card__qr.has-generated-code img,
+.mjk-studio-sheet .mjk-live-card__qr.has-generated-code img {
+  display:none!important;
+}
+/* The single QR stays in the card's bottom code row, beside the barcode/sign area. */
+.mjk-id-card .mjk-live-card__codes { break-inside:avoid; page-break-inside:avoid; }

@@ -43,6 +43,7 @@ check(moduleSource.includes('mjk:id-card:upsert') && moduleSource.includes('upse
 check(moduleSource.includes('function initIdCardModule') && moduleSource.includes('destroy()'), 'ID Card module must have an isolated lifecycle');
 check(html.includes('window.mjkIdCardBackend') && html.includes('onSnapshot'), 'Authenticated Firebase bridge must expose live Firestore operations');
 check(moduleSource.includes('initializeBackend()') && moduleSource.includes('listenStudents'), 'ID Card module must subscribe to live Firestore records');
+check(moduleSource.includes('void initializeBackend();'), 'ID Card module mount must actually start authenticated Firestore initialization');
 check(html.includes("onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId))") && html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes("getDocs(collection(db,'schoolIdCards'))"), 'Live records must be school-filtered and legacy recovery must use an explicit read-only audit');
 check(html.includes('uniqueSelectedName=!!selected&&matchingSchools.length===1') && html.includes('registeredIds.has(sid)'), 'Recovery audit must distinguish unique school-name matches and registered school IDs');
 check(html.includes('async listHistory(schoolId,schoolName)'), 'ID Card history must load existing Firestore audit events');

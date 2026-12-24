@@ -884,17 +884,38 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     }
   };
   window.addEventListener("change", delegatedChangeHandler, true);
-  $$("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
-    settings.orientation = button.dataset.idOrientation; queueSettingsSave();
-    $("[data-id-orientation]").forEach(item => { const active=item.dataset.idOrientation===settings.orientation; item.classList.toggle("is-selected",active); item.classList.toggle("mjk-studio-btn--selected",active && item.classList.contains("mjk-studio-btn")); });
+  function syncIdCardPreferenceControls() {
+    $("[data-id-orientation]").forEach(item => {
+      const active = item.dataset.idOrientation === settings.orientation;
+      item.classList.toggle("is-selected", active);
+      item.classList.toggle("mjk-studio-btn--selected", active && item.classList.contains("mjk-studio-btn"));
+      item.setAttribute("aria-pressed", String(active));
+    });
+    $("[data-id-lang]").forEach(item => {
+      const active = item.dataset.idLang === settings.labelLanguage;
+      item.classList.toggle("is-selected", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+  }
+  syncIdCardPreferenceControls();
+
+  $("[data-id-orientation]").forEach(button => button.addEventListener("click", () => {
+    const nextOrientation = button.dataset.idOrientation;
+    if (!['portrait', 'landscape'].includes(nextOrientation)) return;
+    settings.orientation = nextOrientation;
+    queueSettingsSave();
+    syncIdCardPreferenceControls();
     $('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));
     renderLiveCard();
     renderStudioCards();
   }));
-  $$("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
-    settings.labelLanguage = button.dataset.idLang; queueSettingsSave();
-    $$("[data-id-lang]").forEach(item => item.classList.toggle("is-selected", item.dataset.idLang === settings.labelLanguage));
-    $$('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
+  $("[data-id-lang]").forEach(button => button.addEventListener("click", () => {
+    const nextLanguage = button.dataset.idLang;
+    if (!['hi', 'en'].includes(nextLanguage)) return;
+    settings.labelLanguage = nextLanguage;
+    queueSettingsSave();
+    syncIdCardPreferenceControls();
+    $('[data-settings-key="labelLanguage"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.labelLanguage));
     renderLiveCard();
     renderStudioCards();
   }));

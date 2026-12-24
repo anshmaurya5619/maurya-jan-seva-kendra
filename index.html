@@ -457,9 +457,9 @@ window.mjkIdCardBackend={
    await setDoc(ref,{name,schoolAddress:'',schoolPhone:'',cardTemplateLandscape:'',cardTemplatePortrait:'',templateMappingLandscape:emptyMap,templateMappingPortrait:emptyMap,idCardDesigner:designer,createdByUid:actor.uid,createdByName:actor.name,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
    const created=await getDoc(ref);school={id,...created.data()};schools=[...schools,school];
   }
-  return{actor,school,schools};
+  window.mjkIdCardSelectedSchoolName=school?.name||"";return{actor,school,schools};
  },
- listenStudents(schoolId,next,error){if(!auth.currentUser)throw new Error('लॉगिन की आवश्यकता है।');return onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId)),snap=>next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true)),error)},
+ listenStudents(schoolId,next,error){if(!auth.currentUser)throw new Error('लॉगिन की आवश्यकता है।');const schoolName=String((window.mjkIdCardSelectedSchoolName||'')).trim().toLocaleLowerCase('hi');return onSnapshot(collection(db,'schoolIdCards'),snap=>next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true&&(x.schoolId===schoolId||(!x.schoolId&&String(x.schoolName||'').trim().toLocaleLowerCase('hi')===schoolName)))),error)},
  async createStudent(schoolId,record,school,settings){
   const actor=await idCardWaitForActor(),ref=doc(collection(db,'schoolIdCards')),data=idCardPayload(schoolId,record,school,settings,actor);
   const batch=writeBatch(db);batch.set(ref,{...data,createdByUid:actor.uid,createdByName:actor.name,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name,deleted:false});
@@ -486,7 +486,7 @@ window.mjkIdCardBackend={
   const patch={name:designer.name,schoolAddress:designer.address,schoolPhone:designer.phone,idCardDesigner:designer,cardTemplatePortrait:settings.orientation==='portrait'?(settings.designImage||old.cardTemplatePortrait||''):(old.cardTemplatePortrait||''),cardTemplateLandscape:settings.orientation==='landscape'?(settings.designImage||old.cardTemplateLandscape||''):(old.cardTemplateLandscape||''),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name};
   await updateDoc(ref,patch);return true;
  },
- async history(id){await idCardWaitForActor();const snap=await getDocs(query(collection(db,'schoolIdCards',id,'history'),orderBy('at','desc'),limit(100)));return snap.docs.map(d=>({id:d.id,...d.data()}))}
+ async listHistory(schoolId,schoolName){await idCardWaitForActor();const snap=await getDocs(collection(db,'schoolIdCards'));const cards=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.schoolId===schoolId||(!x.schoolId&&String(x.schoolName||'').trim().toLocaleLowerCase('hi')===String(schoolName||'').trim().toLocaleLowerCase('hi')));const groups=await Promise.all(cards.map(async card=>{const hs=await getDocs(query(collection(db,'schoolIdCards',card.id,'history'),orderBy('at','desc'),limit(50)));return hs.docs.map(item=>{const e=item.data(),at=e.at?.toDate?e.at.toDate():e.at?.seconds?new Date(e.at.seconds*1000):null;return{id:item.id,studentName:card.studentName||'',className:card.className||'',rollNumber:card.rollNumber||'',action:e.action||'',byName:e.byName||'',details:e.details||'',at:at?at.toISOString():'',atLabel:at?at.toLocaleString('hi-IN',{timeZone:'Asia/Kolkata'}):''}})}));return groups.flat().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,500)}
 };
 function idCardPayload(schoolId,r,school,settings,actor){
  const cls=String(r.cls||'').trim(),parts=cls.match(/^(.+?)[\s-]+([A-Za-z0-9]+)$/),designer=school.idCardDesigner||{};

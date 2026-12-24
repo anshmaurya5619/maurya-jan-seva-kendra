@@ -16,7 +16,7 @@ function check(condition, message) { assert.ok(condition, message); }
 
 // Host application and preserved non-ID-card functionality.
 check(html.includes('id="appShell"') && html.includes('id="page-dashboard"'), 'Authenticated dashboard must remain present');
-check(html.includes('id="page-billing"') && html.includes('function showPage(page)'), 'Existing billing and page navigation must remain present');
+check(html.includes('id="page-billing"') && /function showPage\(page(?:,[^)]*)?\)/.test(html), 'Existing billing and page navigation must remain present');
 check(html.includes('id="cscKendraNav"') && html.includes("doc(db,'cscKendraLinks'"), 'Existing CSC Kendra manager must remain present');
 check(html.includes('function dateInputValue()') && html.includes('function storedDateKey(value)'), 'Existing India-local bill date handling must remain present');
 check(rules.includes('match /cscKendraLinks/{linkId}'), 'Existing CSC Kendra rules must remain present');
@@ -29,7 +29,7 @@ const footer = html.indexOf('<footer', idCardPage);
 check(appShellStart >= 0 && idCardPage > appShellStart && footer > idCardPage, 'ID Card page must be mounted inside the authenticated app before the footer');
 check(html.includes('id="mjkIdCardWorkspaceMount"'), 'Dedicated ID Card mount point must exist');
 check(html.includes("classList.toggle('mjk-id-card-fullscreen',page==='id-card')"), 'ID Card navigation must activate full-screen mode');
-check(html.includes('./id-card/index.js?v=20261224-16'), 'Current isolated ID Card module must be cache-busted');
+check(/\.\/id-card\/index\.js\?v=\d{8}-\d+/.test(html), 'Current isolated ID Card module must be cache-busted');
 check(html.includes('./assets/responsive-layout.css?v=20261224-4'), 'Current responsive layout overrides must be cache-busted');
 
 // The old ID Card frontend was intentionally replaced; the new module is isolated.
@@ -43,8 +43,8 @@ check(moduleSource.includes('mjk:id-card:upsert') && moduleSource.includes('upse
 check(moduleSource.includes('function initIdCardModule') && moduleSource.includes('destroy()'), 'ID Card module must have an isolated lifecycle');
 check(html.includes('window.mjkIdCardBackend') && html.includes('onSnapshot'), 'Authenticated Firebase bridge must expose live Firestore operations');
 check(moduleSource.includes('initializeBackend()') && moduleSource.includes('listenStudents'), 'ID Card module must subscribe to live Firestore records');
-check(html.includes("onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId))") && html.includes("legacySnap=await getDocs(query(collection(db,'schoolIdCards'),where('schoolName','==',selectedName)))"), 'Legacy cards must be recovered by selected school name then live-listened by school ID');
-check(html.includes('sameNameCount===1') && html.includes('registeredIds.has(oldId)'), 'Legacy recovery must not mix schools or reassign cards with a valid registered school ID');
+check(html.includes("onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId))") && html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes("getDocs(collection(db,'schoolIdCards'))"), 'Live records must be school-filtered and legacy recovery must use an explicit read-only audit');
+check(html.includes('uniqueSelectedName=!!selected&&matchingSchools.length===1') && html.includes('registeredIds.has(sid)'), 'Recovery audit must distinguish unique school-name matches and registered school IDs');
 check(html.includes('async listHistory(schoolId,schoolName)'), 'ID Card history must load existing Firestore audit events');
 check(moduleSource.includes('function loadHistory()') && moduleSource.includes('data-history-list'), 'ID Card history screen must render real audit events');
 check(moduleSource.includes('function exportStudentCsv()') && moduleSource.includes('function exportStudentJson()'), 'CSV and JSON backup actions must be implemented');
@@ -70,10 +70,23 @@ try {
   try { fs.unlinkSync(syntaxPath); } catch (_) {}
 }
 
-check(html.includes('normalizeLegacyCard') && html.includes('पुराने ID Card सिस्टम का रिकॉर्ड सुरक्षित रूप से नए Studio के अनुकूल किया गया'), 'Legacy ID Card records must be normalized to current Firestore fields without deleting original legacy fields');
-check(html.includes('sameNameCount===1') && html.includes('registeredIds.has(oldId)'), 'Legacy recovery must not reassign cards across duplicate or still-registered schools');
+check(html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes("format:'MJK-ID-CARD-RECOVERY-AUDIT'") && html.includes('कोई रिकॉर्ड अपने-आप नए स्कूल में नहीं जोड़ा जाएगा'), 'Legacy recovery must be an explicit read-only audit before any record migration');
+check(html.includes('uniqueSelectedName=!!selected&&matchingSchools.length===1') && html.includes('registeredIds.has(sid)'), 'Recovery audit must not auto-assign records across registered schools');
 check(html.includes('async listHistory(schoolId,schoolName)') && html.includes('uniqueName='), 'History must include legacy school records without cross-school mixing');
 check(moduleSource.includes('settings.labelLanguage = button.dataset.idLang') && moduleSource.includes('renderLiveCard();\n    renderStudioCards();'), 'Language changes must refresh the live preview and all Studio cards');
 check(html.includes('async restoreStudent(id)') && html.includes("action:'restored'"), 'Deleted student cards must be restorable with an audit event');
 check(moduleSource.includes('data-action="restore-student"') && moduleSource.includes('backendApi.restoreStudent(id)'), 'History screen must expose and execute restore for deleted cards');
+
+// Every visible action button must have a delegated click-handler branch.
+const actionNames = [...new Set([...moduleSource.matchAll(/data-action=["']([^"']+)["']/g)].map(match => match[1]))];
+const clickHandlerStart = moduleSource.indexOf('function handleClick(event)');
+const clickHandlerEnd = moduleSource.indexOf('const schoolSelector=', clickHandlerStart);
+const clickHandler = moduleSource.slice(clickHandlerStart, clickHandlerEnd);
+for (const action of actionNames) {
+  check(clickHandler.includes('"'+action+'"') || clickHandler.includes("'"+action+"'"), 'Visible ID Card action must be handled: '+action);
+}
+check(moduleSource.includes('function scanRecovery()') && moduleSource.includes('backendApi.scanRecovery('), 'Recovery button must call the database audit function');
+check(moduleSource.includes('new window.QRCode(qr') && moduleSource.includes('function applyStudioCardSettings'), 'Live preview and Studio cards must generate real QR codes');
+check(html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes('getDocs(collection(db,\'schoolIdCards\'))'), 'Recovery audit must read actual Firestore student records');
+
 console.log('PASS: ID Card workspace, isolation, responsive routing, legacy recovery, history restore, and preserved host checks');

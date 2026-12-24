@@ -29,7 +29,7 @@ const footer = html.indexOf('<footer', idCardPage);
 check(appShellStart >= 0 && idCardPage > appShellStart && footer > idCardPage, 'ID Card page must be mounted inside the authenticated app before the footer');
 check(html.includes('id="mjkIdCardWorkspaceMount"'), 'Dedicated ID Card mount point must exist');
 check(html.includes("classList.toggle('mjk-id-card-fullscreen',page==='id-card')"), 'ID Card navigation must activate full-screen mode');
-check(html.includes('./id-card/index.js?v=20261224-12'), 'Current isolated ID Card module must be cache-busted');
+check(html.includes('./id-card/index.js?v=20261224-13'), 'Current isolated ID Card module must be cache-busted');
 check(html.includes('./assets/responsive-layout.css?v=20261224-4'), 'Current responsive layout overrides must be cache-busted');
 
 // The old ID Card frontend was intentionally replaced; the new module is isolated.
@@ -43,7 +43,8 @@ check(moduleSource.includes('mjk:id-card:upsert') && moduleSource.includes('upse
 check(moduleSource.includes('function initIdCardModule') && moduleSource.includes('destroy()'), 'ID Card module must have an isolated lifecycle');
 check(html.includes('window.mjkIdCardBackend') && html.includes('onSnapshot'), 'Authenticated Firebase bridge must expose live Firestore operations');
 check(moduleSource.includes('initializeBackend()') && moduleSource.includes('listenStudents'), 'ID Card module must subscribe to live Firestore records');
-check(html.includes("onSnapshot(collection(db,'schoolIdCards')") && html.includes("!x.schoolId&&String(x.schoolName||'').trim()"), 'Legacy records without schoolId must sync by matching school name');
+check(html.includes("onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId))") && html.includes("legacySnap=await getDocs(query(collection(db,'schoolIdCards'),where('schoolName','==',selectedName)))"), 'Legacy cards must be recovered by selected school name then live-listened by school ID');
+check(html.includes('sameNameCount===1') && html.includes('registeredIds.has(oldId)'), 'Legacy recovery must not mix schools or reassign cards with a valid registered school ID');
 check(html.includes('async listHistory(schoolId,schoolName)'), 'ID Card history must load existing Firestore audit events');
 check(moduleSource.includes('function loadHistory()') && moduleSource.includes('data-history-list'), 'ID Card history screen must render real audit events');
 check(moduleSource.includes('function exportStudentCsv()') && moduleSource.includes('function exportStudentJson()'), 'CSV and JSON backup actions must be implemented');

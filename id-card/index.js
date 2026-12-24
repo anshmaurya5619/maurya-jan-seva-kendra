@@ -99,7 +99,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       const trimmed = original.trim();
       if (!trimmed) continue;
       const translated = currentLanguage === "en" ? (englishText[trimmed] || trimmed) : trimmed;
-      const leading = original.match(/^\\s*/)?.[0] || "";
+      const leading = original.match(/^\s*/)?.[0] || "";
       const trailing = original.match(/\\s*$/)?.[0] || "";
       node.nodeValue = leading + translated + trailing;
     }

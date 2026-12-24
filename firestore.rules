@@ -316,13 +316,14 @@ service cloud.firestore {
         ])
         && (!('idCardDesigner' in request.resource.data) || (
           request.resource.data.idCardDesigner is map
-          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold','templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'])
+          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','stamp','orientation','language','code','theme','primary','accent','text','font','bold','templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'])
           && request.resource.data.idCardDesigner.keys().hasAll(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
           && request.resource.data.idCardDesigner.name is string && request.resource.data.idCardDesigner.name.size() <= 150
           && request.resource.data.idCardDesigner.address is string && request.resource.data.idCardDesigner.address.size() <= 250
           && request.resource.data.idCardDesigner.phone is string && request.resource.data.idCardDesigner.phone.size() <= 15
           && request.resource.data.idCardDesigner.logo is string && request.resource.data.idCardDesigner.logo.size() < 350000
           && request.resource.data.idCardDesigner.signature is string && request.resource.data.idCardDesigner.signature.size() < 350000
+          && (!('stamp' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.stamp is string && request.resource.data.idCardDesigner.stamp.size() < 350000))
           && request.resource.data.idCardDesigner.orientation in ['portrait','landscape']
           && request.resource.data.idCardDesigner.language in ['auto','hi','en']
           && request.resource.data.idCardDesigner.code in ['both','qr','barcode','none']
@@ -371,13 +372,14 @@ service cloud.firestore {
         ])
         && (!('idCardDesigner' in request.resource.data) || (
           request.resource.data.idCardDesigner is map
-          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold','templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'])
+          && request.resource.data.idCardDesigner.keys().hasOnly(['name','address','phone','logo','signature','stamp','orientation','language','code','theme','primary','accent','text','font','bold','templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'])
           && request.resource.data.idCardDesigner.keys().hasAll(['name','address','phone','logo','signature','orientation','language','code','theme','primary','accent','text','font','bold'])
           && request.resource.data.idCardDesigner.name is string && request.resource.data.idCardDesigner.name.size() <= 150
           && request.resource.data.idCardDesigner.address is string && request.resource.data.idCardDesigner.address.size() <= 250
           && request.resource.data.idCardDesigner.phone is string && request.resource.data.idCardDesigner.phone.size() <= 15
           && request.resource.data.idCardDesigner.logo is string && request.resource.data.idCardDesigner.logo.size() < 350000
           && request.resource.data.idCardDesigner.signature is string && request.resource.data.idCardDesigner.signature.size() < 350000
+          && (!('stamp' in request.resource.data.idCardDesigner) || (request.resource.data.idCardDesigner.stamp is string && request.resource.data.idCardDesigner.stamp.size() < 350000))
           && request.resource.data.idCardDesigner.orientation in ['portrait','landscape']
           && request.resource.data.idCardDesigner.language in ['auto','hi','en']
           && request.resource.data.idCardDesigner.code in ['both','qr','barcode','none']

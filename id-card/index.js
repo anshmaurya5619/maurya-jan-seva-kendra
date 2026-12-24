@@ -261,9 +261,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   async function persistSettings(){
     if(!backendConnected||!backendApi||!backendSchoolId)return;
     try{
-      settings.logoImage=await compressImage(settings.logoImage,185000);
-      settings.signImage=await compressImage(settings.signImage,340000);
-      settings.designImage=await compressImage(settings.designImage,340000);
+      settings.logoImage=await compressImage(settings.logoImage,120000);
+      settings.signImage=await compressImage(settings.signImage,180000);
+      settings.designImage=await compressImage(settings.designImage,180000);
       await backendApi.saveSchool(backendSchoolId,settings);
       setBackendStatus("डिज़ाइन और स्कूल सेटिंग्स डेटाबेस में सेव हैं · लाइव");
     }catch(error){console.error("ID Card settings save failed",error);showToast("डिज़ाइन सेटिंग्स सेव नहीं हुईं: "+(error.message||"अनुमति जाँचें।"));}
@@ -582,7 +582,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (file.size > 5 * 1024 * 1024) return showToast("इमेज 5 MB से छोटी होनी चाहिए।");
     readPhoto(file, async dataUrl => {
       const key=kind==="design"?"designImage":kind==="logo"?"logoImage":"signImage";
-      try{settings[key]=await compressImage(dataUrl,kind==="logo"?185000:340000);renderLiveCard();renderStudioCards();queueSettingsSave();showToast(kind==="design"?"कस्टम ID Card डिज़ाइन डेटाबेस में सेव हो रहा है।":kind==="logo"?"स्कूल Logo डेटाबेस में सेव हो रहा है।":"Principal Sign डेटाबेस में सेव हो रहा है।");}
+      try{settings[key]=await compressImage(dataUrl,kind==="logo"?120000:180000);renderLiveCard();renderStudioCards();queueSettingsSave();showToast(kind==="design"?"कस्टम ID Card डिज़ाइन डेटाबेस में सेव हो रहा है।":kind==="logo"?"स्कूल Logo डेटाबेस में सेव हो रहा है।":"Principal Sign डेटाबेस में सेव हो रहा है।");}
       catch(error){showToast(error.message||"इमेज सेव नहीं हुई।");}
     });
   }

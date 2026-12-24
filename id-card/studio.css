@@ -1,0 +1,115 @@
+/* Vidyarthi ID Studio — working card gallery and print studio. All selectors stay inside the ID Card module. */
+.mjk-id-card__page[data-id-page="studio"]{min-width:0;color:#17243b}
+.mjk-studio-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:0 0 14px}
+.mjk-studio-head h1{margin:0;color:#17243b;font-size:clamp(20px,2.4vw,27px);line-height:1.25}
+.mjk-studio-head p{margin:5px 0 0;color:#718096;font-size:11px;line-height:1.5}
+.mjk-studio-head__actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.mjk-studio-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:8px 11px;border:1px solid #d5deeb;border-radius:8px;background:#fff;color:#334966;font-size:10px;font-weight:800;white-space:nowrap}
+.mjk-studio-btn:hover{background:#f5f8fc;border-color:#b8c9df}
+.mjk-studio-btn--primary{background:#203f86;border-color:#203f86;color:#fff}
+.mjk-studio-btn--primary:hover{background:#183574}
+.mjk-studio-btn--green{background:#effcf7;border-color:#b8ead8;color:#167b5b}
+.mjk-studio-btn--selected{background:#203f86;border-color:#203f86;color:#fff}
+.mjk-studio-filter{display:grid;gap:9px;padding:12px;margin-bottom:12px;border:1px solid #e0e7f0;border-radius:12px;background:#fff}
+.mjk-studio-search{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px;border:1px solid #d7e0ec;border-radius:8px;color:#8391a5}
+.mjk-studio-search input{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#1f2937;font:inherit;font-size:11px}
+.mjk-studio-filter__row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mjk-studio-filter__row select{width:100%;min-width:0;height:34px;padding:5px 8px;border:1px solid #d7e0ec;border-radius:8px;background:#fff;color:#40536d;font:inherit;font-size:10px}
+.mjk-studio-toolbar{display:grid;gap:10px;padding:12px;margin-bottom:16px;border:1px solid #e0e7f0;border-radius:12px;background:#fff}
+.mjk-studio-toolbar__row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mjk-studio-toolbar__label{color:#64748b;font-size:10px;font-weight:800;white-space:nowrap}
+.mjk-studio-toolbar__divider{width:1px;height:25px;background:#e2e8f0;margin:0 3px}
+.mjk-studio-font{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mjk-studio-font button{min-height:28px;padding:5px 8px;border:1px solid #dbe3ed;border-radius:7px;background:#fff;color:#425671;font-size:9px;font-weight:800}
+.mjk-studio-font button:hover{background:#f3f6fb}
+.mjk-studio-themes{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mjk-studio-themes button{padding:6px 8px;border:1px solid #dce4ee;border-radius:7px;background:#fff;color:#475a74;font-size:9px;font-weight:750}
+.mjk-studio-themes button.is-selected{border-color:#101a35;background:#101a35;color:#fff}
+.mjk-studio-count{margin:0 0 10px;color:#718096;font-size:10px}
+.mjk-studio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:22px 18px;width:100%;max-width:980px;margin:0 auto}
+.mjk-studio-card{display:grid;justify-items:center;gap:7px;min-width:0;width:100%}
+.mjk-studio-card .mjk-live-card{width:100%;max-width:218px;min-width:0;min-height:335px;height:auto;border-width:2px;border-radius:10px;box-shadow:0 5px 18px #17243b18}
+.mjk-studio-card .mjk-live-card__header{padding:8px 8px 0}
+.mjk-studio-card .mjk-live-card__school-row{min-height:34px;gap:6px}
+.mjk-studio-card .mjk-live-card__logo{flex-basis:30px;width:30px;height:30px;border-radius:7px}
+.mjk-studio-card .mjk-live-card__school-copy{gap:2px}
+.mjk-studio-card .mjk-live-card__school-copy strong{font-size:9px;line-height:1.15}
+.mjk-studio-card .mjk-live-card__school-copy small{font-size:7px}
+.mjk-studio-card .mjk-live-card__band{margin:6px -8px 0;padding:5px;font-size:7px}
+.mjk-studio-card .mjk-live-card__body{padding:7px 8px 6px}
+.mjk-studio-card .mjk-live-card__photo{width:66px;height:76px;margin-bottom:5px;border-width:1px;border-radius:7px;font-size:17px}
+.mjk-studio-card .mjk-live-card__student{font-size:11px}
+.mjk-studio-card .mjk-live-card__class{font-size:8px}
+.mjk-studio-card .mjk-live-card__details{gap:3px;margin-top:7px;padding-top:6px;font-size:7px}
+.mjk-studio-card .mjk-live-card__details>div{grid-template-columns:minmax(46px,.8fr) minmax(0,1.2fr);gap:3px}
+.mjk-studio-card .mjk-live-card__codes{gap:6px;padding-top:7px}
+.mjk-studio-card .mjk-live-card__qr{width:31px;height:31px;border-width:3px;background-size:6px 6px}
+.mjk-studio-card .mjk-live-card__qr:before,.mjk-studio-card .mjk-live-card__qr:after{width:9px;height:9px;border-width:2px}
+.mjk-studio-card .mjk-live-card__barcode:before{height:22px}
+.mjk-studio-card .mjk-live-card__barcode small{font-size:6px}
+.mjk-studio-card .mjk-live-card__sign{min-width:42px;font-size:7px}
+.mjk-studio-card .mjk-live-card__sign img{max-width:48px;max-height:19px}
+.mjk-studio-card .mjk-live-card__sign small{font-size:6px}
+.mjk-studio-card .mjk-live-card__footer{padding:5px 6px;font-size:6px}
+.mjk-studio-card__name{max-width:100%;color:#425671;font-size:10px;font-weight:800;text-align:center}
+.mjk-studio-card__actions{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;width:100%}
+.mjk-studio-card__actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:27px;padding:5px 7px;border:1px solid #dce4ee;border-radius:7px;background:#fff;color:#40536d;font-size:8px;font-weight:750;white-space:nowrap}
+.mjk-studio-card__actions button:hover{background:#f2f6fc;border-color:#b8c9df}
+.mjk-studio-card__actions button[data-action="studio-pdf"]{color:#244b94}
+.mjk-studio-card__actions button[data-action="studio-png"]{color:#167b5b}
+.mjk-studio-card__actions button[data-action="edit-student"]{flex-basis:auto}
+.mjk-studio-empty{display:grid;justify-items:center;gap:6px;padding:44px 16px;border:1px dashed #cbd5e1;border-radius:12px;background:#fff;color:#718096;text-align:center}
+.mjk-studio-empty strong{color:#425671;font-size:13px}
+.mjk-studio-empty p{margin:0;font-size:10px}
+.mjk-studio-sheet{width:100%;max-width:1040px;margin:16px auto 22px;padding:15px;border:1px solid #dce4ee;border-radius:10px;background:#fff;box-shadow:0 3px 14px #1424400c}
+.mjk-studio-sheet__head{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;color:#526176;font-size:10px;font-weight:800}
+.mjk-studio-sheet__grid{display:grid;gap:7px;justify-content:center;align-content:start}
+.mjk-studio-sheet--landscape .mjk-studio-sheet__grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.mjk-studio-sheet--portrait .mjk-studio-sheet__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mjk-studio-sheet .mjk-studio-card{gap:0}
+.mjk-studio-sheet .mjk-studio-card__name,.mjk-studio-sheet .mjk-studio-card__actions{display:none}
+.mjk-studio-sheet .mjk-live-card{width:100%;max-width:none;min-width:0;min-height:0;height:auto;border-radius:5px;box-shadow:none}
+.mjk-studio-sheet--landscape .mjk-live-card[data-orientation="portrait"]{aspect-ratio:54/85.6}
+.mjk-studio-sheet--portrait .mjk-live-card[data-orientation="landscape"]{aspect-ratio:85.6/54}
+.mjk-studio-sheet .mjk-live-card__header{padding:5px 5px 0}
+.mjk-studio-sheet .mjk-live-card__school-row{min-height:20px;gap:3px}
+.mjk-studio-sheet .mjk-live-card__logo{flex-basis:18px;width:18px;height:18px;border-width:1px;border-radius:3px;font-size:6px}
+.mjk-studio-sheet .mjk-live-card__school-copy strong{font-size:5.5px}
+.mjk-studio-sheet .mjk-live-card__school-copy small{font-size:4px}
+.mjk-studio-sheet .mjk-live-card__band{margin:4px -5px 0;padding:3px;font-size:4.5px}
+.mjk-studio-sheet .mjk-live-card__body{padding:4px}
+.mjk-studio-sheet .mjk-live-card__photo{width:26px;height:32px;margin-bottom:3px;font-size:8px}
+.mjk-studio-sheet .mjk-live-card__student{font-size:6px}
+.mjk-studio-sheet .mjk-live-card__class{font-size:4.5px}
+.mjk-studio-sheet .mjk-live-card__details{gap:2px;margin-top:4px;padding-top:3px;font-size:4.5px}
+.mjk-studio-sheet .mjk-live-card__details>div{grid-template-columns:minmax(20px,.8fr) minmax(0,1.2fr);gap:2px}
+.mjk-studio-sheet .mjk-live-card__codes{gap:3px;padding-top:4px}
+.mjk-studio-sheet .mjk-live-card__qr{width:13px;height:13px;border-width:1px;background-size:3px 3px}
+.mjk-studio-sheet .mjk-live-card__qr:before,.mjk-studio-sheet .mjk-live-card__qr:after{width:4px;height:4px;border-width:1px}
+.mjk-studio-sheet .mjk-live-card__barcode:before{height:9px}
+.mjk-studio-sheet .mjk-live-card__barcode small,.mjk-studio-sheet .mjk-live-card__sign small{font-size:3.5px}
+.mjk-studio-sheet .mjk-live-card__sign{min-width:16px;font-size:4px}
+.mjk-studio-sheet .mjk-live-card__sign img{max-width:24px;max-height:10px}
+.mjk-studio-sheet .mjk-live-card__footer{padding:3px;font-size:3.5px}
+.mjk-studio-print-single{display:flex;justify-content:center;align-items:flex-start;padding:8mm}
+.mjk-studio-print-single .mjk-live-card{margin:0 auto}
+@media(max-width:540px){
+ .mjk-studio-head{display:grid}
+ .mjk-studio-head__actions{justify-content:flex-start}
+ .mjk-studio-filter__row{grid-template-columns:1fr 1fr}
+ .mjk-studio-filter__row select:last-child{grid-column:1/-1}
+ .mjk-studio-toolbar{padding:9px}
+ .mjk-studio-grid{gap:17px 9px}
+ .mjk-studio-card .mjk-live-card{max-width:none;min-height:315px}
+ .mjk-studio-card__actions{gap:4px}
+ .mjk-studio-card__actions button{font-size:7px;padding:5px 5px}
+ .mjk-studio-sheet{padding:7px}
+ .mjk-studio-sheet--landscape .mjk-studio-sheet__grid{gap:3px}
+}
+@media(max-width:360px){.mjk-studio-grid{grid-template-columns:1fr}.mjk-studio-card .mjk-live-card{max-width:218px}}
+@media print{
+ @page{size:A4 landscape;margin:5mm}
+ .mjk-studio-head,.mjk-studio-filter,.mjk-studio-toolbar,.mjk-studio-count,.mjk-studio-card__actions,.mjk-studio-card__name{display:none!important}
+ .mjk-studio-sheet{box-shadow:none;border:0;margin:0;padding:0;break-after:page;page-break-after:always}
+ .mjk-studio-sheet__head{display:none}
+}

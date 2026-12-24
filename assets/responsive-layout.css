@@ -12,13 +12,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
 }
-body:has(#appShell:not(.hidden)) {
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: #f3f6fb;
-  background-attachment: scroll;
-  color: #17243b;
-}
+/* Preserve the original host theme outside the ID Card full-screen route. */
 #appShell:not(.hidden) {
   display: grid;
   width: 100%;

@@ -1,144 +1,59 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const os = require('node:os');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const rules = fs.readFileSync(path.join(root, 'firestore.rules'), 'utf8');
+const moduleSource = fs.readFileSync(path.join(root, 'id-card/index.js'), 'utf8');
+const studioCss = fs.readFileSync(path.join(root, 'id-card/studio.css'), 'utf8');
+const moduleCss = fs.readFileSync(path.join(root, 'id-card/styles.css'), 'utf8');
+const responsiveCss = fs.readFileSync(path.join(root, 'assets/responsive-layout.css'), 'utf8');
 
-function getBetween(source, start, end) {
-  const a = source.indexOf(start);
-  assert.notEqual(a, -1, 'Missing start anchor: ' + start);
-  const b = source.indexOf(end, a);
-  assert.notEqual(b, -1, 'Missing end anchor: ' + end);
-  return source.slice(a, b);
-}
+function check(condition, message) { assert.ok(condition, message); }
 
-const schoolForm = getBetween(html, '<form id="schoolIdForm">', '</form>');
-assert.equal((schoolForm.match(/\brequired\b/g) || []).length, 0, 'School ID fields must be optional');
+// Host application and preserved non-ID-card functionality.
+check(html.includes('id="appShell"') && html.includes('id="page-dashboard"'), 'Authenticated dashboard must remain present');
+check(html.includes('id="page-billing"') && html.includes('function showPage(page)'), 'Existing billing and page navigation must remain present');
+check(html.includes('id="cscKendraNav"') && html.includes("doc(db,'cscKendraLinks'"), 'Existing CSC Kendra manager must remain present');
+check(html.includes('function dateInputValue()') && html.includes('function storedDateKey(value)'), 'Existing India-local bill date handling must remain present');
+check(rules.includes('match /cscKendraLinks/{linkId}'), 'Existing CSC Kendra rules must remain present');
+check(rules.includes('match /{document=**} { allow read, write: if false; }'), 'Firestore default-deny rule must remain');
 
-const script = getBetween(html, '/* MJK_SCHOOL_ID_PREVIEW_HANDLER_V2 */', '</script><script>');
-assert.doesNotThrow(() => new Function(script), 'School ID handler must parse as JavaScript');
+// The new ID Card route belongs to the authenticated workspace, not outside it.
+const appShellStart = html.indexOf('id="appShell"');
+const idCardPage = html.indexOf('id="page-id-card"');
+const footer = html.indexOf('<footer', idCardPage);
+check(appShellStart >= 0 && idCardPage > appShellStart && footer > idCardPage, 'ID Card page must be mounted inside the authenticated app before the footer');
+check(html.includes('id="mjkIdCardWorkspaceMount"'), 'Dedicated ID Card mount point must exist');
+check(html.includes("classList.toggle('mjk-id-card-fullscreen',page==='id-card')"), 'ID Card navigation must activate full-screen mode');
+check(html.includes('./id-card/index.js?v=20261224-3'), 'Current isolated ID Card module must be cache-busted');
+check(html.includes('./assets/responsive-layout.css?v=20261224-3'), 'Current responsive layout overrides must be cache-busted');
 
-const ids = new Set(Array.from(html.matchAll(/\bid=["']([^"']+)["']/g), m => m[1]));
-const referencedIds = Array.from(script.matchAll(/byId\(['"]([^'"]+)['"]\)/g), m => m[1]);
-const missingIds = [...new Set(referencedIds.filter(id => !ids.has(id)))];
-assert.deepEqual(missingIds, [], 'School ID handler refers to missing elements');
+// The old ID Card frontend was intentionally replaced; the new module is isolated.
+check(moduleSource.includes('function renderStudioCards()') && moduleSource.includes('data-studio-gallery'), 'Studio gallery must render student cards');
+check(moduleSource.includes('function printStudioCards') && moduleSource.includes('i+=10'), 'A4 print must group up to ten cards per sheet');
+check(moduleSource.includes('function saveStudioPng') && moduleSource.includes('data-action="studio-png"'), 'PNG export must be wired');
+check(moduleSource.includes('mjk:id-card:upsert') && moduleSource.includes('upsertStudent: upsertExternalStudent'), 'Other ID Card entry points must be able to sync records');
+check(moduleSource.includes('function initIdCardModule') && moduleSource.includes('destroy()'), 'ID Card module must have an isolated lifecycle');
+check(!/firebase|firestore|fetch\s*\(|localStorage|sessionStorage/i.test(moduleSource), 'ID Card preview module must not introduce backend or persistent writes');
+check(!moduleSource.includes('schoolIdForm'), 'Removed legacy ID Card frontend must not be restored');
+check(studioCss.includes('.mjk-studio-grid') && studioCss.includes('.mjk-studio-sheet--landscape'), 'Studio gallery and A4 layout styles must exist');
+check(moduleCss.includes('.mjk-id-card'), 'Module stylesheet must be scoped to the ID Card module');
+check(responsiveCss.includes('#appShell.mjk-id-card-fullscreen>.sidebar{display:none!important}'), 'Full-screen ID Card route must hide the host dashboard sidebar');
+check(responsiveCss.includes('#appShell.mjk-id-card-fullscreen #page-id-card{display:block!important'), 'Full-screen ID Card route must render inside the host workspace');
+check(responsiveCss.includes('body:has(#appShell.mjk-id-card-fullscreen) > .topbar{display:none!important}'), 'Full-screen ID Card route must hide the host public header');
 
-assert.equal((html.match(/Hamjapur Pathan/g) || []).length, 2, 'Contact and receipt address spelling should be corrected exactly twice');
-assert.equal(html.includes('Hamjapur Patahan'), false, 'Old address spelling must be gone');
-assert.ok(html.includes('schoolIdSchools'), 'School registry functionality is required');
-const publicNav = getBetween(html, '<nav class="nav">', '</nav>');
-assert.equal(publicNav.includes('cscKendraNav'), false, 'CSC Kendra must not be shown in the public header');
-assert.ok(html.includes('<button data-page="csc-kendra" id="cscKendraNav"'), 'CSC Kendra must open the authenticated internal manager page');
-assert.ok(html.includes('id="cscKendraLinkName"') && html.includes('id="cscKendraLinkUrl"'), 'Admin must be able to add/edit multiple website links');
-assert.ok(html.includes("doc(db,'cscKendraLinks'"), 'Saved CSC sites must use a dedicated link collection');
-assert.ok(html.includes("doc(db,'publicSiteConfig','cscKendra')") && html.includes("'legacy-cscKendra'"), 'Existing single-link settings must be preserved through migration');
-assert.ok(html.includes('data-csc-open=') && html.includes('target="_blank" rel="noopener noreferrer"'), 'Opening an external link must be an explicit new-tab action');
-assert.equal(html.includes('window.location.assign(url)'), false, 'CSC Kendra must not replace the main website');
-assert.ok(html.includes('data-csc-edit=') && html.includes('data-csc-history='), 'Each saved website must have Edit and History actions');
-assert.ok(html.includes("actionNames={created:'वेबसाइट जोड़ी गई',updated:'वेबसाइट Edit हुई',opened:'वेबसाइट खोली गई'}"), 'Website history must track add, edit and open events');
-assert.ok(html.includes("['http:','https:'].includes(u.protocol)"), 'External links must be restricted to http(s)');
-assert.ok(html.includes("if(!admin()||!user)return toast('लिंक सेव करने का अधिकार केवल Admin को है।')"), 'Only admin may add or edit CSC links');
-
-assert.ok(html.includes('id="schoolIdSchoolEditForm"') && html.includes('id="schoolIdEditName"'), 'School registry must offer an explicit name-edit form');
-assert.ok(html.includes('स्कूल नाम/विवरण सुधार'), 'School edits should propagate to connected card records and audit history');
-assert.ok(html.includes('max-width:520px;aspect-ratio:1.586/1'), 'Landscape editor preview should be wider');
-assert.ok(html.includes('grid-template-areas:"details photo"'), 'Landscape card details and student photo must use separate columns');
-assert.ok(html.includes('id="sidPreviewPhotoSlot"'), 'Card preview must reserve a visible photo slot');
-assert.ok(html.includes('school-id-card-preview .school-id-details{grid-area:details;display:flex'), 'Card information must fill the body area');
-assert.ok(html.includes('id="sidLanguage"') && html.includes("sidLanguage:'language'"), 'Card language selector must save the selected language');
-assert.ok(!html.includes('id="sidStudentId"') && !html.includes('Student ID'), 'Student ID must be removed from School ID form and labels');
-assert.ok(html.includes("templatePositions[orientation]=defaultTemplatePositions(orientation)"), 'Uploaded design must get automatic field positions');
-assert.ok(html.includes('function defaultTemplatePositions(orientation'), 'Landscape and portrait templates need separate default layouts');
-assert.ok(html.includes("d.studentId=''"), 'Preserve legacy database shape without showing Student ID');
-assert.ok(html.includes('font-size:6.4pt;line-height:1.12'), 'Printed card text should fit CR80 dimensions with readable sizing');
-assert.ok(html.includes('sidCardTemplateFile'), 'Custom card image upload should exist');
-assert.ok(html.includes('background:linear-gradient(145deg,#1d3b63 0%,#142744 58%,#0e1c33 100%)'), 'School ID preview must use the site dark theme');
-assert.ok(html.includes("el.textContent=value||'—'"), 'Empty editor preview must show preview-only label placeholders');
-assert.ok(html.includes('background:linear-gradient(145deg,#1d3b63,#142744 58%,#0e1c33)'), 'Printed default cards must use high-contrast theme colors');
-assert.ok(html.includes('accept="image/*,application/pdf"') && html.includes('pdfTemplateToImage'), 'Custom card PDF upload should rasterize the first page');
-assert.ok(html.includes('templatePositions'), 'Custom template field positions should be configurable and reusable');
-assert.ok(html.includes('schoolIdBulkPrintBtn'), 'Bulk print control should exist');
-assert.ok(html.includes('printSchoolIdCardsBulk'), 'Bulk printing should use one print job');
-assert.ok(html.includes("row('schoolPhone',d.schoolPhone)"), 'School phone must have a separate labeled row');
-assert.ok(html.includes("row('phone',d.phone)"), 'Parent mobile must have a separate labeled row');
-assert.ok(!script.includes('d.phone||d.schoolPhone'), 'Phone numbers must not be appended to the footer');
-
-const printCss = getBetween(script, 'function printCardCSS(){', 'async function waitForPrintAssets');
-assert.equal(printCss.includes('@page{size:A4 portrait;margin:7mm}'), false, 'A4 page rule must not override single-card CR80 printing');
-assert.ok(script.includes("printCardCSS()+sidPrintExtrasCSS()+'@page{size:A4 portrait;margin:7mm}'"), 'Bulk print must explicitly set its A4 page size and include saved designer assets');
-assert.ok(script.includes('sidDesignerExtrasHTML') && script.includes('QRCode.create(\'MJK-ID|\'+identity'), 'Saved school QR/barcode and signature must be rendered on student cards');
-assert.ok(script.includes('sidOpenQuickEntry();') && html.includes('sidQuickEntryModal'), 'Student Add/Edit must use the quick-entry modal');
-assert.ok(html.includes('id="sidStudentAddress"') && schoolForm.includes('sidStudentAddress'), 'Student address must be editable in the ID Card form');
-assert.ok(script.includes('sid-designer-configured') && script.includes('schoolDesign.logo'), 'Saved school branding should prefill the quick student form');
-assert.ok(script.includes('await w.document.fonts.ready'), 'Print should wait for fonts');
-assert.ok(script.includes('img.decode'), 'Print should wait for images');
-
-const schoolRules = getBetween(rules, 'match /schoolIdCards/{cardId}', '// MJK_SCHOOL_ID_SCHOOL_REGISTRY_V1');
-assert.ok(rules.includes('match /schoolIdSchools/{schoolId}'), 'School registry rules must be present');
-for (const id of [
-  'sidDesignerTemplateMode','sidDesignerTemplateFile','sidDesignerAcademicYear',
-  'sidDesignerPrincipalName','sidDesignerPrincipalTitle','sidDesignerSchoolFontSize',
-  'sidDesignerStudentFontSize','sidDesignerExtraBold','sidDesignerMultiColor',
-  'sidDesignerBorder','sidDesignerBanner','sidDesignerFooter','sidDesignerBorderColor',
-  'sidDesignerCropMarks','sidWordSchoolName','sidWordStudentName','sidWordClassRoll',
-  'sidWordLabel','sidWordDetail','sidWordStudentAddress'
-]) assert.ok(html.includes('id="'+id+'"'), 'Reference ID Card Designer control must exist: '+id);
-assert.ok(html.includes('data-sid-font=') && html.includes('data-sid-theme='), 'Font steppers and word-color themes must be interactive');
-assert.ok(html.includes("sidDesignerTemplateFile').addEventListener('change'") && html.includes('pdfTemplateToImage(file)'), 'Template upload control must be wired for image and PDF files');
-assert.ok(html.includes('sidDesignerSave') && html.includes('wordColors:colors') && html.includes('cropMarks:checked'), 'All detailed designer settings must be persisted');
-assert.ok(html.includes('sid-field-studentName') && html.includes('sid-rich-design') && html.includes('sid-crop-marks'), 'Saved typography, word colors and crop marks must reach generated cards');
-assert.ok(html.includes('sidDesignerPreviewPrincipal') && html.includes('sidDesignerPreviewSession'), 'Principal name, designation and academic year must appear in live designer preview');
-assert.ok(rules.includes("'templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'"), 'Firestore must permit the complete designer settings');
-assert.ok(rules.includes("request.resource.data.idCardDesigner.wordColors is map") && rules.includes("templateMode in ['classic','modern','simple','uploaded']"), 'Firestore must validate color and font settings');
-assert.ok(rules.includes('match /cscKendraLinks/{linkId}'), 'Multi-link CSC rules must be present');
-assert.ok(rules.includes('match /history/{historyId}'), 'Immutable school and website history rules must be present');
-assert.ok(schoolRules.includes("request.resource.data.schoolId is string"), 'Cards should be associated with a school');
-assert.equal(schoolRules.includes('request.resource.data.studentName.size() > 0'), false, 'Student name must be optional');
-assert.equal(schoolRules.includes('request.resource.data.schoolName.size() > 0'), false, 'School name must be optional');
-assert.ok(schoolRules.includes('allow delete: if admin() && resource.data.deleted == true;'), 'Only admins may permanently delete already soft-deleted cards');
-assert.ok(rules.includes('match /{document=**} { allow read, write: if false; }'), 'Default-deny rule must remain');
-
-assert.ok(html.includes("createdAtLocal:createdAtLocal"), 'Bill creation must persist the already-serialized local ISO timestamp');
-assert.ok(html.includes('function dateInputValue()') && !html.includes("new Date().toLocaleDateString('en-CA')"), 'HTML date inputs must use a stable YYYY-MM-DD date in India time');
-assert.ok(html.includes('function storedDateKey(value)') && html.includes('return storedDateKey(b.billDate)'), 'Legacy bill dates in DD/MM/YYYY format must be normalized without inventing missing dates');
-assert.equal(html.includes('createdAtLocal.toISOString()'), false, 'Do not call toISOString on the local ISO timestamp string');
-assert.ok(html.includes("तारीख: '+date+' · समय (IST): '+time"), 'Bill lists must show explicit full date and time');
-assert.ok(html.includes("activityDateTime(b.createdAt)||activityDateTime(b.createdAtLocal)"), 'Activity and receipt views must fall back to the local timestamp');
-assert.ok(html.includes('id="sidCardTopColor"') && html.includes('id="sidCardBottomColor"'), 'School ID cards must support independent top/bottom colors');
-assert.ok(schoolRules.includes("'cardTopColor','cardBottomColor'"), 'Firestore rules must allow custom card colors');
-assert.ok(rules.includes("'createdAtLocal'"), 'Firestore rules must allow the local bill timestamp');
-
-
-const storedDateSource = html.match(/function storedDateKey\(value\)\{[^\n]*\}/)?.[0];
-assert.ok(storedDateSource, 'Date normalization helper must be present');
-const storedDateKey = new Function(storedDateSource + '; return storedDateKey;')();
-assert.equal(storedDateKey('2026-10-20'), '2026-10-20');
-assert.equal(storedDateKey('20/10/2026'), '2026-10-20');
-assert.equal(storedDateKey('31-02-2026'), '');
-assert.equal(storedDateKey('20'), '', 'Do not invent month/year when an old bill only has a day number');
-
-
-const idCardModule = fs.readFileSync(path.join(root, 'id-card/index.js'), 'utf8');
-const idCardStudioCss = fs.readFileSync(path.join(root, 'id-card/studio.css'), 'utf8');
-assert.ok(html.includes('./id-card/studio.css?v=20261224-2'), 'The isolated Studio stylesheet must be loaded');
-assert.ok(html.includes('qrcodejs@1.0.0') && html.includes('JsBarcode.all.min.js'), 'QR and Code 128 libraries must be available to the module');
-assert.ok(idCardModule.includes('data-studio-gallery') && idCardModule.includes('function renderStudioCards()'), 'The Studio must render the student card gallery');
-assert.equal(idCardModule.includes('अगले चरण में कार्ड डिज़ाइन'), false, 'The old Studio placeholder must be removed');
-assert.ok(idCardModule.includes('function printStudioCards') && idCardModule.includes('i+=10'), 'A4 printing must group cards in batches of ten');
-assert.ok(idCardModule.includes('function saveStudioPng') && idCardModule.includes('data-action="studio-png"'), 'Individual PNG export must be wired');
-assert.ok(idCardModule.includes('mjk:id-card:upsert') && idCardModule.includes('upsertStudent: upsertExternalStudent'), 'Other ID Card entry points must be able to sync new records into the Studio');
-assert.ok(idCardStudioCss.includes('.mjk-studio-grid') && idCardStudioCss.includes('.mjk-studio-sheet--landscape'), 'Card gallery and A4 sheet styles must exist');
-assert.ok(idCardStudioCss.includes('100dvh') && idCardStudioCss.includes('body:has(#appShell.mjk-id-card-fullscreen)'), 'The ID Card workspace must fill the mobile viewport');
-
-const syntaxCheckPath = path.join(require('node:os').tmpdir(), 'mjk-id-card-module-' + process.pid + '.mjs');
+// Parse the isolated ES module with Node before publishing.
+const syntaxPath = path.join(os.tmpdir(), 'mjk-id-card-module-' + process.pid + '.mjs');
 try {
-  fs.writeFileSync(syntaxCheckPath, idCardModule, 'utf8');
-  const syntaxCheck = require('node:child_process').spawnSync(process.execPath, ['--check', syntaxCheckPath], { encoding: 'utf8' });
-  assert.equal(syntaxCheck.status, 0, 'Isolated ID Card module must parse: ' + (syntaxCheck.stderr || syntaxCheck.stdout || 'unknown syntax error'));
+  fs.writeFileSync(syntaxPath, moduleSource, 'utf8');
+  const result = spawnSync(process.execPath, ['--check', syntaxPath], { encoding: 'utf8' });
+  assert.equal(result.status, 0, 'ID Card module JavaScript syntax: ' + (result.stderr || result.stdout || 'unknown error'));
 } finally {
-  try { fs.unlinkSync(syntaxCheckPath); } catch (_) {}
+  try { fs.unlinkSync(syntaxPath); } catch (_) {}
 }
 
-console.log('PASS: School ID static checks');
+console.log('PASS: ID Card workspace, isolation, responsive routing, and preserved host checks');

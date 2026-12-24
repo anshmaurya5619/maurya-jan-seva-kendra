@@ -462,15 +462,17 @@ window.mjkIdCardBackend={
  listenStudents(schoolId,schoolName,next,error){
   if(!auth.currentUser)throw new Error('लॉगिन की आवश्यकता है।');
   let stop=null,closed=false;
-  const selectedName=String(schoolName||'').trim().toLocaleLowerCase('hi');
+  const selectedName=String(schoolName||'').trim();
   (async()=>{
    const actor=await idCardWaitForActor(),registry=await getDocs(collection(db,'schoolIdSchools'));
    const registeredIds=new Set(registry.docs.map(d=>d.id));
-   const sameNameCount=registry.docs.filter(d=>String(d.data().name||'').trim().toLocaleLowerCase('hi')===selectedName).length;
-   const snapshot=await getDocs(collection(db,'schoolIdCards'));
-   const legacy=snapshot.docs.filter(d=>{
+   const sameNameCount=registry.docs.filter(d=>String(d.data().name||'').trim().toLocaleLowerCase('hi')===selectedName.toLocaleLowerCase('hi')).length;
+   // Only inspect the selected school's name bucket plus its exact ID. This avoids
+   // loading every other school's student data into the browser.
+   const legacySnap=await getDocs(query(collection(db,'schoolIdCards'),where('schoolName','==',selectedName)));
+   const legacy=legacySnap.docs.filter(d=>{
     const data=d.data(),oldId=String(data.schoolId||'').trim();
-    return data.deleted!==true&&sameNameCount===1&&String(data.schoolName||'').trim().toLocaleLowerCase('hi')===selectedName&&(!oldId||!registeredIds.has(oldId))&&oldId!==schoolId;
+    return data.deleted!==true&&sameNameCount===1&&(!oldId||!registeredIds.has(oldId))&&oldId!==schoolId;
    });
    for(let offset=0;offset<legacy.length;offset+=200){
     if(closed)return;
@@ -482,7 +484,7 @@ window.mjkIdCardBackend={
     await batch.commit();
    }
    if(closed)return;
-   stop=onSnapshot(collection(db,'schoolIdCards'),snap=>next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true&&x.schoolId===schoolId)),error);
+   stop=onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId)),snap=>next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true)),error);
   })().catch(err=>{console.error('Legacy ID Card recovery failed',err);if(!closed&&typeof error==='function')error(err);});
   return()=>{closed=true;if(stop)stop();};
  },
@@ -512,7 +514,24 @@ window.mjkIdCardBackend={
   const patch={name:designer.name,schoolAddress:designer.address,schoolPhone:designer.phone,idCardDesigner:designer,cardTemplatePortrait:settings.orientation==='portrait'?(settings.designImage||old.cardTemplatePortrait||''):(old.cardTemplatePortrait||''),cardTemplateLandscape:settings.orientation==='landscape'?(settings.designImage||old.cardTemplateLandscape||''):(old.cardTemplateLandscape||''),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name};
   await updateDoc(ref,patch);return true;
  },
- async listHistory(schoolId,schoolName){await idCardWaitForActor();const [snap,registry]=await Promise.all([getDocs(collection(db,'schoolIdCards')),getDocs(collection(db,'schoolIdSchools'))]);const selectedName=String(schoolName||'').trim().toLocaleLowerCase('hi'),registeredIds=new Set(registry.docs.map(d=>d.id)),uniqueName=registry.docs.filter(d=>String(d.data().name||'').trim().toLocaleLowerCase('hi')===selectedName).length===1;const cards=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.schoolId===schoolId||(uniqueName&&(!x.schoolId||!registeredIds.has(String(x.schoolId)))&&String(x.schoolName||'').trim().toLocaleLowerCase('hi')===selectedName));const groups=await Promise.all(cards.map(async card=>{const hs=await getDocs(query(collection(db,'schoolIdCards',card.id,'history'),orderBy('at','desc'),limit(50)));return hs.docs.map(item=>{const e=item.data(),at=e.at?.toDate?e.at.toDate():e.at?.seconds?new Date(e.at.seconds*1000):null;return{id:item.id,studentName:card.studentName||'',className:card.className||'',rollNumber:card.rollNumber||'',action:e.action||'',byName:e.byName||'',details:e.details||'',at:at?at.toISOString():'',atLabel:at?at.toLocaleString('hi-IN',{timeZone:'Asia/Kolkata'}):''}})}));return groups.flat().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,500)}
+ async listHistory(schoolId,schoolName){
+  await idCardWaitForActor();
+  const [current,legacy,registry]=await Promise.all([
+   getDocs(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId))),
+   getDocs(query(collection(db,'schoolIdCards'),where('schoolName','==',String(schoolName||'').trim()))),
+   getDocs(collection(db,'schoolIdSchools'))
+  ]);
+  const selectedName=String(schoolName||'').trim().toLocaleLowerCase('hi'),registeredIds=new Set(registry.docs.map(d=>d.id));
+  const uniqueName=registry.docs.filter(d=>String(d.data().name||'').trim().toLocaleLowerCase('hi')===selectedName).length===1;
+  const byId=new Map(current.docs.map(d=>[d.id,{id:d.id,...d.data()}]));
+  if(uniqueName)legacy.docs.forEach(d=>{const data=d.data(),oldId=String(data.schoolId||'').trim();if(!oldId||!registeredIds.has(oldId))byId.set(d.id,{id:d.id,...data});});
+  const cards=[...byId.values()];
+  const groups=await Promise.all(cards.map(async card=>{
+   const hs=await getDocs(query(collection(db,'schoolIdCards',card.id,'history'),orderBy('at','desc'),limit(50)));
+   return hs.docs.map(item=>{const e=item.data(),at=e.at?.toDate?e.at.toDate():e.at?.seconds?new Date(e.at.seconds*1000):null;return{id:item.id,studentName:card.studentName||'',className:card.className||'',rollNumber:card.rollNumber||'',action:e.action||'',byName:e.byName||'',details:e.details||'',at:at?at.toISOString():'',atLabel:at?at.toLocaleString('hi-IN',{timeZone:'Asia/Kolkata'}):''}});
+  }));
+  return groups.flat().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,500);
+ }
 };
 function idCardPayload(schoolId,r,school,settings,actor){
  const cls=String(r.cls||'').trim(),parts=cls.match(/^(.+?)[\s-]+([A-Za-z0-9]+)$/),designer=school.idCardDesigner||{};
@@ -1460,5 +1479,5 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
 
 
 
-<script type="module" src="./id-card/index.js?v=20261224-12"></script>
+<script type="module" src="./id-card/index.js?v=20261224-13"></script>
 </body></html>

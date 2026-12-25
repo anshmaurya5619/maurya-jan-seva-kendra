@@ -38,7 +38,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   } catch (_) { idCardDiagnostics = []; }
   function safeDiagnosticText(value, limit = 1200) {
     return String(value ?? "").replace(/(?:Bearer\s+)[A-Za-z0-9._~-]+/gi, "Bearer [छिपाया]")
-      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[ईमेल छिपाया]")
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[ईमेल छिपाया]")
       .replace(/(?:\\+?91[-\s]?)?[6-9]\d{9}/g, "[मोबाइल छिपाया]")
       .slice(0, limit);
   }

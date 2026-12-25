@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {initializeTestEnvironment, assertSucceeds, assertFails} = require('@firebase/rules-unit-testing');
-const {doc, setDoc, updateDoc, deleteDoc, serverTimestamp, deleteField, writeBatch, getDoc} = require('firebase/firestore');
+const {doc, setDoc, updateDoc, deleteDoc, serverTimestamp, deleteField, writeBatch, getDoc, getDocs, collection, query, where} = require('firebase/firestore');
 
 const PROJECT_ID = 'demo-mjk-school-id-rules';
 const RULES = fs.readFileSync(path.resolve(__dirname, '../firestore.rules'), 'utf8');
@@ -325,6 +325,40 @@ describe('School ID Firestore rules', function () {
     await assertSucceeds(setDoc(doc(db, 'schoolIdCards', 'card-school'), cardData('admin-user', 'school-2', {
       studentName:'A Student', schoolName:'Second School'
     })));
+  });
+
+
+  it('allows Admin to list all schools while Workers can read only their assigned school and cards', async function () {
+    await env.withSecurityRulesDisabled(async context => {
+      const raw = context.firestore();
+      await setDoc(doc(raw, 'users', 'worker-user'), {...profile('worker-user', 'worker'), schoolId:'test-school'});
+      await setDoc(doc(raw, 'schoolIdSchools', 'second-school'), schoolData('admin-user', 'Second School'));
+      await setDoc(doc(raw, 'schoolIdCards', 'worker-school-card'), cardData('admin-user', 'test-school', {studentName:'Assigned Student'}));
+      await setDoc(doc(raw, 'schoolIdCards', 'other-school-card'), cardData('admin-user', 'second-school', {studentName:'Other Student'}));
+    });
+
+    const adminDb = dbFor('admin-user');
+    const workerDb = dbFor('worker-user');
+
+    const allSchools = await assertSucceeds(getDocs(collection(adminDb, 'schoolIdSchools')));
+    assert.equal(allSchools.size, 2);
+    const allCards = await assertSucceeds(getDocs(collection(adminDb, 'schoolIdCards')));
+    assert.equal(allCards.size, 2);
+
+    await assertSucceeds(getDoc(doc(workerDb, 'schoolIdSchools', 'test-school')));
+    await assertFails(getDoc(doc(workerDb, 'schoolIdSchools', 'second-school')));
+    const assignedCards = await assertSucceeds(getDocs(query(collection(workerDb, 'schoolIdCards'), where('schoolId', '==', 'test-school'))));
+    assert.equal(assignedCards.size, 1);
+    await assertFails(getDocs(query(collection(workerDb, 'schoolIdCards'), where('schoolId', '==', 'second-school'))));
+
+    const workerBatch = writeBatch(workerDb);
+    workerBatch.set(doc(workerDb, 'schoolIdCards', 'worker-create-ok'), cardData('worker-user', 'test-school', {studentName:'Worker Student'}));
+    workerBatch.set(doc(workerDb, 'schoolIdCards', 'worker-create-ok', 'history', 'created'), {
+      action:'created', byUid:'worker-user', byName:'Test worker',
+      at:serverTimestamp(), details:'Worker assigned-school create'
+    });
+    await assertSucceeds(workerBatch.commit());
+    await assertFails(setDoc(doc(workerDb, 'schoolIdCards', 'worker-create-denied'), cardData('worker-user', 'second-school')));
   });
 
   it('rejects a card with an unknown school reference', async function () {

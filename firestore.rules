@@ -10,7 +10,8 @@ service cloud.firestore {
       return active()
         && schoolId is string
         && schoolId.size() > 0
-        && exists(/databases/$(database)/documents/schoolIdSchools/$(schoolId));
+        && exists(/databases/$(database)/documents/schoolIdSchools/$(schoolId))
+        && (admin() || profile().schoolId == schoolId);
     }
     function validPayment(p) {
       return p is map && p.amount is number && p.amount > 0
@@ -289,7 +290,8 @@ service cloud.firestore {
 
     // MJK_SCHOOL_ID_SCHOOL_REGISTRY_V1
     match /schoolIdSchools/{schoolId} {
-      allow read: if active() && canManageIdCardSchool(schoolId);
+      // Admin may list all registered schools; Worker may read only the assigned school.
+      allow read: if active() && (admin() || profile().schoolId == schoolId);
       allow create: if admin()
         && request.resource.data.keys().hasAll([
           'name','schoolAddress','schoolPhone','cardTemplateLandscape','cardTemplatePortrait',

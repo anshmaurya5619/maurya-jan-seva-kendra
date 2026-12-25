@@ -366,3 +366,8 @@ body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height
 .mjk-id-card .mjk-studio-sheet .mjk-live-card__roll{margin-top:1mm;padding:1mm;border-left-width:1mm}
 .mjk-id-card .mjk-studio-sheet .mjk-live-card__roll span{font-size:4pt}
 .mjk-id-card .mjk-studio-sheet .mjk-live-card__roll strong{font-size:5.5pt}
+
+.mjk-id-card .mjk-studio-card .mjk-live-card__photo[hidden],
+.mjk-id-card .mjk-studio-card .mjk-live-card__roll[hidden],
+.mjk-id-card .mjk-studio-sheet .mjk-live-card__photo[hidden],
+.mjk-id-card .mjk-studio-sheet .mjk-live-card__roll[hidden]{display:none!important}

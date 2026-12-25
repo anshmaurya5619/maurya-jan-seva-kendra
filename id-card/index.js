@@ -689,10 +689,12 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const card = $("[data-live-card]");
     if (!card) return;
     card.dataset.orientation = settings.orientation;
-    const densityFields = [record.father, record.mother, record.dob, record.phone, record.address].filter(value => String(value || "").trim());
+    // Empty student collections are valid while the Firestore listener is loading.
+    // Keep the live preview in its placeholder state instead of dereferencing null.
+    const densityFields = [record?.father, record?.mother, record?.dob, record?.phone, record?.address].filter(value => String(value || "").trim());
     const densityLength = densityFields.reduce((sum, value) => sum + String(value).trim().length, 0);
-    card.dataset.density = densityFields.length >= 5 || densityLength > 150 || String(record.name || "").length > 28
-      ? "dense" : densityFields.length >= 4 || densityLength > 95 || String(record.name || "").length > 20
+    card.dataset.density = densityFields.length >= 5 || densityLength > 150 || String(record?.name || "").length > 28
+      ? "dense" : densityFields.length >= 4 || densityLength > 95 || String(record?.name || "").length > 20
         ? "compact" : "comfortable";
     card.dataset.template = settings.template;
     card.dataset.frame = settings.frameTheme;

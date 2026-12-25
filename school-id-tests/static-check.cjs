@@ -40,7 +40,7 @@ check(moduleSource.includes('ID Card स्टूडियो व A4 (10 का�
 check(moduleSource.includes('openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "records"'), 'ID Card route must restore the last valid tab or default to the Studio gallery');
 check(moduleSource.includes('data-action="toggle-menu"') && moduleSource.includes('data-id-tab="records"'), 'Reference hamburger must retain the ID Card navigation drawer');
 check(moduleSource.includes('function printStudioCards') && moduleSource.includes('i+=10'), 'A4 print must group up to ten cards per sheet');
-check(moduleSource.includes('function saveStudioPng') && moduleSource.includes('data-action="studio-png"'), 'PNG export must be wired');
+check(moduleSource.includes('function renderStudentCardPdf') && moduleSource.includes('data-action="download-student"') && !moduleSource.includes('data-action="studio-png"'), 'Student card export must use PDF rather than PNG');
 check(moduleSource.includes('mjk:id-card:upsert') && moduleSource.includes('upsertStudent: upsertExternalStudent'), 'Other ID Card entry points must be able to sync records');
 check(moduleSource.includes('function initIdCardModule') && moduleSource.includes('destroy()'), 'ID Card module must have an isolated lifecycle');
 check(html.includes('window.mjkIdCardBackend') && html.includes('onSnapshot'), 'Authenticated Firebase bridge must expose live Firestore operations');
@@ -55,7 +55,7 @@ check(moduleSource.includes('mjkIdCardInternal') && moduleSource.includes('openT
 check(html.includes("localStorage.removeItem('mjkLastAppPage')}catch(_){}await signInWithEmailAndPassword"), 'Fresh login must land on dashboard while valid-session refresh restores the saved page');
 check(html.includes("onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId))") && html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes("getDocs(collection(db,'schoolIdCards'))"), 'Live records must be school-filtered and legacy recovery must use an explicit read-only audit');
 check(html.includes('uniqueSelectedName=!!selected&&matchingSchools.length===1') && html.includes('registeredIds.has(sid)'), 'Recovery audit must distinguish unique school-name matches and registered school IDs');
-check(html.includes('async listHistory(schoolId,schoolName)'), 'ID Card history must load existing Firestore audit events');
+check(html.includes('async listHistory(schoolId)'), 'ID Card history must load only the selected school Firestore audit events');
 check(moduleSource.includes('function loadHistory()') && moduleSource.includes('data-history-list'), 'ID Card history screen must render real audit events');
 check(moduleSource.includes('if(!backendApi||!backendSchoolId)') && !moduleSource.includes('if(!backendConnected||!backendApi||!backendSchoolId)'), 'History must not fail while the student live listener is still taking its first snapshot');
 check(moduleSource.includes('function exportStudentCsv()') && moduleSource.includes('function exportStudentJson()'), 'CSV and JSON backup actions must be implemented');

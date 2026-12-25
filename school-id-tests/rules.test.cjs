@@ -49,7 +49,7 @@ function cscLinkHistory(uid, action='created', name='Client Portal', url='https:
   };
 }
 
-function cardData(uid, schoolId='', overrides={}) {
+function cardData(uid, schoolId='test-school', overrides={}) {
   return {
     studentName:'', studentId:'', fatherName:'', motherName:'',
     schoolId, schoolName:'', schoolAddress:'', schoolPhone:'', language:'hi',
@@ -84,6 +84,9 @@ describe('School ID Firestore rules', function () {
     await seedUser('admin-user', 'admin', 'active');
     await seedUser('worker-user', 'worker', 'active');
     await seedUser('inactive-user', 'worker', 'inactive');
+    await env.withSecurityRulesDisabled(async context => {
+      await setDoc(doc(context.firestore(), 'schoolIdSchools', 'test-school'), schoolData('admin-user', 'Test School'));
+    });
   });
 
   it('allows active staff to create bills with server timestamps and local ISO timestamps', async function () {
@@ -237,7 +240,7 @@ describe('School ID Firestore rules', function () {
     assert.equal(saved.data().studentPhoto, '');
   });
 
-  it('allows safe normalization of pre-Studio legacy cards missing current required fields', async function () {
+  it('does not silently assign an unscoped legacy card to a selected school', async function () {
     const db = dbFor('admin-user');
     const schoolRef = doc(db, 'schoolIdSchools', 'legacy-recovery-school');
     await assertSucceeds(setDoc(schoolRef, schoolData('admin-user', 'Legacy Recovery School')));
@@ -251,7 +254,7 @@ describe('School ID Firestore rules', function () {
         createdAt:serverTimestamp()
       });
     });
-    await assertSucceeds(updateDoc(legacyRef, {
+    await assertFails(updateDoc(legacyRef, {
       studentName:'Legacy Student', studentId:'legacy-card-minimal',
       fatherName:'Legacy Father', motherName:'', schoolId:'legacy-recovery-school',
       language:'hi', schoolName:'Legacy Recovery School', schoolAddress:'Old address',
@@ -263,44 +266,42 @@ describe('School ID Firestore rules', function () {
       updatedAt:serverTimestamp(), updatedByUid:'admin-user', updatedByName:'Test Admin'
     }));
     const saved = await assertSucceeds(getDoc(legacyRef));
-    assert.equal(saved.data().schoolId, 'legacy-recovery-school');
-    assert.equal(saved.data().studentName, 'Legacy Student');
-    assert.equal(saved.data().studentPhoto, 'data:image/png;base64,UE5H');
-    assert.equal(saved.data().deleted, false);
+    assert.equal(saved.data().schoolId, '');
+    assert.equal(saved.data().name, 'Legacy Student');
   });
 
   it('stores only the selected Hindi or English card language', async function () {
     const db = dbFor();
     const hindiRef = doc(db, 'schoolIdCards', 'card-language-hi');
     const englishRef = doc(db, 'schoolIdCards', 'card-language-en');
-    await assertSucceeds(setDoc(hindiRef, cardData('admin-user', '', {language:'hi'})));
-    await assertSucceeds(setDoc(englishRef, cardData('admin-user', '', {language:'en'})));
+    await assertSucceeds(setDoc(hindiRef, cardData('admin-user', 'test-school', {language:'hi'})));
+    await assertSucceeds(setDoc(englishRef, cardData('admin-user', 'test-school', {language:'en'})));
     const hindi = await assertSucceeds(getDoc(hindiRef));
     const english = await assertSucceeds(getDoc(englishRef));
     assert.equal(hindi.data().language, 'hi');
     assert.equal(english.data().language, 'en');
     await assertFails(setDoc(doc(db, 'schoolIdCards', 'card-language-invalid'),
-      cardData('admin-user', '', {language:'fr'})));
+      cardData('admin-user', 'test-school', {language:'fr'})));
   });
 
   it('persists custom top and bottom ID card colors and rejects malformed colors', async function () {
     const db = dbFor();
     const ref = doc(db, 'schoolIdCards', 'card-custom-colors');
-    await assertSucceeds(setDoc(ref, cardData('admin-user', '', {
+    await assertSucceeds(setDoc(ref, cardData('admin-user', 'test-school', {
       cardTheme:'custom', cardTopColor:'#123456', cardBottomColor:'#ffffff'
     })));
     const saved = await assertSucceeds(getDoc(ref));
     assert.equal(saved.data().cardTheme, 'custom');
     assert.equal(saved.data().cardTopColor, '#123456');
     assert.equal(saved.data().cardBottomColor, '#ffffff');
-    await assertFails(setDoc(doc(db, 'schoolIdCards', 'card-bad-color'), cardData('admin-user', '', {
+    await assertFails(setDoc(doc(db, 'schoolIdCards', 'card-bad-color'), cardData('admin-user', 'test-school', {
       cardTheme:'custom', cardTopColor:'blue', cardBottomColor:'#ffffff'
     })));
   });
 
   it('preserves soft-delete and restore for legacy cards without a language field', async function () {
     await env.withSecurityRulesDisabled(async context => {
-      const legacy = cardData('admin-user', '', {studentName:'Legacy Student'});
+      const legacy = cardData('admin-user', 'test-school', {studentName:'Legacy Student'});
       delete legacy.language;
       await setDoc(doc(context.firestore(), 'schoolIdCards', 'legacy-card'), legacy);
     });
@@ -343,7 +344,7 @@ describe('School ID Firestore rules', function () {
     const db = dbFor();
     const ref = doc(db, 'schoolIdCards', 'card-soft-delete');
     const batch = writeBatch(db);
-    batch.set(ref, cardData('admin-user', '', {studentName:'Soft Delete Test'}));
+    batch.set(ref, cardData('admin-user', 'test-school', {studentName:'Soft Delete Test'}));
     batch.set(doc(db, 'schoolIdCards', 'card-soft-delete', 'history', 'created-1'), {
       action:'created', byUid:'admin-user', byName:'Test Admin',
       at:serverTimestamp(), details:'Create card'
@@ -361,3 +362,16 @@ describe('School ID Firestore rules', function () {
     await assertFails(deleteDoc(ref));
   });
 });
+
+  it('rejects moving an existing student card from one registered school to another', async function () {
+    const db = dbFor('admin-user');
+    await assertSucceeds(setDoc(doc(db, 'schoolIdSchools', 'school-b'), schoolData('admin-user', 'School B')));
+    const cardRef = doc(db, 'schoolIdCards', 'school-a-student');
+    await assertSucceeds(setDoc(cardRef, cardData('admin-user', 'test-school', {studentName:'School A Student'})));
+    await assertFails(updateDoc(cardRef, {
+      schoolId:'school-b', updatedAt:serverTimestamp(),
+      updatedByUid:'admin-user', updatedByName:'Test Admin'
+    }));
+    const saved = await assertSucceeds(getDoc(cardRef));
+    assert.equal(saved.data().schoolId, 'test-school');
+  });

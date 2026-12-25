@@ -27,21 +27,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.classList.add("mjk-id-card");
   let records = [];
   let backendApi = null, backendSchool = null, backendSchoolId = "", availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false, studentPreviewObserver = null;
-  const idCardDiagnostics = [];
-  const diagnosticsButton=root.querySelector('[data-action="show-diagnostics"]');if(diagnosticsButton)diagnosticsButton.hidden=true;
-  function recordIdCardDiagnostic(stage, error = null, extra = {}) {
-    const item = {
-      time: new Date().toISOString(), stage,
-      errorName: error?.name || "", errorCode: error?.code || "",
-      message: error?.message || (typeof error === "string" ? error : ""),
-      stack: error?.stack || "",
-      extra
-    };
-    idCardDiagnostics.unshift(item);
-    if (idCardDiagnostics.length > 30) idCardDiagnostics.length = 30;
-    renderIdCardDiagnostics();
-    return item;
-  }
+  // Internal diagnostics are deliberately disabled in the user-facing ID Card module.
+  // Every role receives only the same plain Hindi messages.
+  function recordIdCardDiagnostic() { return null; }
   function idCardUserMessage(error, action = "general") {
     const code=String(error?.code||"").toLowerCase();
     const name=String(error?.name||"");
@@ -68,23 +56,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(action==="share")return "शेयर नहीं हो पाया। PDF डाउनलोड करके भेजने का प्रयास करें।";
     return "अभी यह काम पूरा नहीं हो पाया। कृपया थोड़ी देर बाद फिर कोशिश करें।";
   }
-  function renderIdCardDiagnostics() {
-    const output = $("[data-diagnostics-output]");
-    if (!output) return;
-    const summary = {
-      moduleInitialized: root.dataset.initialized === "true",
-      backendBridgeAvailable: Boolean(window.mjkIdCardBackend),
-      backendApiAvailable: Boolean(backendApi),
-      backendConnected,
-      selectedSchool: backendSchool ? { id: backendSchoolId, name: backendSchool.name || "" } : null,
-      availableSchoolCount: availableSchools.length,
-      studentRecordCount: records.length,
-      activeTab: pages.find(page => page.classList.contains("is-active"))?.dataset.idPage || "",
-      studioView,
-      diagnostics: idCardDiagnostics
-    };
-    output.textContent = JSON.stringify(summary, null, 2);
-  }
+
   let settings = {
     labelLanguage: "hi", template: "classic", orientation: "portrait", qrMode: "both",
     schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
@@ -112,10 +84,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         <div class="mjk-id-card__breadcrumb"><span>आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><span>/</span><strong>ID Card स्टूडियो व A4 (10 कार्ड) प्रिंट</strong></div>
         <div class="mjk-id-card__top-actions"><select class="mjk-id-card__quiet" data-school-select aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select><button type="button" class="mjk-id-card__quiet" data-action="add-school">＋ स्कूल जोड़ें</button><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-action="studio-print-all">⇩ सभी PDF (<span data-count-pdf>0</span>)</button></div>
       </header>
-      <section class="mjk-id-card__notice" aria-label="तकनीकी जाँच" style="display:block;margin:8px 12px">
-        <button type="button" data-action="show-diagnostics" style="padding:6px 10px;border:1px solid #b9c9df;border-radius:7px;background:#fff;color:#244b94;font-weight:700">तकनीकी जाँच</button>
-        <pre data-diagnostics-output hidden style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin:10px 0 0;padding:10px;border-radius:8px;background:#101b2d;color:#e5edf8;font:11px/1.5 monospace"></pre>
-      </section>
       <div class="mjk-id-card__layout">
         <div class="mjk-id-card__drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
         <aside class="mjk-id-card__sidebar" aria-label="ID Card menu">
@@ -444,7 +412,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
       const context=await backendApi.ready();availableSchools=context.schools||[];
       const selector=$("[data-school-select]");
-      const isAdmin=context.actor?.role==="admin";const addSchoolButton=root.querySelector('[data-action="add-school"]');if(addSchoolButton)addSchoolButton.hidden=!isAdmin;const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=!isAdmin;const diagnosticButton=root.querySelector('[data-action="show-diagnostics"]');if(diagnosticButton)diagnosticButton.hidden=!isAdmin;
+      const isAdmin=context.actor?.role==="admin";const addSchoolButton=root.querySelector('[data-action="add-school"]');if(addSchoolButton)addSchoolButton.hidden=!isAdmin;const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=!isAdmin;
       if(selector){
         selector.innerHTML='<option value="">स्कूल चुनें</option>'+availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");
         selector.hidden=availableSchools.length===0;
@@ -1168,7 +1136,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         saveIdCardUiState();
       } catch (error) {
         recordIdCardDiagnostic("A4/card view render failed", error, { requestedView: nextView, recordCount: records.length });
-        showToast("यह दृश्य नहीं खुल पाया। 'तकनीकी जाँच' पर कारण देखें।");
+        showToast("यह पेज अभी नहीं खुल पाया। कृपया Refresh करके फिर कोशिश करें।");
       }
       return;
     }
@@ -1186,17 +1154,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       return openTab(button.dataset.openTab);
     }
     const action = button.dataset.action, id = button.dataset.id;
-    if (action === "show-diagnostics") {
-      const output = $("[data-diagnostics-output]");
-      if (output) {
-        output.hidden = !output.hidden;
-        if (!output.hidden) {
-          recordIdCardDiagnostic("Diagnostic panel opened", null, { lastBackendStatus: $("[data-backend-status]")?.textContent || "" });
-          renderIdCardDiagnostics();
-        }
-      }
-      return;
-    }
     if (button.dataset.settingsKey) {
       const key = button.dataset.settingsKey, value = button.dataset.settingsValue;
       settings[key] = value;

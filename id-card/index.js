@@ -225,6 +225,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   if (["class-roll","roll-asc","roll-desc","name-asc"].includes(restoredUiState.sort)) $("[data-sort]").value = restoredUiState.sort;
   if (typeof restoredUiState.classFilter === "string") classFilter.value = restoredUiState.classFilter;
   if (Number.isInteger(restoredUiState.currentPage) && restoredUiState.currentPage > 0) currentPage = restoredUiState.currentPage;
+  if (["cards","a4"].includes(restoredUiState.studioView)) studioView = restoredUiState.studioView;
   function saveIdCardUiState() {
     try {
       sessionStorage.setItem(ID_UI_STATE_KEY, JSON.stringify({
@@ -232,7 +233,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         search: $("[data-search]")?.value || "",
         classFilter: classFilter?.value || "",
         sort: $("[data-sort]")?.value || "class-roll",
-        currentPage
+        currentPage,
+        studioView
       }));
     } catch (_) {}
   }
@@ -927,6 +929,18 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (button.dataset.idOrientation) {
       event.preventDefault();
       applyIdCardPreference("orientation", button.dataset.idOrientation);
+      return;
+    }
+    // A4/card-list controls are view switches, not print actions. Handle them
+    // in the same delegated capture handler as the other mobile controls.
+    if (button.dataset.studioView) {
+      event.preventDefault();
+      const nextView = button.dataset.studioView;
+      if (!["cards", "a4"].includes(nextView)) return;
+      studioView = nextView;
+      studioScopeIds = null;
+      renderStudioCards();
+      saveIdCardUiState();
       return;
     }
     if (button.dataset.idTab) { if (button.dataset.idTab === "studio") { studioScopeIds = null; renderStudioCards(); } return openTab(button.dataset.idTab); }

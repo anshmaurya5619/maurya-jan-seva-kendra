@@ -115,14 +115,14 @@ check(moduleCss.includes('.mjk-id-card .mjk-id-card__top-actions [data-id-lang].
 
 check(moduleSource.includes('if (button.dataset.idLang)') && moduleSource.includes('applyIdCardPreference("labelLanguage", button.dataset.idLang);') && moduleSource.includes('if (button.dataset.idOrientation)') && moduleSource.includes('applyIdCardPreference("orientation", button.dataset.idOrientation);'), 'Language and orientation buttons must be handled by the root capture click handler');
 check(moduleSource.includes('card.dataset.orientation = settings.orientation;') && moduleSource.includes('renderStudioCards();') && moduleSource.includes('const useEnglishLabels = settings.labelLanguage === "en"'), 'Preference changes must update live card labels and orientation rendering');
-check(html.includes('./id-card/index.js?v=20261225-66'), 'The deployed page must request the new ID Card script cache version');
+check(html.includes('./id-card/index.js?v=20261225-72'), 'The deployed page must request the new ID Card script cache version');
 
 check(moduleSource.includes('localStorage.setItem("mjk-id-card-selected-school-v1",school.id)') && moduleSource.includes('function applySchoolSettings(school)') && moduleSource.includes('settings={...defaultSchoolSettings};'), 'Manual school choice must persist and each school must load isolated saved settings');
 check(html.includes("localStorage.getItem('mjk-id-card-selected-school-v1')") && html.includes("actor.role==='admin'&&savedSchoolId"), 'Admin last-selected school must be restored on refresh without overriding staff assignment');
 check(html.includes("where('schoolName','==',String(schoolName||'').trim())") && html.includes("sameName.length===1") && html.includes("!oldSchoolId||!registeredIds.has(oldSchoolId)"), 'Admin must see safely attributable legacy records without mixing records from another registered school');
 check(html.includes('stopCurrent=onSnapshot') && html.includes('stopLegacy=onSnapshot') && html.includes('if(stopLegacy)stopLegacy()'), 'Current and legacy live listeners must both update and clean up on school switch');
 check(moduleSource.includes('$("[data-count-studio]").textContent = String(records.length);') && moduleSource.includes('records=items.map(firestoreRecord);'), 'Menu ID Card count must follow the merged live database records');
-check(html.includes('./id-card/index.js?v=20261225-66'), 'Page must request the refreshed ID Card script');
+check(html.includes('./id-card/index.js?v=20261225-72'), 'Page must request the refreshed ID Card script');
 
 check(html.includes("(schools.length===1?schools[0]:null)") && !html.includes("||schools[0]") && !html.includes("await setDoc(ref,{name,schoolAddress:''"), 'A stale school selection must not silently choose or create a replacement school; keep the registered list intact');
 
@@ -130,6 +130,11 @@ check(html.includes("mjk:id-card:backend-ready") && html.includes("dispatchEvent
 check(moduleSource.includes('function waitForIdCardBackendBridge(timeoutMs=15000)') && moduleSource.includes('await waitForIdCardBackendBridge()') && moduleSource.includes('window.setInterval(check,50)'), 'ID Card startup must wait for the host Firebase bridge instead of failing on module load order');
 check(moduleSource.includes('selector.innerHTML=\'<option value="">स्कूल चुनें</option>\'+availableSchools.map') && moduleSource.includes('const message=availableSchools.length>1'), 'The school selector must render all registered schools even when no school is automatically selected');
 check(!html.includes("await setDoc(ref,{name,schoolAddress:''"), 'Opening ID Card must never create a placeholder school when the registry is empty');
-check(html.includes('./id-card/index.js?v=20261225-66'), 'The page must load the bridge-race-safe ID Card module version');
+check(html.includes('./id-card/index.js?v=20261225-72'), 'The page must load the bridge-race-safe ID Card module version');
+
+
+check(moduleSource.includes('["father", record.father], ["mother", record.mother], ["dob", record.dob]') && moduleSource.includes('detailFields.map(([key, value])'), 'Card detail rows must render in a fixed semantic order regardless of data-entry order');
+check(moduleSource.includes('data-density="\' + density') && moduleSource.includes('card.dataset.density ='), 'Card density must adapt to optional-field count and long text without changing physical print dimensions');
+check(moduleCss.includes('data-density="compact"') && moduleCss.includes('data-density="dense"') && moduleCss.includes('overflow-wrap:anywhere'), 'Compact and dense card layouts must prevent long details from overlapping or clipping');
 
 console.log('PASS: ID Card workspace, isolation, responsive routing, legacy recovery, history restore, and preserved host checks');

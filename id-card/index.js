@@ -236,7 +236,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
           <form data-student-form><div class="mjk-id-card__form-grid">
             <label>विद्यार्थी का नाम *<input name="name" required maxlength="90" placeholder="पूरा नाम"></label><label>कक्षा *<input name="cls" required maxlength="20" placeholder="जैसे 9-B"></label><label>रोल नंबर *<input name="roll" required maxlength="20" placeholder="रोल नंबर"></label><label>पिता का नाम<input name="father" maxlength="100" placeholder="पिता का पूरा नाम"></label><label>जन्मतिथि<input name="dob" type="date"></label><label>मोबाइल नंबर<input name="phone" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></label><label class="mjk-id-card__form-wide">विद्यार्थी का पता<textarea name="address" rows="2" maxlength="180" placeholder="पूरा पता"></textarea></label>
           </div>
-          <div class="mjk-id-card__photo-field"><div class="mjk-id-card__photo-preview" data-form-photo-preview>फोटो</div><div><strong>विद्यार्थी की फोटो</strong><p>JPG / PNG, अधिकतम 5 MB।</p><label class="mjk-id-card__file-btn">फोटो चुनें<input type="file" accept="image/*" data-form-photo hidden></label><button type="button" class="mjk-id-card__text-btn" data-action="remove-form-photo">फोटो हटाएँ</button></div></div>
+          <div class="mjk-id-card__photo-field"><div class="mjk-id-card__photo-preview" data-form-photo-preview>फोटो</div><div><strong>विद्यार्थी की फोटो</strong><p>अपलोड करें या कैमरा से खींचें। अधिकतम 5 MB।</p><label class="mjk-id-card__file-btn">फोटो अपलोड<input type="file" accept="image/*" data-form-photo hidden></label><label class="mjk-id-card__file-btn">कैमरा से खींचें<input type="file" accept="image/*" capture="environment" data-form-camera hidden></label><button type="button" class="mjk-id-card__text-btn" data-action="remove-form-photo">फोटो हटाएँ</button></div></div><section class="mjk-student-live-preview"><h3>लाइव ID Card प्रीव्यू</h3><p>जानकारी भरते ही कार्ड अपडेट होगा।</p><div data-student-live-preview></div></section>
           <p class="mjk-id-card__form-error" data-form-error role="alert"></p><footer class="mjk-id-card__dialog-actions"><button type="button" class="mjk-id-card__cancel" data-action="close-modal">रद्द करें</button><button type="submit" class="mjk-id-card__save">विद्यार्थी सेव करें</button></footer></form>
         </section>
       </div>
@@ -882,10 +882,15 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     updateSelectionBar();
     renderStudioCards();
   }
+  function currentFormRecord() {
+    const data=new FormData(form);
+    const name=String(data.get("name")||"").trim(),cls=String(data.get("cls")||"").trim(),roll=String(data.get("roll")||"").trim();
+    return {id:editingId||"new-student-preview",studentId:editingId||"new-student-preview",name:name||"विद्यार्थी का नाम",cls:cls||"कक्षा",roll:roll||"रोल नंबर",father:String(data.get("father")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:formPhoto};
+  }
   function renderFormPhoto() {
-    $("[data-form-photo-preview]").innerHTML = formPhoto
-      ? '<img src="' + escapeHtml(formPhoto) + '" alt="विद्यार्थी फोटो">'
-      : "फोटो";
+    $("[data-form-photo-preview]").innerHTML = formPhoto ? '<img src="' + escapeHtml(formPhoto) + '" alt="विद्यार्थी फोटो">' : "फोटो";
+    const preview=$("[data-student-live-preview]");
+    if(preview){const record=currentFormRecord();preview.innerHTML=buildLiveCardMarkup(record);const card=preview.querySelector("[data-studio-card]");if(card)applyStudioCardSettings(card,record);}
   }
   function openStudentForm(record = null) {
     editingId = record ? record.id : null;
@@ -1112,6 +1117,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);
   form.addEventListener("submit", handleFormSubmit);
+  form.addEventListener("input", event => { if(event.target.matches("input,textarea,select")) renderFormPhoto(); });
+  form.addEventListener("change", event => { if(event.target.matches("input,textarea,select")) renderFormPhoto(); });
   $("[data-search]").addEventListener("input", () => { currentPage = 1; renderRecords(); saveIdCardUiState(); });
   classFilter.addEventListener("change", () => { currentPage = 1; renderRecords(); saveIdCardUiState(); });
   $("[data-sort]").addEventListener("change", () => { renderRecords(); saveIdCardUiState(); });
@@ -1151,7 +1158,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (event.target.matches("[data-preview-student]")) { previewStudentId = event.target.value; renderLiveCard(); }
     if (event.target.matches("[data-select-record]")) updateSelectionBar();
     if (event.target.matches("[data-camera-input], [data-upload-input]")) handlePhotoChange(event);
-    if (event.target.matches("[data-form-photo]")) {
+    if (event.target.matches("[data-form-photo], [data-form-camera]")) {
       readPhoto(event.target.files?.[0], dataUrl => { formPhoto = dataUrl; renderFormPhoto(); });
     }
   };

@@ -313,3 +313,22 @@ body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height
   background:#fff;
   color:#334966;
 }
+
+
+/* Student-card content adapts to the fields actually supplied. */
+.mjk-id-card .mjk-live-card [hidden]{display:none!important}
+.mjk-id-card .mjk-live-card__details{min-width:0;align-content:start}
+.mjk-id-card .mjk-live-card__details>div{min-width:0;align-items:start}
+.mjk-id-card .mjk-live-card__details span,
+.mjk-id-card .mjk-live-card__details b{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.mjk-id-card .mjk-live-card__codes{min-width:0;flex-wrap:wrap;justify-content:space-between}
+.mjk-id-card .mjk-live-card__qr,
+.mjk-id-card .mjk-live-card__barcode,
+.mjk-id-card .mjk-live-card__sign{flex:0 1 auto;min-width:0}
+.mjk-id-card .mjk-live-card__footer{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
+.mjk-id-card .mjk-live-card__school-copy,
+.mjk-id-card .mjk-live-card__school-copy strong{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .mjk-id-card .mjk-student-preview-stage{display:flex;align-items:flex-start;justify-content:center;overflow:hidden}
+  .mjk-id-card .mjk-student-preview-fit{flex:0 0 auto;max-width:100%}
+}

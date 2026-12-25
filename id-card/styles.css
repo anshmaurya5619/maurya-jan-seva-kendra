@@ -840,3 +840,32 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
  .mjk-student-form-section{animation:none!important}
  .mjk-student-entry-layout *, .mjk-student-entry-layout *:before,.mjk-student-entry-layout *:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Print-grade Devanagari typography and legible student card information */
+.mjk-id-card .mjk-live-card{
+  font-family:'Noto Sans Devanagari','Noto Sans','Nirmala UI',system-ui,sans-serif!important;
+  text-rendering:geometricPrecision;
+  -webkit-font-smoothing:antialiased;
+}
+.mjk-id-card .mjk-live-card__school-copy strong{font-size:calc(var(--live-school-font,1em) * 1.02);line-height:1.32;overflow-wrap:anywhere}
+.mjk-id-card .mjk-live-card__school-copy small{font-size:10px;line-height:1.35}
+.mjk-id-card .mjk-live-card__band{font-size:11px;line-height:1.4;letter-spacing:.01em}
+.mjk-id-card .mjk-live-card__student{font-size:calc(16px * var(--live-detail-scale,1));line-height:1.45;overflow-wrap:anywhere}
+.mjk-id-card .mjk-live-card__class{font-size:calc(11px * var(--live-detail-scale,1));line-height:1.5}
+.mjk-id-card .mjk-live-card__details{font-size:calc(10px * var(--live-detail-scale,1));line-height:1.55;gap:6px}
+.mjk-id-card .mjk-live-card__details>div{grid-template-columns:minmax(78px,.82fr) minmax(0,1.18fr);gap:6px}
+.mjk-id-card .mjk-live-card__details span{font-weight:600}
+.mjk-id-card .mjk-live-card__details b{font-weight:650;overflow-wrap:anywhere;word-break:normal}
+.mjk-id-card .mjk-live-card__footer{font-size:9px;line-height:1.45}
+.mjk-id-card .mjk-student-preview-fit .mjk-live-card{max-width:none}
+.mjk-id-card .mjk-student-entry-layout button:focus-visible,
+.mjk-id-card .mjk-student-entry-layout input:focus-visible,
+.mjk-id-card .mjk-student-entry-layout textarea:focus-visible,
+.mjk-id-card .mjk-student-entry-layout label:focus-within{outline-offset:2px}
+@media(max-width:640px){
+ .mjk-id-card .mjk-live-card__school-copy small{font-size:9px}
+ .mjk-id-card .mjk-live-card__details{font-size:calc(9px * var(--live-detail-scale,1));gap:5px}
+ .mjk-id-card .mjk-live-card__details>div{grid-template-columns:minmax(70px,.8fr) minmax(0,1.2fr);gap:5px}
+ .mjk-id-card .mjk-student-preview-stage{width:100%}
+}

@@ -46,6 +46,9 @@ check(moduleSource.includes('function initIdCardModule') && moduleSource.include
 check(html.includes('window.mjkIdCardBackend') && html.includes('onSnapshot'), 'Authenticated Firebase bridge must expose live Firestore operations');
 check(moduleSource.includes('initializeBackend()') && moduleSource.includes('listenStudents'), 'ID Card module must subscribe to live Firestore records');
 check(moduleSource.includes('void initializeBackend();'), 'ID Card module mount must actually start authenticated Firestore initialization');
+check(moduleSource.includes('data-action="back-to-records"') && moduleSource.includes('action === "back-to-records"'), 'Every ID Card subpage must provide an in-module return to Student Records');
+check(moduleSource.includes('mjkIdCardInternal') && moduleSource.includes('openTab("records", { scroll: false, history: false })'), 'Browser back from an ID Card subpage must return to ID Card records before leaving the module');
+check(html.includes("localStorage.removeItem('mjkLastAppPage')}catch(_){}await signInWithEmailAndPassword"), 'Fresh login must land on dashboard while valid-session refresh restores the saved page');
 check(html.includes("onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId))") && html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes("getDocs(collection(db,'schoolIdCards'))"), 'Live records must be school-filtered and legacy recovery must use an explicit read-only audit');
 check(html.includes('uniqueSelectedName=!!selected&&matchingSchools.length===1') && html.includes('registeredIds.has(sid)'), 'Recovery audit must distinguish unique school-name matches and registered school IDs');
 check(html.includes('async listHistory(schoolId,schoolName)'), 'ID Card history must load existing Firestore audit events');

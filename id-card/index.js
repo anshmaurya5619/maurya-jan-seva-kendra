@@ -126,7 +126,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     } catch(error) {
       recordIdCardDiagnostic("Connection test failed: Auth/profile/Firestore read",error,{
         bridgeAvailable:!!bridge,readyMethodAvailable:typeof bridge?.ready==="function",
-        firebaseAuthUserAvailable:!!window.firebase?.auth?.currentUser
       });
       if(status)status.textContent="असफल: "+safeDiagnosticText(error?.message||error,500);
       renderIdCardDiagnostics();

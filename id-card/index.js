@@ -37,9 +37,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (Array.isArray(saved)) idCardDiagnostics = saved.slice(-ID_CARD_DIAGNOSTICS_LIMIT);
   } catch (_) { idCardDiagnostics = []; }
   function safeDiagnosticText(value, limit = 1200) {
-    return String(value ?? "").replace(/(?:Bearer\\s+)[A-Za-z0-9._~-]+/gi, "Bearer [छिपाया]")
+    return String(value ?? "").replace(/(?:Bearer\s+)[A-Za-z0-9._~-]+/gi, "Bearer [छिपाया]")
       .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[ईमेल छिपाया]")
-      .replace(/(?:\\+?91[-\\s]?)?[6-9]\\d{9}/g, "[मोबाइल छिपाया]")
+      .replace(/(?:\\+?91[-\s]?)?[6-9]\d{9}/g, "[मोबाइल छिपाया]")
       .slice(0, limit);
   }
   function recordIdCardDiagnostic(stage, error = null, details = {}) {
@@ -70,6 +70,20 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const count = root.querySelector("[data-diagnostics-count]");
     const errors = idCardDiagnostics.filter(item => item.level === "error" || item.level === "warning").length;
     if (count) count.textContent = String(errors);
+    const liveValues = {
+      bridge: !!window.mjkIdCardBackend ? "Available" : "Not available",
+      api: !!backendApi ? "Available" : "Not available",
+      connected: backendConnected ? "Yes" : "No",
+      school: backendSchool?.name || "कोई स्कूल चयनित नहीं",
+      schools: String(availableSchools.length),
+      students: String(records.length),
+      errors: String(errors),
+      events: String(idCardDiagnostics.length)
+    };
+    Object.entries(liveValues).forEach(([key,value]) => {
+      const cell=root.querySelector("[data-diag-"+key+"]");
+      if(cell)cell.textContent=value;
+    });
     if (!host) return;
     if (!idCardDiagnostics.length) {
       host.innerHTML = '<div class="mjk-id-card__empty-state"><strong>अभी कोई समस्या रिकॉर्ड नहीं हुई</strong><p>Live जाँच चालू है। कोई त्रुटि या महत्वपूर्ण कार्रवाई होने पर उसका रिकॉर्ड यहाँ दिखेगा।</p></div>';
@@ -1480,6 +1494,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   window.addEventListener("error", idCardErrorListener);
   window.addEventListener("unhandledrejection", event => {
     const reason = event.reason;
+    const stack = String(reason?.stack || "");
+    if (!stack.includes("/id-card/") && !stack.includes("mjkIdCardBackend")) return;
     recordIdCardDiagnostic("Unhandled ID Card promise rejection", reason instanceof Error ? reason : new Error(String(reason || "Unknown rejection")));
   });
   const idCardLiveClickListener = event => {

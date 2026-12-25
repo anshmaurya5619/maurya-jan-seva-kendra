@@ -901,10 +901,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function csvCell(value) { return '"' + String(value ?? "").replace(/"/g, '""') + '"'; }
   function exportStudentCsv() {
-    if (!backendApi) return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।");
-    if (!backendSchoolId) return showToast("पहले ऊपर से स्कूल चुनें; फिर CSV Export करें।");
-    if (!backendConnected) return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।");
-    if (!records.length) return showToast("एक्सपोर्ट के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
+    recordIdCardDiagnostic("CSV export requested",null,{schoolSelected:!!backendSchoolId,backendConnected,recordCount:records.length});
+    if (!backendApi) { recordIdCardDiagnostic("CSV export blocked: backend unavailable"); return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।"); }
+    if (!backendSchoolId) { recordIdCardDiagnostic("CSV export blocked: no school selected"); return showToast("पहले ऊपर से स्कूल चुनें; फिर CSV Export करें।"); }
+    if (!backendConnected) { recordIdCardDiagnostic("CSV export blocked: student listener not ready"); return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।"); }
+    if (!records.length) { recordIdCardDiagnostic("CSV export blocked: no student records"); return showToast("एक्सपोर्ट के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।"); }
     const headers = ["विद्यार्थी का नाम","Student ID","कक्षा","Section","Roll Number","पिता का नाम","माता का नाम","जन्मतिथि","मोबाइल","पता","स्कूल","शैक्षणिक सत्र"];
     const rows = records.map(r => [r.name,r.studentId,r.cls.split(/[- ]/)[0]||"",r.cls.match(/[- ]([^- ]+)$/)?.[1]||"",r.roll,r.father,r.mother,r.dob,r.phone,r.address,settings.schoolName,settings.session]);
     const csv = "\uFEFF" + [headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
@@ -912,10 +913,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const status=$("[data-backup-status]"); if(status)status.textContent=records.length+" विद्यार्थी CSV में एक्सपोर्ट हुए।";
   }
   function exportStudentJson() {
-    if (!backendApi) return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।");
-    if (!backendSchoolId) return showToast("पहले ऊपर से स्कूल चुनें; फिर JSON Backup बनाएँ।");
-    if (!backendConnected) return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।");
-    if (!records.length) return showToast("बैकअप के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
+    recordIdCardDiagnostic("JSON backup requested",null,{schoolSelected:!!backendSchoolId,backendConnected,recordCount:records.length});
+    if (!backendApi) { recordIdCardDiagnostic("JSON backup blocked: backend unavailable"); return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।"); }
+    if (!backendSchoolId) { recordIdCardDiagnostic("JSON backup blocked: no school selected"); return showToast("पहले ऊपर से स्कूल चुनें; फिर JSON Backup बनाएँ।"); }
+    if (!backendConnected) { recordIdCardDiagnostic("JSON backup blocked: student listener not ready"); return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।"); }
+    if (!records.length) { recordIdCardDiagnostic("JSON backup blocked: no student records"); return showToast("बैकअप के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।"); }
     const backup={format:"MJK-ID-CARD-BACKUP",version:1,exportedAt:new Date().toISOString(),school:backendSchool,settings,students:records};
     downloadTextFile("ID-Card-Backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(backup,null,2),"application/json");
     const status=$("[data-backup-status]"); if(status)status.textContent=records.length+" विद्यार्थी JSON बैकअप में सुरक्षित किए गए।";
@@ -952,13 +954,15 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     // must not be misreported as a database outage.
     if(!backendApi||!backendSchoolId){if(count)count.textContent="0";status.textContent="पहले ऊपर से स्कूल चुनें; फिर इतिहास देखें।";host.textContent="स्कूल चुनने के बाद इतिहास उपलब्ध होगा।";return;}
     status.textContent="स्कूल का इतिहास लोड हो रहा है…";host.textContent="कृपया प्रतीक्षा करें…";
+    recordIdCardDiagnostic("History load requested",null,{schoolSelected:!!backendSchoolId,backendConnected});
     try {
       const events=await backendApi.listHistory(backendSchoolId);
+      recordIdCardDiagnostic("History loaded",null,{schoolSelected:true,recordCount:events.length,backendConnected});
       if(count)count.textContent=String(events.length);
       if(!events.length){host.innerHTML='<div class="mjk-id-card__empty-state"><strong>अभी कोई इतिहास उपलब्ध नहीं है</strong><p>नए रिकॉर्ड बनाने या बदलने पर इतिहास यहाँ दिखेगा।</p></div>';status.textContent="0 इतिहास रिकॉर्ड";return;}
       host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>दिनांक / समय</th><th>विद्यार्थी</th><th>कक्षा / रोल</th><th>कार्रवाई</th><th>किसने किया</th><th>विवरण</th><th>कार्रवाई</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+escapeHtml(e.atLabel||"समय उपलब्ध नहीं")+'</td><td>'+escapeHtml(e.studentName||"—")+'</td><td>'+escapeHtml([e.className,e.rollNumber].filter(Boolean).join(" · ")||"—")+'</td><td>'+escapeHtml(({created:"नया रिकॉर्ड",updated:"अपडेट",deleted:"हटाया",restored:"Restore"}[e.action]||e.action||"—"))+'</td><td>'+escapeHtml(e.byName||"—")+'</td><td>'+escapeHtml(e.details||"—")+'</td><td>'+(e.deleted&&e.action==="deleted"?'<button type="button" class="mjk-studio-btn" data-action="restore-student" data-id="'+escapeHtml(e.cardId)+'">↶ Restore</button>':"—")+'</td></tr>').join("")+'</tbody></table></div>';
       status.textContent=events.length+" इतिहास रिकॉर्ड मिले।";
-    } catch(error) { if(count)count.textContent="!";console.error("ID Card history load failed",error);status.textContent=idCardUserMessage(error,"history");host.textContent="कृपया दोबारा Refresh करें।"; }
+    } catch(error) { recordIdCardDiagnostic("History load failed",error,{schoolSelected:!!backendSchoolId,backendConnected});if(count)count.textContent="!";console.error("ID Card history load failed",error);status.textContent=idCardUserMessage(error,"history");host.textContent="कृपया दोबारा Refresh करें।"; }
   }
   function resetSettings(resetFonts = false) {
     const defaults = {

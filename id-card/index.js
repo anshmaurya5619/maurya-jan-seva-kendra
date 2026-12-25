@@ -885,7 +885,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       settings[key] = button.dataset.fontPreset ? Number(amount) : Math.max(70, Math.min(140, settings[key] + Number(amount))); queueSettingsSave();
       renderLiveCard(); renderStudioCards(); queueSettingsSave(); return;
     }
-    if (action === "back-to-records") { openTab("records"); return; }\n    if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
+    if (action === "back-to-records") { openTab("records"); return; }
+    if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
     if (action === "close-menu") { root.classList.remove("is-menu-open"); return; }
     if (action === "add-student") openStudentForm();
     else if (action === "edit-student") {

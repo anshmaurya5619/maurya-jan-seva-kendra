@@ -16,6 +16,8 @@ function check(condition, message) { assert.ok(condition, message); }
 
 // Host application and preserved non-ID-card functionality.
 check(html.includes('id="appShell"') && html.includes('id="page-dashboard"'), 'Authenticated dashboard must remain present');
+check(!html.includes('आपका 12 घंटे का Login Session समाप्त हो गया है'), 'Expired-session login page must not show a redundant expiry notice');
+check(html.includes("localStorage.removeItem('mjkLastAppPage')}catch(_){}await signInWithEmailAndPassword"), 'A fresh login must start at the dashboard instead of restoring an old deep link');
 check(html.includes('id="page-billing"') && /function showPage\(page(?:,[^)]*)?\)/.test(html), 'Existing billing and page navigation must remain present');
 check(html.includes('id="cscKendraNav"') && html.includes("doc(db,'cscKendraLinks'"), 'Existing CSC Kendra manager must remain present');
 check(html.includes('function dateInputValue()') && html.includes('function storedDateKey(value)'), 'Existing India-local bill date handling must remain present');

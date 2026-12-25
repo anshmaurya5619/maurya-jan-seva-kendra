@@ -1050,7 +1050,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   renderRecords();
   renderLiveCard();
   renderStudioCards();
-  openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "studio", { scroll: false });
+  openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "records", { scroll: false });
   if (root.querySelector("[data-id-tab].is-active")?.dataset.idTab !== "records" && !internalBackArmed) {
     window.history.pushState({ ...(window.history.state || {}), mjkIdCardInternal: true }, "", window.location.href);
     internalBackArmed = true;

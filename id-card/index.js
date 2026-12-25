@@ -28,7 +28,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   let records = [];
   let backendApi = null, backendSchool = null, backendSchoolId = "", availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false;
   let settings = {
-    labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
+    labelLanguage: "hi", template: "classic", orientation: "portrait", qrMode: "both",
     schoolName: "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
     schoolAddress: "",
     schoolPhone: "", session: "2026-27",
@@ -60,8 +60,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
           <div class="mjk-id-card__side-heading"><span>कार्य मेनू</span><span class="mjk-id-card__live-dot"></span></div>
           <nav class="mjk-id-card__nav">
             <button type="button" class="mjk-id-card__nav-btn is-active" data-id-tab="records"><span>♙</span><span>विद्यार्थी रिकॉर्ड</span><b data-count-records>0</b></button>
-            <button type="button" class="mjk-id-card__nav-btn" data-id-tab="studio"><span>▣</span><span>ID Card व A4 (10 कार्ड) प्रिंट</span></button>
-            <button type="button" class="mjk-id-card__nav-btn" data-id-tab="history"><span>◷</span><span>स्कूल कार्ड इतिहास</span><b>0</b></button>
+            <button type="button" class="mjk-id-card__nav-btn" data-id-tab="studio"><span>▣</span><span>ID Card व A4 (10 कार्ड) प्रिंट</span><b data-count-studio>0</b></button>
+            <button type="button" class="mjk-id-card__nav-btn" data-id-tab="history"><span>◷</span><span>स्कूल कार्ड इतिहास</span><b data-count-history>0</b></button>
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="backup"><span>▤</span><span>Excel एक्सपोर्ट व बैकअप</span></button>
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="settings"><span>⚙</span><span>डिज़ाइन, Logo व Sign</span></button>
           </nav>
@@ -268,6 +268,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(!school){backendConnected=false;backendSchool=null;backendSchoolId="";setBackendStatus("काम शुरू करने के लिए सही स्कूल चुनें।");return;}
     if(stopStudentListener)stopStudentListener();
     backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;
+    const historyCount=$("[data-count-history]");if(historyCount)historyCount.textContent="…";
     applySchoolSettings(backendSchool);const crumb=$(".mjk-id-card__breadcrumb span:first-child");if(crumb)crumb.textContent=school.name||"स्कूल चुनें";syncIdCardPreferenceControls();renderRecords();renderLiveCard();renderStudioCards();
     const selector=$("[data-school-select]");if(selector)selector.value=school.id;
     setBackendStatus("“"+school.name+"” के रिकॉर्ड लोड हो रहे हैं…");
@@ -661,20 +662,22 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     showToast("Recovery जाँच रिपोर्ट डाउनलोड हो गई।");
   }
   async function loadHistory() {
-    const host=$("[data-history-list]"),status=$("[data-history-status]");
+    const host=$("[data-history-list]"),status=$("[data-history-status]"),count=$("[data-count-history]");
     if(!host||!status)return;
-    if(!backendConnected||!backendApi||!backendSchoolId){status.textContent="डेटाबेस कनेक्ट नहीं है। इतिहास उपलब्ध नहीं है।";host.textContent="इतिहास लोड नहीं हो सका।";return;}
+    if(count)count.textContent="…";
+    if(!backendConnected||!backendApi||!backendSchoolId){if(count)count.textContent="0";status.textContent="डेटाबेस कनेक्ट नहीं है। इतिहास उपलब्ध नहीं है।";host.textContent="इतिहास लोड नहीं हो सका।";return;}
     status.textContent="स्कूल का इतिहास लोड हो रहा है…";host.textContent="कृपया प्रतीक्षा करें…";
     try {
       const events=await backendApi.listHistory(backendSchoolId,backendSchool?.name||settings.schoolName);
+      if(count)count.textContent=String(events.length);
       if(!events.length){host.innerHTML='<div class="mjk-id-card__empty-state"><strong>अभी कोई इतिहास उपलब्ध नहीं है</strong><p>नए रिकॉर्ड बनाने या बदलने पर इतिहास यहाँ दिखेगा।</p></div>';status.textContent="0 इतिहास रिकॉर्ड";return;}
       host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>दिनांक / समय</th><th>विद्यार्थी</th><th>कक्षा / रोल</th><th>कार्रवाई</th><th>किसने किया</th><th>विवरण</th><th>कार्रवाई</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+escapeHtml(e.atLabel||"समय उपलब्ध नहीं")+'</td><td>'+escapeHtml(e.studentName||"—")+'</td><td>'+escapeHtml([e.className,e.rollNumber].filter(Boolean).join(" · ")||"—")+'</td><td>'+escapeHtml(({created:"नया रिकॉर्ड",updated:"अपडेट",deleted:"हटाया",restored:"Restore"}[e.action]||e.action||"—"))+'</td><td>'+escapeHtml(e.byName||"—")+'</td><td>'+escapeHtml(e.details||"—")+'</td><td>'+(e.deleted&&e.action==="deleted"?'<button type="button" class="mjk-studio-btn" data-action="restore-student" data-id="'+escapeHtml(e.cardId)+'">↶ Restore</button>':"—")+'</td></tr>').join("")+'</tbody></table></div>';
       status.textContent=events.length+" इतिहास रिकॉर्ड मिले।";
-    } catch(error) { console.error("ID Card history load failed",error);status.textContent="इतिहास लोड नहीं हुआ: "+(error.message||"अनुमति जाँचें।");host.textContent="कृपया दोबारा Refresh करें।"; }
+    } catch(error) { if(count)count.textContent="!";console.error("ID Card history load failed",error);status.textContent="इतिहास लोड नहीं हुआ: "+(error.message||"अनुमति जाँचें।");host.textContent="कृपया दोबारा Refresh करें।"; }
   }
   function resetSettings(resetFonts = false) {
     const defaults = {
-      labelLanguage: "auto", template: "classic", orientation: "portrait", qrMode: "both",
+      labelLanguage: "hi", template: "classic", orientation: "portrait", qrMode: "both",
       // Reset the visual design, never replace the identity/assets of the selected school.
       schoolName: settings.schoolName || backendSchool?.name || "आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल",
       schoolAddress: settings.schoolAddress || backendSchool?.schoolAddress || "",
@@ -725,6 +728,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const classes = new Set(records.map(record => record.cls).filter(Boolean));
     const photos = records.filter(record => record.photo).length;
     $("[data-count-records]").textContent = String(records.length);
+    $("[data-count-studio]").textContent = String(records.length);
     $("[data-count-pdf]").textContent = String(records.length);
     $("[data-stat-total]").textContent = String(records.length);
     $("[data-stat-classes]").textContent = String(classes.size);
@@ -1002,6 +1006,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     $$("[data-id-lang]").forEach(item => {
       const active = item.dataset.idLang === settings.labelLanguage;
       item.classList.toggle("is-selected", active);
+      item.classList.toggle("mjk-id-card__preference-active", active);
       item.setAttribute("aria-pressed", String(active));
     });
     $$('[data-settings-key="orientation"]').forEach(item => item.classList.toggle("is-selected", item.dataset.settingsValue === settings.orientation));

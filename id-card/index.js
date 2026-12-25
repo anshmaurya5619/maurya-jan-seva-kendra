@@ -633,48 +633,92 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     card.classList.toggle("is-extra-bold", settings.extraBold);
     card.classList.toggle("is-multicolor", settings.multiColor);
     card.classList.toggle("has-crop-marks", settings.cropMarks);
+
     const school = q(".mjk-live-card__school-copy strong");
-    if (school) school.textContent = settings.schoolName || "स्कूल का नाम";
+    if (school) school.textContent = settings.schoolName || "";
     const session = q(".mjk-live-card__school-copy small");
-    if (session) session.textContent = "शैक्षणिक सत्र : " + (settings.session || "—");
+    if (session) session.textContent = settings.session ? "शैक्षणिक सत्र : " + settings.session : "";
+
     const photo = q(".mjk-live-card__photo");
-    if (photo) photo.innerHTML = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : "फोटो";
-    const setText = (selector, value) => { const el = q(selector); if (el) el.textContent = value; };
-    setText(".mjk-live-card__student", record.name);
-    setText(".mjk-live-card__class", "कक्षा : " + record.cls + " · रोल नं. : " + record.roll);
-    const detailValues = [record.father || "—", formatDate(record.dob), record.phone || "—", record.address || "—"];
-    [".mjk-live-card__details>div:nth-child(1) b",".mjk-live-card__details>div:nth-child(2) b",".mjk-live-card__details>div:nth-child(3) b",".mjk-live-card__details>div:nth-child(4) b"].forEach((selector,index)=>setText(selector,detailValues[index]));
-    const labels = settings.labelLanguage === "en" || (settings.labelLanguage === "auto" && window.mjkLang === "en") ? ["Father Name:","Date of Birth:","Mobile:","Address:"] : ["पिता का नाम:","जन्मतिथि:","मोबाइल:","पता:"];
-    [".mjk-live-card__details>div:nth-child(1) span",".mjk-live-card__details>div:nth-child(2) span",".mjk-live-card__details>div:nth-child(3) span",".mjk-live-card__details>div:nth-child(4) span"].forEach((selector,index)=>setText(selector,labels[index]));
+    if (photo) {
+      photo.hidden = !record.photo;
+      photo.innerHTML = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : "";
+    }
+    const student = q(".mjk-live-card__student");
+    if (student) student.hidden = !String(record.name || "").trim();
+    const classParts = [];
+    if (String(record.cls || "").trim()) classParts.push("कक्षा : " + String(record.cls).trim());
+    if (String(record.roll || "").trim()) classParts.push("रोल नं. : " + String(record.roll).trim());
+    const classLine = q(".mjk-live-card__class");
+    if (classLine) {
+      classLine.textContent = classParts.join(" · ");
+      classLine.hidden = classParts.length === 0;
+    }
+
+    // buildLiveCardMarkup creates only the rows whose fields contain values.
+    // Do not rewrite nth-child rows here: doing so mismatched labels and values
+    // whenever optional fields (especially mother name) were absent.
+    const details = q(".mjk-live-card__details");
+    if (details) {
+      const rows = [...details.children];
+      rows.forEach(row => {
+        const value = row.querySelector("b");
+        row.hidden = !String(value?.textContent || "").trim();
+      });
+      details.dataset.detailCount = String(rows.filter(row => !row.hidden).length);
+      details.hidden = rows.every(row => row.hidden);
+    }
+
     const logo = q(".mjk-live-card__logo");
     if (logo) logo.innerHTML = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="School logo">' : "MJ";
     const sign = q(".mjk-live-card__sign img");
     if (sign) { sign.hidden = !settings.signImage; sign.src = settings.signImage || ""; }
-    let stamp=q(".mjk-live-card__stamp");
-    if(settings.stampImage){if(!stamp){stamp=document.createElement("img");stamp.className="mjk-live-card__stamp";stamp.alt="School seal";q(".mjk-live-card__codes")?.prepend(stamp);}stamp.src=settings.stampImage;stamp.hidden=false;}else if(stamp)stamp.remove();
+    let stamp = q(".mjk-live-card__stamp");
+    if (settings.stampImage) {
+      if (!stamp) {
+        stamp = document.createElement("img");
+        stamp.className = "mjk-live-card__stamp";
+        stamp.alt = "School seal";
+        q(".mjk-live-card__codes")?.prepend(stamp);
+      }
+      stamp.src = settings.stampImage;
+      stamp.hidden = false;
+    } else if (stamp) stamp.remove();
     const signName = q(".mjk-live-card__sign span");
     if (signName) signName.hidden = Boolean(settings.signImage);
-    setText(".mjk-live-card__sign small",settings.signLabel || "");
+    const signLabel = q(".mjk-live-card__sign small");
+    if (signLabel) signLabel.textContent = settings.signLabel || "";
     const footer = q(".mjk-live-card__footer");
-    if (footer) { const parts=footer.querySelectorAll("span"); if(parts[0])parts[0].textContent=settings.schoolPhone||""; if(parts[1])parts[1].textContent=settings.schoolAddress||""; }
+    if (footer) {
+      const parts = footer.querySelectorAll("span");
+      if (parts[0]) parts[0].textContent = settings.schoolPhone || "";
+      if (parts[1]) parts[1].textContent = settings.schoolAddress || "";
+      footer.hidden = !settings.schoolPhone && !settings.schoolAddress;
+    }
     card.style.backgroundImage = settings.designImage ? 'linear-gradient(#ffffffd9,#ffffffd9),url("' + settings.designImage + '")' : "";
-    const qr=q(".mjk-live-card__qr"), barcode=q(".mjk-live-card__barcode");
-    if(qr) qr.hidden=settings.qrMode==="barcode"||settings.qrMode==="none";
-    if(barcode) barcode.hidden=settings.qrMode==="qr"||settings.qrMode==="none";
-    const codes=q(".mjk-live-card__codes");
-    if(codes) codes.classList.toggle("is-no-code",settings.qrMode==="none");
-    if(qr){
+
+    const qr = q(".mjk-live-card__qr"), barcode = q(".mjk-live-card__barcode");
+    if (qr) qr.hidden = settings.qrMode === "barcode" || settings.qrMode === "none";
+    if (barcode) barcode.hidden = settings.qrMode === "qr" || settings.qrMode === "none";
+    const codes = q(".mjk-live-card__codes");
+    if (codes) {
+      codes.classList.toggle("is-no-code", settings.qrMode === "none");
+      codes.hidden = settings.qrMode === "none" && !settings.stampImage && !settings.signImage && !settings.principalName;
+    }
+    if (qr) {
       qr.classList.remove("has-generated-code");
-      qr.innerHTML="<i></i>";
-      if(!qr.hidden && typeof window.QRCode==="function"){
-        new window.QRCode(qr,{text:qr.dataset.codeValue||("MJK-ID|"+record.id),width:128,height:128,colorDark:"#111827",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.M});
+      qr.innerHTML = "<i></i>";
+      if (!qr.hidden && typeof window.QRCode === "function") {
+        new window.QRCode(qr, {text: qr.dataset.codeValue || ("MJK-ID|" + record.id), width:128, height:128, colorDark:"#111827", colorLight:"#ffffff", correctLevel:window.QRCode.CorrectLevel.M});
         qr.classList.add("has-generated-code");
       }
     }
-    const barcodeSvg=q("[data-id-barcode]");
-    if(barcode && barcodeSvg && !barcode.hidden && typeof window.JsBarcode==="function"){
-      try{window.JsBarcode(barcodeSvg,String(barcode.dataset.codeValue||record.roll||record.id),{format:"CODE128",displayValue:false,margin:0,height:34,width:1.4});barcode.classList.add("has-generated-code");}
-      catch(error){console.warn("Barcode generation failed",error);}
+    const barcodeSvg = q("[data-id-barcode]");
+    if (barcode && barcodeSvg && !barcode.hidden && typeof window.JsBarcode === "function") {
+      try {
+        window.JsBarcode(barcodeSvg, String(barcode.dataset.codeValue || record.roll || record.id), {format:"CODE128",displayValue:false,margin:0,height:34,width:1.4});
+        barcode.classList.add("has-generated-code");
+      } catch (error) { console.warn("Barcode generation failed", error); }
     }
   }
   function filteredStudioRecords() {

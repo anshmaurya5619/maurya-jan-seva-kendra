@@ -600,3 +600,11 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
 .mjk-live-card__codes{align-items:center}
 .mjk-id-card__top-actions [data-school-select]{max-width:min(210px,38vw);min-width:120px}
 @media(max-width:680px){.mjk-id-card__top-actions [data-school-select]{max-width:46vw;min-width:105px}}
+
+
+/* Clearer ID Card navigation and a persistent Dashboard exit control */
+.mjk-id-card__dashboard-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 14px;border:1px solid #203f86;border-radius:9px;background:#203f86;color:#fff;font-size:13px;font-weight:750;white-space:nowrap;box-shadow:0 2px 6px rgba(32,63,134,.16)}
+.mjk-id-card__dashboard-btn:hover{background:#172f68}
+.mjk-id-card__nav-btn{min-height:46px;padding:13px 12px;font-size:13px;border-width:1px}
+.mjk-id-card__nav-btn.is-active{border-color:#142f70;box-shadow:inset 4px 0 0 #f4bd4e,0 2px 8px rgba(32,63,134,.12);font-weight:800}
+@media(max-width:680px){.mjk-id-card__dashboard-btn{min-height:36px;padding:7px 11px;font-size:12px}.mjk-id-card__topbar{grid-template-columns:32px auto minmax(0,1fr);}.mjk-id-card__dashboard-btn{grid-column:2;justify-self:start}.mjk-id-card__topbar>.mjk-id-card__breadcrumb{grid-column:1/-1;grid-row:2}.mjk-id-card__top-actions{grid-column:1/-1;grid-row:3}.mjk-id-card__nav-btn{min-height:50px;padding:13px 12px;font-size:12px;line-height:1.35}}

@@ -106,3 +106,7 @@ check(moduleSource.includes('new window.QRCode(qr') && moduleSource.includes('fu
 check(html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes('getDocs(collection(db,\'schoolIdCards\'))'), 'Recovery audit must read actual Firestore student records');
 
 console.log('PASS: ID Card workspace, isolation, responsive routing, legacy recovery, history restore, and preserved host checks');
+
+check(moduleSource.includes('data-count-studio>0</b>') && moduleSource.includes('data-count-history>0</b>') && moduleSource.includes('$("[data-count-studio]").textContent = String(records.length);'), 'ID Card menu must display live record/card counts and a database-loaded history count');
+check(moduleSource.includes('labelLanguage: "hi"') && moduleSource.includes('mjk-id-card__preference-active') && moduleSource.includes('aria-pressed", String(active)'), 'Hindi or English must always have an explicit selected state and update accessible pressed state');
+check(moduleCss.includes('.mjk-id-card .mjk-id-card__top-actions [data-id-lang].is-selected') && moduleCss.includes('background:#203f86!important;') && moduleCss.includes('color:#fff!important;'), 'Selected language and orientation controls must remain visibly highlighted');

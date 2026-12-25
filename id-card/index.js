@@ -519,7 +519,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       $("[data-live-phone]").textContent = record.phone || "—";
       $("[data-live-address]").textContent = record.address || "—";
       const photo = $("[data-live-photo]");
-      photo.innerHTML = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : escapeHtml(initials(record.name));
+      photo.innerHTML = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : "फोटो";
       $("[data-live-barcode] small").textContent = record.roll + " · " + record.cls;
     } else {
       $("[data-live-name]").textContent = "विद्यार्थी का नाम";
@@ -528,7 +528,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       $("[data-live-phone]").textContent = "—"; $("[data-live-address]").textContent = "—";
     }
     const logo = $("[data-live-logo]");
-    logo.innerHTML = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="School logo">' : "MJ";
+    logo.innerHTML = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="School logo">' : "LOGO";
     const sign = $("[data-live-sign]");
     sign.hidden = !settings.signImage;
     sign.src = settings.signImage || "";
@@ -594,8 +594,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       ";--live-detail-text:" + settings.detailText + ";--live-father-text:" + settings.fatherText +
       (settings.designImage ? ';background-image:linear-gradient(#ffffffd9,#ffffffd9),url("' + settings.designImage + '")' : "");
     const cardClasses = ["mjk-live-card",settings.extraBold?"is-extra-bold":"",settings.multiColor?"is-multicolor":"",settings.cropMarks?"has-crop-marks":""].filter(Boolean).join(" ");
-    const photoHtml = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : (record.name && record.name !== "विद्यार्थी का नाम" ? escapeHtml(initials(record.name)) : "फोटो");
-    const logoHtml = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="School logo">' : "MJ";
+    const photoHtml = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : "फोटो";
+    const logoHtml = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="School logo">' : "LOGO";
     const signHtml = settings.signImage ? '<img alt="Principal sign" src="' + escapeHtml(settings.signImage) + '">' : '<span>' + escapeHtml(settings.principalName || "") + '</span>';
     const stampHtml=settings.stampImage?'<img class="mjk-live-card__stamp" alt="School seal" src="'+escapeHtml(settings.stampImage)+'">':"";
     const qrHidden = settings.qrMode === "barcode" || settings.qrMode === "none" ? " hidden" : "";
@@ -632,7 +632,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const session = q(".mjk-live-card__school-copy small");
     if (session) session.textContent = "शैक्षणिक सत्र : " + (settings.session || "—");
     const photo = q(".mjk-live-card__photo");
-    if (photo) photo.innerHTML = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : escapeHtml(initials(record.name));
+    if (photo) photo.innerHTML = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : "फोटो";
     const setText = (selector, value) => { const el = q(selector); if (el) el.textContent = value; };
     setText(".mjk-live-card__student", record.name);
     setText(".mjk-live-card__class", "कक्षा : " + record.cls + " · रोल नं. : " + record.roll);

@@ -87,10 +87,10 @@ try {
 
 check(html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes("format:'MJK-ID-CARD-RECOVERY-AUDIT'") && moduleSource.includes('कोई डेटा अपने-आप नए स्कूल में नहीं जोड़ा जाएगा'), 'Legacy recovery must be an explicit read-only audit before any record migration');
 check(html.includes('uniqueSelectedName=!!selected&&matchingSchools.length===1') && html.includes('registeredIds.has(sid)'), 'Recovery audit must not auto-assign records across registered schools');
-check(html.includes('async listHistory(schoolId,schoolName)') && html.includes('uniqueName='), 'History must include legacy school records without cross-school mixing');
+check(html.includes('async listHistory(schoolId)') && html.includes("where('schoolId','==',schoolId)") && !html.includes("where('schoolName','==',String(schoolName"), 'History must include only the selected school records');
 check(moduleSource.includes('applyIdCardPreference("labelLanguage", button.dataset.idLang)') && moduleSource.includes('function applyIdCardPreference(key, value)') && moduleSource.includes('renderLiveCard();\n    renderStudioCards();'), 'Language changes must refresh the live preview and all Studio cards');
-check(html.includes('async restoreStudent(id)') && html.includes("action:'restored'"), 'Deleted student cards must be restorable with an audit event');
-check(moduleSource.includes('data-action="restore-student"') && moduleSource.includes('backendApi.restoreStudent(id)'), 'History screen must expose and execute restore for deleted cards');
+check(html.includes('async restoreStudent(id,schoolId)') && html.includes("action:'restored'"), 'Deleted student cards must be restorable only within their selected school with an audit event');
+check(moduleSource.includes('data-action="restore-student"') && moduleSource.includes('backendApi.restoreStudent(id,backendSchoolId)'), 'History screen must expose and execute school-scoped restore for deleted cards');
 
 check(moduleSource.includes('पहले ऊपर से स्कूल चुनें; फिर CSV Export करें।') && moduleSource.includes('पहले ऊपर से स्कूल चुनें; फिर JSON Backup बनाएँ।'), 'Backup actions must distinguish missing school selection from a database outage');
 check(moduleSource.includes('schoolName: settings.schoolName || backendSchool?.name') && moduleSource.includes('stampImage: settings.stampImage || ""'), 'Resetting visual settings must preserve selected school identity and official assets');

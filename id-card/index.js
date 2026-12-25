@@ -695,6 +695,26 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     catch(error){console.error("ID Card PNG export failed",error);showToast("PNG नहीं बन पाया। दोबारा कोशिश करें।");}
   }
 
+  async function shareStudentCard(id) {
+    const record=records.find(item=>item.id===id);if(!record)return;
+    const shareText=[record.name,"कक्षा: "+record.cls,"रोल नंबर: "+record.roll,record.father?"पिता: "+record.father:"",record.phone?"मोबाइल: "+record.phone:"","विद्यालय: "+(backendSchool?.name||settings.schoolName)].filter(Boolean).join(" | ");
+    if(typeof window.html2canvas==="function" && navigator.share && typeof File==="function"){
+      let holder=null;
+      try{
+        holder=document.createElement("div");holder.style.cssText="position:fixed;left:-12000px;top:0;width:420px;background:#fff;padding:12px";
+        holder.innerHTML=buildLiveCardMarkup(record);document.body.appendChild(holder);
+        const card=holder.querySelector("[data-studio-card]");if(card)applyStudioCardSettings(card,record);
+        const canvas=await window.html2canvas(card,{scale:2,backgroundColor:"#ffffff",useCORS:true});
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+        if(blob){const file=new File([blob],"ID-Card-"+String(record.roll||id)+".png",{type:"image/png"});if(navigator.canShare?.({files:[file]})){await navigator.share({title:"विद्यार्थी ID Card",text:shareText,files:[file]});return;}}
+      }catch(error){if(error.name==="AbortError")return;console.warn("ID Card share image failed",error);}
+      finally{holder?.remove();}
+    }
+    if(navigator.share){try{await navigator.share({title:"विद्यार्थी ID Card विवरण",text:shareText});}catch(error){if(error.name!=="AbortError")showToast("शेयर नहीं हो सका।");}}
+    else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(shareText).then(()=>showToast("विद्यार्थी विवरण कॉपी हो गया।")).catch(()=>showToast("शेयर सुविधा उपलब्ध नहीं है।"));}
+    else showToast("इस ब्राउज़र में शेयर सुविधा उपलब्ध नहीं है।");
+  }
+
   function downloadTextFile(filename, content, mimeType) {
     const blob = new Blob([content], {type:mimeType});
     const url = URL.createObjectURL(blob);
@@ -1062,13 +1082,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       formPhoto = ""; renderFormPhoto(); $("[data-form-photo]").value = "";
     } else if (action === "print-student") printOrDownloadStudent(id, "print");
     else if (action === "download-student") printOrDownloadStudent(id, "download");
-    else if (action === "share-student") {
-      const record=records.find(item=>item.id===id);if(!record)return;
-      const shareText=[record.name,"कक्षा: "+record.cls,"रोल नंबर: "+record.roll,record.father?"पिता: "+record.father:"",record.phone?"मोबाइल: "+record.phone:"","विद्यालय: "+(backendSchool?.name||settings.schoolName)].filter(Boolean).join(" | ");
-      if(navigator.share){navigator.share({title:"विद्यार्थी ID Card विवरण",text:shareText}).catch(error=>{if(error.name!=="AbortError")showToast("शेयर नहीं हो सका।");});}
-      else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(shareText).then(()=>showToast("विद्यार्थी विवरण कॉपी हो गया।")).catch(()=>showToast("शेयर सुविधा उपलब्ध नहीं है।"));}
-      else showToast("इस ब्राउज़र में शेयर सुविधा उपलब्ध नहीं है।");
-    }
+    else if (action === "share-student") shareStudentCard(id);
     else if (action === "selected-preview") {
       const ids = selectedIds(); if (!ids.length) return showToast("पहले विद्यार्थी चुनें।");
       studioScopeIds = ids; renderStudioCards(); openTab("studio");

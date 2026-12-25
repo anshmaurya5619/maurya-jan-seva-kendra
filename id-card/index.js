@@ -85,6 +85,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         <div class="mjk-id-card__breadcrumb"><span>आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><span>/</span><strong>ID Card स्टूडियो व A4 (10 कार्ड) प्रिंट</strong></div>
         <div class="mjk-id-card__top-actions"><select class="mjk-id-card__quiet" data-school-select aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select><button type="button" class="mjk-id-card__quiet" data-action="add-school">＋ स्कूल जोड़ें</button><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-action="studio-print-all">⇩ सभी PDF (<span data-count-pdf>0</span>)</button></div>
       </header>
+      <section class="mjk-id-card__notice" aria-label="तकनीकी जाँच" style="display:block;margin:8px 12px">
+        <button type="button" data-action="show-diagnostics" style="padding:6px 10px;border:1px solid #b9c9df;border-radius:7px;background:#fff;color:#244b94;font-weight:700">समस्या विवरण देखें</button>
+        <pre data-diagnostics-output hidden style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin:10px 0 0;padding:10px;border-radius:8px;background:#101b2d;color:#e5edf8;font:11px/1.5 monospace"></pre>
+      </section>
       <div class="mjk-id-card__layout">
         <div class="mjk-id-card__drawer-backdrop" data-action="close-menu" aria-hidden="true"></div>
         <aside class="mjk-id-card__sidebar" aria-label="ID Card menu">
@@ -110,10 +114,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
               <div class="mjk-id-card__record-actions"><button type="button" class="mjk-id-card__add-student" data-action="add-student">＋ नया विद्यार्थी</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-blue" data-open-tab="settings">▧ ID Card डिज़ाइन अपलोड</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="settings">⚙ Logo व Principal Sign</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-green" data-open-tab="studio" data-open-view="a4">▦ A4 पेज (10 कार्ड) शीट</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="studio">⎙ सभी A4 प्रिंट</button></div>
             </div>
             <div class="mjk-id-card__notice" data-backend-status role="status"><span>i</span> सुरक्षित डेटाबेस से कनेक्शन की प्रतीक्षा है…</div>
-            <section class="mjk-id-card__notice" aria-label="तकनीकी जाँच" style="display:block">
-              <button type="button" data-action="show-diagnostics" style="padding:6px 10px;border:1px solid #b9c9df;border-radius:7px;background:#fff;color:#244b94;font-weight:700">समस्या विवरण देखें</button>
-              <pre data-diagnostics-output hidden style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin:10px 0 0;padding:10px;border-radius:8px;background:#101b2d;color:#e5edf8;font:11px/1.5 monospace"></pre>
-            </section>
+
             <section class="mjk-id-card__filter-card" aria-label="विद्यार्थी खोज और फ़िल्टर">
               <label class="mjk-id-card__search-wrap"><span>⌕</span><input type="search" data-search placeholder="नाम, रोल नंबर, पिता का नाम, मोबाइल या पता से विद्यार्थी खोजें..." autocomplete="off"></label>
               <div class="mjk-id-card__filter-row"><select data-class-filter aria-label="कक्षा फ़िल्टर"><option value="">सभी कक्षाएँ (6)</option></select><select data-sort aria-label="क्रम चुनें"><option value="class-roll">कक्षा व रोल नं. अनुसार</option><option value="roll-asc">रोल नंबर — छोटे से बड़े</option><option value="roll-desc">रोल नंबर — बड़े से छोटे</option><option value="name-asc">नाम — A से Z</option></select><select data-code-mode aria-label="QR और Barcode विकल्प"><option value="both">QR + Barcode दोनों</option><option value="qr">केवल QR Code</option><option value="barcode">केवल Barcode</option><option value="none">कोई नहीं</option></select></div>

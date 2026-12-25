@@ -726,3 +726,19 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
   background:#fff;
   color:#203f86;
 }
+
+
+/* Dedicated student entry workspace and live card preview */
+.mjk-id-card__modal{padding:0!important;place-items:stretch!important;background:#f3f6fb}
+.mjk-id-card__modal-backdrop{display:none!important}
+.mjk-id-card__dialog{width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border:0!important;border-radius:0!important;padding:clamp(12px,2.5vw,24px)!important;box-shadow:none!important}
+.mjk-id-card__dialog>form{max-width:1100px;margin:0 auto}
+.mjk-id-card__dialog-head{position:sticky;top:-1px;z-index:3;background:#fff;padding:8px 0 12px}
+.mjk-student-live-preview{margin:16px 0;padding:14px;border:1px solid #dce5f0;border-radius:12px;background:#f8fafc}
+.mjk-student-live-preview h3{margin:0;color:#243651;font-size:15px}
+.mjk-student-live-preview p{margin:5px 0 12px;color:#718096;font-size:11px}
+.mjk-student-live-preview>[data-student-live-preview]{display:flex;justify-content:center;overflow:auto;padding:10px}
+.mjk-student-live-preview .mjk-live-card{flex:0 0 auto;max-width:100%;box-shadow:0 5px 18px #17243b18}
+.mjk-id-card__photo-field{flex-wrap:wrap}
+.mjk-id-card__file-btn{cursor:pointer}
+@media(max-width:600px){.mjk-id-card__form-grid{grid-template-columns:1fr}.mjk-id-card__form-wide{grid-column:auto}.mjk-id-card__dialog{padding:12px!important}.mjk-student-live-preview{padding:9px}.mjk-student-live-preview>[data-student-live-preview]{justify-content:flex-start}}

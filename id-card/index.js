@@ -40,6 +40,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     primaryColor: "#203f86", accentColor: "#b45309",
     designImage: "", logoImage: "", signImage: ""
   };
+  const defaultSchoolSettings = { ...settings };
   let previewStudentId = "";
   let recoveryScan = null;
   let currentPage = 1, editingId = null, formPhoto = "", selectedPhotoTarget = null, toastTimer = null;
@@ -260,6 +261,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function applySchoolSettings(school) {
     const d=school?.idCardDesigner||{};
+    // Start from clean defaults so one school's missing fields never inherit
+    // another school's Logo, Sign, theme, colors, or card preferences.
+    settings={...defaultSchoolSettings};
     settings={...settings,schoolName:d.name||school?.name||settings.schoolName,schoolAddress:d.address||school?.schoolAddress||"",schoolPhone:d.phone||school?.schoolPhone||"",logoImage:d.logo||"",signImage:d.signature||"",stampImage:d.stamp||"",orientation:["portrait","landscape"].includes(d.orientation)?d.orientation:"portrait",labelLanguage:["hi","en"].includes(d.language)?d.language:(window.mjkLang==="en"?"en":"hi"),qrMode:d.code||"both",frameTheme:({royal:"royal",maroon:"maroon",green:"emerald",minimal:"slate",custom:"teal",navy:"royal"}[d.theme]||"royal"),primaryColor:d.primary||"#203f86",accentColor:d.accent||"#b45309",studentText:d.text||"#17243b",session:d.academicYear||"2026-27",principalName:d.principalName||"",signLabel:d.principalTitle||"प्रधानाचार्य हस्ताक्षर",schoolFont:Number(d.schoolNameSize||100),detailsFont:Number(d.studentNameSize||100),extraBold:Boolean(d.extraBold||d.bold),multiColor:Boolean(d.multiColor),cropMarks:d.cropMarks!==false,designImage:(d.orientation||"portrait")==="portrait"?(school?.cardTemplatePortrait||""):(school?.cardTemplateLandscape||"")};
     if(d.wordColors&&typeof d.wordColors==="object")Object.assign(settings,d.wordColors);
   }
@@ -268,6 +272,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(!school){backendConnected=false;backendSchool=null;backendSchoolId="";setBackendStatus("काम शुरू करने के लिए सही स्कूल चुनें।");return;}
     if(stopStudentListener)stopStudentListener();
     backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;
+    try{localStorage.setItem("mjk-id-card-selected-school-v1",school.id);}catch(_){};
     const historyCount=$("[data-count-history]");if(historyCount)historyCount.textContent="…";
     applySchoolSettings(backendSchool);const crumb=$(".mjk-id-card__breadcrumb span:first-child");if(crumb)crumb.textContent=school.name||"स्कूल चुनें";syncIdCardPreferenceControls();renderRecords();renderLiveCard();renderStudioCards();
     const selector=$("[data-school-select]");if(selector)selector.value=school.id;
@@ -958,7 +963,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
 
   const schoolSelector=$("[data-school-select]");
-  if(schoolSelector)schoolSelector.addEventListener("change",()=>{const school=availableSchools.find(item=>item.id===schoolSelector.value);if(school)connectSchool(school);});
+  if(schoolSelector)schoolSelector.addEventListener("change",()=>{
+    const school=availableSchools.find(item=>item.id===schoolSelector.value);
+    if(school){try{localStorage.setItem("mjk-id-card-selected-school-v1",school.id);}catch(_){}connectSchool(school);}
+  });
   root.addEventListener("click", handleClick, true);
   $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);

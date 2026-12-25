@@ -373,8 +373,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
                 <div class="mjk-live-preview-stage">
                   <article class="mjk-live-card" data-live-card data-orientation="portrait" data-template="classic">
                     <header class="mjk-live-card__header"><div class="mjk-live-card__school-row"><div class="mjk-live-card__logo" data-live-logo>MJ</div><div class="mjk-live-card__school-copy"><strong data-live-school>आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</strong><small data-live-school-address>सिविल लाइन्स, मुख्य मार्ग, जयपुर - 302006</small></div></div><div class="mjk-live-card__band" data-live-band>विद्यार्थी पहचान पत्र · सत्र 2026-27</div></header>
-                    <div class="mjk-live-card__body"><div class="mjk-live-card__photo" data-live-photo>र व</div><strong class="mjk-live-card__student" data-live-name>रोहन वर्मा</strong><span class="mjk-live-card__class" data-live-class>कक्षा : 9-B · रोल नं. : 201</span>
+                    <div class="mjk-live-card__body"><div class="mjk-live-card__photo" data-live-photo>र व</div><strong class="mjk-live-card__student" data-live-name>रोहन वर्मा</strong><span class="mjk-live-card__class" data-live-class>कक्षा : 9-B</span>
                       <div class="mjk-live-card__details"><div><span data-label-father>पिता का नाम:</span><b data-live-father>श्री सुरेश कुमार वर्मा</b></div><div><span data-label-dob>जन्मतिथि:</span><b data-live-dob>19/01/2013</b></div><div><span data-label-phone>मोबाइल:</span><b data-live-phone>9414078921</b></div><div><span data-label-address>पता:</span><b data-live-address>मानसरोवर कॉलोनी</b></div></div>
+                      <div class="mjk-live-card__roll" data-live-roll><span>रोल नंबर</span><strong>201</strong></div>
                       <div class="mjk-live-card__codes"><img class="mjk-live-card__stamp" data-live-stamp alt="School seal" hidden><div class="mjk-live-card__qr" data-live-qr aria-label="QR sample"><i></i></div><div class="mjk-live-card__barcode" data-live-barcode><i></i><small>201 · 9-B</small></div><div class="mjk-live-card__sign"><img data-live-sign alt="Principal sign" hidden><span data-live-principal>डॉ. आर. के. शर्मा</span><small data-live-sign-label>प्रधानाचार्य हस्ताक्षर</small></div></div>
                     </div><footer class="mjk-live-card__footer"><span data-live-phone-footer>+91 98290-11223</span><span data-live-address-footer>जयपुर</span></footer>
                   </article>
@@ -720,7 +721,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     $("[data-live-address-footer]").textContent = settings.schoolAddress || "";
     if (record) {
       $("[data-live-name]").textContent = record.name;
-      $("[data-live-class]").textContent = "कक्षा : " + record.cls + " · रोल नं. : " + record.roll;
+      $("[data-live-class]").textContent = "कक्षा : " + (record.cls || "—");
+      const rollPanel=$("[data-live-roll]");
+      if(rollPanel){rollPanel.querySelector("strong").textContent=record.roll||"—";rollPanel.hidden=!record.roll;}
       $("[data-live-father]").textContent = record.father || "—";
       $("[data-live-dob]").textContent = formatDate(record.dob);
       $("[data-live-phone]").textContent = record.phone || "—";
@@ -730,7 +733,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       $("[data-live-barcode] small").textContent = record.roll + " · " + record.cls;
     } else {
       $("[data-live-name]").textContent = "विद्यार्थी का नाम";
-      $("[data-live-class]").textContent = "कक्षा : — · रोल नं. : —";
+      $("[data-live-class]").textContent = "कक्षा : —";
+      const rollPanel=$("[data-live-roll]");
+      if(rollPanel){rollPanel.querySelector("strong").textContent="—";rollPanel.hidden=false;}
       $("[data-live-father]").textContent = "—"; $("[data-live-dob]").textContent = "—";
       $("[data-live-phone]").textContent = "—"; $("[data-live-address]").textContent = "—";
     }
@@ -824,6 +829,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       '<div class="mjk-live-card__details">' +
       detailFields.map(([key, value]) => '<div data-detail-field="' + key + '"><span>' + labels[key] + '</span><b>' + escapeHtml(key === "dob" ? formatDate(value) : value) + '</b></div>').join("") +
       '</div>' +
+      '<div class="mjk-live-card__roll"><span>रोल नंबर</span><strong>' + escapeHtml(record.roll || "—") + '</strong></div>' +
       '<div class="mjk-live-card__codes">' + stampHtml + '<div class="mjk-live-card__qr" data-id-qr data-code-value="' + escapeHtml(qrPayload) + '" aria-label="Student code"' + qrHidden + '><i></i></div><div class="mjk-live-card__barcode" data-code-value="' + escapeHtml(record.roll || record.id) + '"' + barcodeHidden + '><svg data-id-barcode role="img" aria-label="Barcode"></svg><i></i><small>' + escapeHtml(record.roll || record.id) + '</small></div>' + (signHtml ? '<div class="mjk-live-card__sign">' + signHtml + (settings.signLabel ? '<small>' + escapeHtml(settings.signLabel) + '</small>' : '') + '</div>' : "") + '</div></div>' +
       '<footer class="mjk-live-card__footer">' + (settings.schoolPhone ? '<span>' + escapeHtml(settings.schoolPhone) + '</span>' : "") + (settings.schoolAddress ? '<span>' + escapeHtml(settings.schoolAddress) + '</span>' : "") + '</footer></article>';
   }
@@ -862,12 +868,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (student) student.hidden = !String(record.name || "").trim();
     const classParts = [];
     if (String(record.cls || "").trim()) classParts.push("कक्षा : " + String(record.cls).trim());
-    if (String(record.roll || "").trim()) classParts.push("रोल नं. : " + String(record.roll).trim());
     const classLine = q(".mjk-live-card__class");
     if (classLine) {
       classLine.textContent = classParts.join(" · ");
       classLine.hidden = classParts.length === 0;
     }
+    const rollValue=q(".mjk-live-card__roll strong");
+    if(rollValue)rollValue.textContent=record.roll||"—";
 
     // buildLiveCardMarkup creates only the rows whose fields contain values.
     // Do not rewrite nth-child rows here: doing so mismatched labels and values
@@ -993,7 +1000,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     }else{
       for(let i=0;i<list.length;i+=10){const page=list.slice(i,i+10);pages.push('<section class="mjk-studio-sheet '+sheetClass+'"><div class="mjk-studio-sheet__grid">'+page.map(buildLiveCardMarkup).join("")+'</div></section>');}
     }
-    const styleUrl=new URL("./styles.css",import.meta.url).href+"?v=20261225-47",studioUrl=new URL("./studio.css",import.meta.url).href+"?v=20261225-47";
+    const styleUrl=new URL("./styles.css",import.meta.url).href+"?v=20261225-48",studioUrl=new URL("./studio.css",import.meta.url).href+"?v=20261225-48";
     const pageSize=single?(portrait?"54mm 85.6mm":"85.6mm 54mm"):(portrait?"A4 landscape":"A4 portrait");
     const pageMargin=single?"0":"5mm";
     const win=window.open("","_blank");

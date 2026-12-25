@@ -10,8 +10,7 @@ service cloud.firestore {
       return active()
         && schoolId is string
         && schoolId.size() > 0
-        && exists(/databases/$(database)/documents/schoolIdSchools/$(schoolId))
-        && (admin() || (profile().role == 'worker' && profile().schoolId == schoolId));
+        && exists(/databases/$(database)/documents/schoolIdSchools/$(schoolId));
     }
     function validPayment(p) {
       return p is map && p.amount is number && p.amount > 0

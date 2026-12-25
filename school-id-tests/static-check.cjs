@@ -118,11 +118,11 @@ check(moduleSource.includes('card.dataset.orientation = settings.orientation;') 
 check(html.includes('./id-card/index.js?v=20261225-74'), 'The deployed page must request the new ID Card script cache version');
 
 check(moduleSource.includes('localStorage.setItem("mjk-id-card-selected-school-v1",school.id)') && moduleSource.includes('function applySchoolSettings(school)') && moduleSource.includes('settings={...defaultSchoolSettings};'), 'Manual school choice must persist and each school must load isolated saved settings');
-check(html.includes("localStorage.getItem('mjk-id-card-selected-school-v1')") && html.includes("actor.role==='admin'&&savedSchoolId"), 'Admin last-selected school must be restored on refresh without overriding staff assignment');
-check(html.includes("where('schoolName','==',String(schoolName||'').trim())") && html.includes("sameName.length===1") && html.includes("!oldSchoolId||!registeredIds.has(oldSchoolId)"), 'Admin must see safely attributable legacy records without mixing records from another registered school');
-check(html.includes('stopCurrent=onSnapshot') && html.includes('stopLegacy=onSnapshot') && html.includes('if(stopLegacy)stopLegacy()'), 'Current and legacy live listeners must both update and clean up on school switch');
-check(moduleSource.includes('$("[data-count-studio]").textContent = String(records.length);') && moduleSource.includes('records=items.map(firestoreRecord);'), 'Menu ID Card count must follow the merged live database records');
-check(html.includes('./id-card/index.js?v=20261225-73'), 'Page must request the refreshed ID Card script');
+check(html.includes("localStorage.getItem('mjk-id-card-selected-school-v1')") && html.includes("schools.find(x=>x.id===savedSchoolId)"), 'The selected school must be restored on refresh for the active staff account');
+check(html.includes("uniqueSelectedName=!!selected&&matchingSchools.length===1") && html.includes("category='unassignedMatch'") && html.includes("category='otherRegisteredSchool'") && !html.includes("where('schoolName','==',String(schoolName"), 'Legacy recovery must classify old records for review and never merge them into the selected school live list');
+check(html.includes('stopCurrent=onSnapshot') && html.includes('if(stopCurrent)stopCurrent()') && !html.includes('stopLegacy=onSnapshot'), 'Only the selected school listener may update the student list and it must stop on school switch');
+check(moduleSource.includes('$("[data-count-studio]").textContent = String(records.length);') && moduleSource.includes('records=items.map(firestoreRecord);'), 'Menu ID Card count must follow the selected school live database records');
+check(html.includes('./id-card/index.js?v=20261225-74'), 'Page must request the refreshed ID Card script');
 
 check(html.includes("(schools.length===1?schools[0]:null)") && !html.includes("||schools[0]") && !html.includes("await setDoc(ref,{name,schoolAddress:''"), 'A stale school selection must not silently choose or create a replacement school; keep the registered list intact');
 

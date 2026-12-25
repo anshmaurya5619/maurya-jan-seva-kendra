@@ -27,9 +27,88 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.classList.add("mjk-id-card");
   let records = [];
   let backendApi = null, backendSchool = null, backendSchoolId = "", backendActor = null, availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false, studentPreviewObserver = null;
-  // Internal diagnostics are deliberately disabled in the user-facing ID Card module.
-  // Every role receives only the same plain Hindi messages.
-  function recordIdCardDiagnostic() { return null; }
+  // Local, read-only diagnostics for the ID Card module. Never store student fields,
+  // credentials, tokens, request bodies, or full query strings in this log.
+  const ID_CARD_DIAGNOSTICS_KEY = "mjk-id-card-diagnostics-v1";
+  const ID_CARD_DIAGNOSTICS_LIMIT = 180;
+  let idCardDiagnostics = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(ID_CARD_DIAGNOSTICS_KEY) || "[]");
+    if (Array.isArray(saved)) idCardDiagnostics = saved.slice(-ID_CARD_DIAGNOSTICS_LIMIT);
+  } catch (_) { idCardDiagnostics = []; }
+  function safeDiagnosticText(value, limit = 1200) {
+    return String(value ?? "").replace(/(?:Bearer\\s+)[A-Za-z0-9._~-]+/gi, "Bearer [छिपाया]")
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[ईमेल छिपाया]")
+      .replace(/(?:\\+?91[-\\s]?)?[6-9]\\d{9}/g, "[मोबाइल छिपाया]")
+      .slice(0, limit);
+  }
+  function recordIdCardDiagnostic(stage, error = null, details = {}) {
+    const entry = {
+      id: Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),
+      time: new Date().toISOString(),
+      stage: safeDiagnosticText(stage, 180),
+      level: error ? "error" : /failed|blocked|timeout|denied|error/i.test(String(stage)) ? "warning" : "info",
+      errorName: error?.name ? safeDiagnosticText(error.name, 100) : "",
+      errorCode: error?.code ? safeDiagnosticText(error.code, 160) : "",
+      message: error ? safeDiagnosticText(error.message || error, 1800) : "",
+      stack: error?.stack ? safeDiagnosticText(error.stack, 5000) : "",
+      details: details && typeof details === "object" ? Object.fromEntries(
+        Object.entries(details).filter(([key]) => !/token|password|secret|email|phone|mobile|student|photo|address|payload|body/i.test(key))
+          .slice(0, 20).map(([key, value]) => [safeDiagnosticText(key, 80), safeDiagnosticText(
+            typeof value === "object" ? JSON.stringify(value) : value, 300
+          )])
+      ) : {}
+    };
+    idCardDiagnostics.push(entry);
+    if (idCardDiagnostics.length > ID_CARD_DIAGNOSTICS_LIMIT) idCardDiagnostics = idCardDiagnostics.slice(-ID_CARD_DIAGNOSTICS_LIMIT);
+    try { localStorage.setItem(ID_CARD_DIAGNOSTICS_KEY, JSON.stringify(idCardDiagnostics)); } catch (_) {}
+    renderIdCardDiagnostics();
+    return entry;
+  }
+  function renderIdCardDiagnostics() {
+    const host = root.querySelector("[data-diagnostics-list]");
+    const count = root.querySelector("[data-diagnostics-count]");
+    const errors = idCardDiagnostics.filter(item => item.level === "error" || item.level === "warning").length;
+    if (count) count.textContent = String(errors);
+    if (!host) return;
+    if (!idCardDiagnostics.length) {
+      host.innerHTML = '<div class="mjk-id-card__empty-state"><strong>अभी कोई समस्या रिकॉर्ड नहीं हुई</strong><p>Live जाँच चालू है। कोई त्रुटि या महत्वपूर्ण कार्रवाई होने पर उसका रिकॉर्ड यहाँ दिखेगा।</p></div>';
+      return;
+    }
+    host.innerHTML = idCardDiagnostics.slice().reverse().map(item =>
+      '<article style="border:1px solid '+(item.level==="error"?"#f2b8b8":item.level==="warning"?"#f3d7a0":"#dce3ee")+';border-radius:10px;padding:12px;margin:9px 0;background:#fff">'+
+      '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>'+escapeHtml(item.stage)+'</strong><small>'+escapeHtml(new Date(item.time).toLocaleString("hi-IN"))+'</small></div>'+
+      (item.errorName?'<p style="margin:7px 0;color:#a12b2b"><b>'+escapeHtml(item.errorName)+(item.errorCode?" · "+escapeHtml(item.errorCode):"")+'</b></p>':'')+
+      (item.message?'<p style="margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHtml(item.message)+'</p>':'')+
+      (Object.keys(item.details||{}).length?'<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#f5f7fb;padding:8px;border-radius:7px">'+escapeHtml(JSON.stringify(item.details,null,2))+'</pre>':'')+
+      (item.stack?'<details><summary>पूरा Error Stack / लाइन विवरण</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#f5f7fb;padding:8px;border-radius:7px">'+escapeHtml(item.stack)+'</pre></details>':'')+
+      '</article>'
+    ).join("");
+  }
+  async function copyIdCardDiagnostics() {
+    const report = {
+      reportType: "Maurya Jan Seva Kendra · ID Card Diagnostics",
+      createdAt: new Date().toISOString(),
+      liveState: { backendBridgeAvailable: !!window.mjkIdCardBackend, backendApiAvailable: !!backendApi,
+        backendConnected, selectedSchoolAvailable: !!backendSchoolId, availableSchoolCount: availableSchools.length,
+        studentRecordCount: records.length, activeTab: root.querySelector("[data-id-tab].is-active")?.dataset.idTab || "" },
+      entries: idCardDiagnostics
+    };
+    const value = JSON.stringify(report, null, 2);
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+      else {
+        const area = document.createElement("textarea"); area.value = value; area.style.position = "fixed"; area.style.opacity = "0";
+        document.body.appendChild(area); area.select();
+        if (!document.execCommand("copy")) throw new Error("Clipboard copy unavailable");
+        area.remove();
+      }
+      showToast("पूरी Diagnostic Report कॉपी हो गई।");
+    } catch (error) {
+      showToast("कॉपी नहीं हो पाई। JSON रिपोर्ट डाउनलोड करें।");
+      downloadTextFile("MJK-ID-Card-Diagnostics-"+new Date().toISOString().slice(0,10)+".json", value, "application/json");
+    }
+  }
   function idCardUserMessage(error, action = "general") {
     const code=String(error?.code||"").toLowerCase();
     const name=String(error?.name||"");
@@ -95,6 +174,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="history"><span>◷</span><span>स्कूल कार्ड इतिहास</span><b data-count-history>0</b></button>
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="backup"><span>▤</span><span>Excel एक्सपोर्ट व बैकअप</span></button>
             <button type="button" class="mjk-id-card__nav-btn" data-id-tab="settings"><span>⚙</span><span>डिज़ाइन, Logo व Sign</span></button>
+            <button type="button" class="mjk-id-card__nav-btn" data-id-tab="diagnostics"><span>⌁</span><span>Live समस्या जाँच</span><b data-diagnostics-count>0</b></button>
           </nav>
           
           <section class="mjk-id-card__side-settings">
@@ -134,6 +214,26 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 <p class="mjk-studio-count" data-studio-count>सभी विद्यार्थियों के ID Card</p><div data-studio-gallery class="mjk-studio-grid" aria-live="polite"></div>
 <div class="mjk-studio-empty" data-studio-empty hidden><strong>कोई ID Card नहीं मिला</strong><p>खोज या कक्षा फ़िल्टर बदलें, अथवा नया विद्यार्थी जोड़ें।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="add-student">＋ नया विद्यार्थी</button></div></section>
           <section class="mjk-id-card__page" data-id-page="history"><div class="mjk-id-card__page-heading"><div><h1>स्कूल ID Card इतिहास</h1><p>चुने हुए स्कूल के विद्यार्थी रिकॉर्ड में हुए बदलावों का समय और विवरण।</p></div><button type="button" class="mjk-studio-btn" data-action="refresh-history">↻ इतिहास Refresh</button></div><div class="mjk-id-card__notice" data-history-status role="status">इतिहास लोड करने के लिए प्रतीक्षा करें…</div><div class="mjk-id-card__table-card" data-history-list><div class="mjk-id-card__empty-state">इतिहास लोड हो रहा है…</div></div></section>
+          <section class="mjk-id-card__page" data-id-page="diagnostics">
+            <div class="mjk-id-card__page-heading"><div><h1>Live समस्या जाँच व रिकॉर्ड</h1><p>ID Card सिस्टम की कनेक्शन स्थिति, लाइव घटनाएँ, त्रुटि का कारण और कोड की लाइन देखें।</p></div></div>
+            <section class="mjk-settings-panel" style="margin-bottom:12px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="copy-diagnostics">पूरा रिकॉर्ड Copy करें</button>
+                <button type="button" class="mjk-studio-btn" data-action="download-diagnostics">JSON रिपोर्ट डाउनलोड</button>
+                <button type="button" class="mjk-studio-btn" data-action="refresh-diagnostics">↻ अभी जाँचें</button>
+                <button type="button" class="mjk-studio-btn" data-action="clear-diagnostics">रिकॉर्ड साफ करें</button>
+              </div>
+              <p style="margin:10px 0 0;color:#64748b;font-size:12px">रिपोर्ट इसी ब्राउज़र में सुरक्षित रहती है। अधिकतम 180 हाल की घटनाएँ रखी जाएँगी। विद्यार्थी का नाम, फोटो, पता, मोबाइल, पासवर्ड और टोकन रिपोर्ट में शामिल नहीं किए जाएँगे।</p>
+              <div class="mjk-id-card__table-scroll" style="margin-top:12px"><table class="mjk-id-card__records-table"><tbody>
+                <tr><th>Backend Bridge</th><td data-diag-bridge>जाँच जारी…</td><th>Backend API</th><td data-diag-api>जाँच जारी…</td></tr>
+                <tr><th>Backend Connected</th><td data-diag-connected>जाँच जारी…</td><th>चुना हुआ स्कूल</th><td data-diag-school>—</td></tr>
+                <tr><th>उपलब्ध स्कूल</th><td data-diag-schools>0</td><th>विद्यार्थी रिकॉर्ड</th><td data-diag-students>0</td></tr>
+                <tr><th>Live Errors</th><td data-diag-errors>0</td><th>कुल घटनाएँ</th><td data-diag-events>0</td></tr>
+              </tbody></table></div>
+            </section>
+            <div class="mjk-id-card__notice" role="status">नीचे सबसे नया रिकॉर्ड पहले दिखेगा। किसी रिकॉर्ड को खोलकर पूरा Error Stack और लाइन विवरण देखें।</div>
+            <div data-diagnostics-list aria-live="polite"></div>
+          </section>
           <section class="mjk-id-card__page" data-id-page="backup"><div class="mjk-id-card__page-heading"><div><h1>Excel एक्सपोर्ट व बैकअप</h1><p>चुने हुए स्कूल के विद्यार्थी रिकॉर्ड डाउनलोड करें।</p></div></div><div class="mjk-settings-wrap"><section class="mjk-settings-panel"><h2>Excel के लिए CSV Export</h2><p>CSV फ़ाइल Excel और Google Sheets में खुल जाएगी। इसमें विद्यार्थी, कक्षा, रोल नंबर, पिता, जन्मतिथि, मोबाइल, पता और स्कूल का विवरण होगा।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="export-csv">↓ Excel CSV डाउनलोड</button></section><section class="mjk-settings-panel"><h2>पूरा JSON Backup</h2><p>चुने हुए स्कूल के सभी उपलब्ध विद्यार्थी रिकॉर्ड का अलग बैकअप डाउनलोड करें। यह मूल डेटा को बदलेगा नहीं।</p><button type="button" class="mjk-studio-btn" data-action="export-json">↓ JSON Backup डाउनलोड</button></section></div><div class="mjk-id-card__notice" data-backup-status role="status">डेटाबेस से जुड़े रिकॉर्ड ही एक्सपोर्ट होंगे।</div><section class="mjk-settings-panel" data-recovery-panel style="margin-top:14px"><h2>पुराने ID Card डेटा की Recovery जाँच</h2><p>यह जाँच पुराने, बिना स्कूल ID वाले, दूसरे स्कूल ID से जुड़े और हटाए गए रिकॉर्ड खोजेगी। यह केवल पढ़ेगी—किसी रिकॉर्ड को बदलेगी या Restore नहीं करेगी।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="scan-recovery">पुराना डेटा खोजें</button> <button type="button" class="mjk-studio-btn" data-action="export-recovery" disabled>जाँच रिपोर्ट / मिले रिकॉर्ड डाउनलोड करें</button><div class="mjk-id-card__notice" data-recovery-status role="status" style="margin-top:10px">अभी जाँच नहीं हुई है।</div><div data-recovery-results></div></section></section>
           <section class="mjk-id-card__page" data-id-page="settings">
             <div class="mjk-id-card__page-heading"><div><h1>ID Card डिज़ाइन, स्कूल Logo व Principal Sign</h1><p>अपना कस्टम ID Card डिज़ाइन अपलोड करें, स्कूल Logo, Principal Sign और भाषा कस्टमाइज़ करें।</p></div></div>
@@ -340,7 +440,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     studio: "ID Card स्टूडियो व A4 प्रिंट",
     history: "अलग-अलग स्कूल का ID Card इतिहास",
     backup: "Excel एक्सपोर्ट व बैकअप",
-    settings: "ID Card डिज़ाइन, स्कूल Logo व Principal Sign"
+    settings: "ID Card डिज़ाइन, स्कूल Logo व Principal Sign",
+    diagnostics: "Live समस्या जाँच व रिकॉर्ड"
   };
 
 
@@ -417,8 +518,32 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     recordIdCardDiagnostic("Backend initialization started");
     setBackendStatus("सुरक्षित सेवा से कनेक्शन जोड़ा जा रहा है…");
     try{
-      backendApi=window.mjkIdCardBackend||await waitForIdCardBackendBridge();
-      if(!backendApi)throw new Error("ID Card सेवा अभी उपलब्ध नहीं है।");
+      const rawBackendApi=window.mjkIdCardBackend||await waitForIdCardBackendBridge();
+      if(!rawBackendApi)throw new Error("ID Card सेवा अभी उपलब्ध नहीं है।");
+      backendApi=new Proxy(rawBackendApi,{get(target,key){
+        const value=target[key];
+        if(typeof value!=="function")return value;
+        return function(...args){
+          const method=String(key);
+          recordIdCardDiagnostic("Backend API request started: "+method,null,{method,argumentCount:args.length,schoolSelected:!!backendSchoolId});
+          try{
+            const result=value.apply(target,args);
+            if(result&&typeof result.then==="function")return result.then(data=>{
+              recordIdCardDiagnostic("Backend API request succeeded: "+method,null,{method});
+              return data;
+            }).catch(error=>{
+              recordIdCardDiagnostic("Backend API request failed: "+method,error,{method});
+              throw error;
+            });
+            recordIdCardDiagnostic("Backend API call returned: "+method,null,{method});
+            return result;
+          }catch(error){
+            recordIdCardDiagnostic("Backend API call failed: "+method,error,{method});
+            throw error;
+          }
+        };
+      }});
+      recordIdCardDiagnostic("Backend API bridge detected",null,{methodCount:Object.keys(rawBackendApi).length});
       setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
       const context=await backendApi.ready();backendActor=context.actor||null;availableSchools=context.schools||[];
       const selector=$("[data-school-select]");
@@ -495,6 +620,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     pages.forEach(page => page.classList.toggle("is-active", page.dataset.idPage === id));
     if (breadcrumb) breadcrumb.textContent = labels[id];
     if (id === "history") loadHistory();
+    if (id === "diagnostics") renderIdCardDiagnostics();
     saveIdCardUiState();
     if (options.scroll !== false) root.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -1312,6 +1438,35 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     else if (action === "export-recovery") exportRecoveryScan();
     else if (action === "export-csv") exportStudentCsv();
     else if (action === "export-json") exportStudentJson();
+    else if (action === "copy-diagnostics") copyIdCardDiagnostics();
+    else if (action === "download-diagnostics") {
+      const report={reportType:"Maurya Jan Seva Kendra · ID Card Diagnostics",createdAt:new Date().toISOString(),
+        liveState:{backendBridgeAvailable:!!window.mjkIdCardBackend,backendApiAvailable:!!backendApi,backendConnected,
+          selectedSchoolAvailable:!!backendSchoolId,availableSchoolCount:availableSchools.length,studentRecordCount:records.length},
+        entries:idCardDiagnostics};
+      downloadTextFile("MJK-ID-Card-Diagnostics-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(report,null,2),"application/json");
+    }
+    else if (action === "refresh-diagnostics") {
+      recordIdCardDiagnostic("Manual live diagnostics refresh",null,{backendBridgeAvailable:!!window.mjkIdCardBackend,
+        backendApiAvailable:!!backendApi,backendConnected,schoolSelected:!!backendSchoolId,
+        availableSchoolCount:availableSchools.length,studentRecordCount:records.length});
+      renderIdCardDiagnostics();
+      ["bridge","api","connected","school","schools","students","errors","events"].forEach(key=>{
+        const el=$("[data-diag-"+key+"]");if(!el)return;
+        const vals={bridge:!!window.mjkIdCardBackend?"Available":"Not available",api:!!backendApi?"Available":"Not available",
+          connected:backendConnected?"Yes":"No",school:backendSchool?.name||"कोई स्कूल चयनित नहीं",
+          schools:availableSchools.length,students:records.length,
+          errors:idCardDiagnostics.filter(x=>x.level==="error"||x.level==="warning").length,events:idCardDiagnostics.length};
+        el.textContent=String(vals[key]);
+      });
+    }
+    else if (action === "clear-diagnostics") {
+      if(window.confirm("सभी Diagnostic रिकॉर्ड साफ करें? इससे विद्यार्थी या स्कूल डेटा पर कोई असर नहीं होगा.")){
+        idCardDiagnostics=[];try{localStorage.removeItem(ID_CARD_DIAGNOSTICS_KEY)}catch(_){}
+        recordIdCardDiagnostic("Diagnostic history cleared by user");
+        renderIdCardDiagnostics();showToast("Diagnostic रिकॉर्ड साफ कर दिए गए।");
+      }
+    }
   }
 
   const schoolSelector=$("[data-school-select]");
@@ -1319,13 +1474,22 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const school=availableSchools.find(item=>item.id===schoolSelector.value);
     if(school){try{localStorage.setItem("mjk-id-card-selected-school-v1",school.id);}catch(_){}connectSchool(school);}
   });
-  window.addEventListener("error", event => {
-    if (event.filename && event.filename.includes("/id-card/")) recordIdCardDiagnostic("Uncaught ID Card JavaScript error", event.error || new Error(event.message), { filename: event.filename, line: event.lineno, column: event.colno });
-  });
+  const idCardErrorListener = event => {
+    if (event.filename && event.filename.includes("/id-card/")) recordIdCardDiagnostic("Uncaught ID Card JavaScript error", event.error || new Error(event.message), { filename: event.filename.split("?")[0], line: event.lineno, column: event.colno });
+  };
+  window.addEventListener("error", idCardErrorListener);
   window.addEventListener("unhandledrejection", event => {
     const reason = event.reason;
     recordIdCardDiagnostic("Unhandled ID Card promise rejection", reason instanceof Error ? reason : new Error(String(reason || "Unknown rejection")));
   });
+  const idCardLiveClickListener = event => {
+    const target=event.target.closest("button,[data-id-tab]");
+    if(!target||!root.contains(target))return;
+    const action=target.dataset.action||target.dataset.idTab||target.dataset.openTab||target.dataset.studioView||target.dataset.idLang||"control";
+    if(["copy-diagnostics","refresh-diagnostics","clear-diagnostics"].includes(action))return;
+    recordIdCardDiagnostic("UI action clicked: "+action,null,{action,activeTab:root.querySelector("[data-id-tab].is-active")?.dataset.idTab||"records"});
+  };
+  root.addEventListener("click", idCardLiveClickListener, true);
   root.addEventListener("click", handleClick, true);
   $(".mjk-id-card__drawer-backdrop").addEventListener("click", () => root.classList.remove("is-menu-open"));
   $("[data-student-modal] .mjk-id-card__modal-backdrop").addEventListener("click", closeStudentForm);
@@ -1451,6 +1615,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
   renderRecords();
   renderLiveCard();
+  recordIdCardDiagnostic("ID Card module initialized",null,{moduleInitialized:true,backendBridgeAvailable:!!window.mjkIdCardBackend});
+  renderIdCardDiagnostics();
   renderStudioCards();
   openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "records", { scroll: false });
   if (root.querySelector("[data-id-tab].is-active")?.dataset.idTab !== "records" && !internalBackArmed) {
@@ -1465,6 +1631,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     destroy() {
       clearTimeout(toastTimer); clearTimeout(settingsSaveTimer); clearTimeout(studentPreviewTimer); if(stopStudentListener)stopStudentListener(); if(studentPreviewObserver)studentPreviewObserver.disconnect(); window.removeEventListener("resize",fitStudentPreviewCard);
       root.removeEventListener("click", handleClick, true);
+      root.removeEventListener("click", idCardLiveClickListener, true);
+      window.removeEventListener("error", idCardErrorListener);
       window.removeEventListener("input", delegatedInputHandler, true);
       window.removeEventListener("change", delegatedChangeHandler, true);
       window.removeEventListener("mjk:id-card:upsert", externalStudentHandler);

@@ -100,6 +100,38 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       '</article>'
     ).join("");
   }
+  async function runIdCardConnectionTest() {
+    const button=root.querySelector('[data-action="test-diagnostics-connection"]');
+    const status=root.querySelector("[data-diagnostics-test-status]");
+    if(button)button.disabled=true;
+    if(status)status.textContent="कनेक्शन टेस्ट चल रहा है…";
+    const bridge=window.mjkIdCardBackend;
+    recordIdCardDiagnostic("Connection test started",null,{bridgeAvailable:!!bridge,apiObjectType:typeof bridge,
+      availableMethods:bridge&&typeof bridge==="object"?Object.keys(bridge).filter(k=>typeof bridge[k]==="function").sort().join(", "):""});
+    try {
+      if(!bridge||typeof bridge.ready!=="function")throw new Error("Backend bridge मिला, लेकिन ready() method उपलब्ध नहीं है।");
+      const context=await bridge.ready();
+      const schools=Array.isArray(context?.schools)?context.schools:[];
+      const actor=context?.actor||null;
+      recordIdCardDiagnostic("Connection test succeeded: Auth profile and school registry read",null,{
+        actorAvailable:!!actor,actorRole:actor?.role||"unknown",actorSchoolAssigned:!!actor?.schoolId,
+        schoolListIsArray:Array.isArray(context?.schools),schoolCount:schools.length,
+        selectedSchoolReturned:!!context?.school
+      });
+      if(status)status.textContent="सफल: लॉगिन प्रोफाइल और स्कूल सूची पढ़ी गई। स्कूल: "+schools.length;
+      if(!backendApi)backendApi=new Proxy(bridge,{get(target,key){const value=target[key];return typeof value==="function"?value.bind(target):value;}});
+      if(Array.isArray(context?.schools))availableSchools=schools;
+      if(context?.school)connectSchool(context.school);
+      renderIdCardDiagnostics();
+    } catch(error) {
+      recordIdCardDiagnostic("Connection test failed: Auth/profile/Firestore read",error,{
+        bridgeAvailable:!!bridge,readyMethodAvailable:typeof bridge?.ready==="function",
+        firebaseAuthUserAvailable:!!window.firebase?.auth?.currentUser
+      });
+      if(status)status.textContent="असफल: "+safeDiagnosticText(error?.message||error,500);
+      renderIdCardDiagnostics();
+    } finally { if(button)button.disabled=false; }
+  }
   async function copyIdCardDiagnostics() {
     const report = {
       reportType: "Maurya Jan Seva Kendra · ID Card Diagnostics",
@@ -236,7 +268,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
                 <button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="copy-diagnostics">पूरा रिकॉर्ड Copy करें</button>
                 <button type="button" class="mjk-studio-btn" data-action="download-diagnostics">JSON रिपोर्ट डाउनलोड</button>
                 <button type="button" class="mjk-studio-btn" data-action="refresh-diagnostics">↻ अभी जाँचें</button>
+                <button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="test-diagnostics-connection">डेटाबेस कनेक्शन टेस्ट</button>
                 <button type="button" class="mjk-studio-btn" data-action="clear-diagnostics">रिकॉर्ड साफ करें</button>
+                <span data-diagnostics-test-status role="status" style="font-size:12px"></span>
               </div>
               <p style="margin:10px 0 0;color:#64748b;font-size:12px">रिपोर्ट इसी ब्राउज़र में सुरक्षित रहती है। अधिकतम 180 हाल की घटनाएँ रखी जाएँगी। विद्यार्थी का नाम, फोटो, पता, मोबाइल, पासवर्ड और टोकन रिपोर्ट में शामिल नहीं किए जाएँगे।</p>
               <div class="mjk-id-card__table-scroll" style="margin-top:12px"><table class="mjk-id-card__records-table"><tbody>
@@ -1460,6 +1494,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
           selectedSchoolAvailable:!!backendSchoolId,availableSchoolCount:availableSchools.length,studentRecordCount:records.length},
         entries:idCardDiagnostics};
       downloadTextFile("MJK-ID-Card-Diagnostics-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(report,null,2),"application/json");
+    }
+    else if (action === "test-diagnostics-connection") {
+      void runIdCardConnectionTest();
     }
     else if (action === "refresh-diagnostics") {
       recordIdCardDiagnostic("Manual live diagnostics refresh",null,{backendBridgeAvailable:!!window.mjkIdCardBackend,

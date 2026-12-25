@@ -381,7 +381,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     }
   }
   async function persistSettings(){
-    if(!backendConnected||!backendApi||!backendSchoolId)return;
+    if (!backendConnected || !backendApi || !backendSchoolId) return;
     try{
       settings.logoImage=await compressImage(settings.logoImage,120000);
       settings.signImage=await compressImage(settings.signImage,150000);

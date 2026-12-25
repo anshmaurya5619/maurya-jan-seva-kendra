@@ -293,3 +293,24 @@ body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height
   min-width:0!important;
   margin:0!important;
 }
+
+
+/* Selected toolbar controls must remain visibly selected despite global button resets. */
+.mjk-id-card .mjk-studio-btn.mjk-studio-btn--selected,
+.mjk-id-card .mjk-studio-btn[aria-pressed="true"]{
+  background:#203f86!important;
+  border-color:#203f86!important;
+  color:#fff!important;
+  box-shadow:inset 0 -2px 0 #e7b84b;
+  opacity:1!important;
+}
+.mjk-id-card .mjk-studio-btn.mjk-studio-btn--selected:hover,
+.mjk-id-card .mjk-studio-btn[aria-pressed="true"]:hover{
+  background:#183574!important;
+  border-color:#183574!important;
+  color:#fff!important;
+}
+.mjk-id-card .mjk-studio-btn:not(.mjk-studio-btn--selected):not([aria-pressed="true"]){
+  background:#fff;
+  color:#334966;
+}

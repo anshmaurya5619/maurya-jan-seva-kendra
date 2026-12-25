@@ -121,11 +121,23 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if(status)status.textContent="सफल: लॉगिन प्रोफाइल और स्कूल सूची पढ़ी गई। स्कूल: "+schools.length;
       if(!backendApi)backendApi=new Proxy(bridge,{get(target,key){const value=target[key];return typeof value==="function"?value.bind(target):value;}});
       if(Array.isArray(context?.schools))availableSchools=schools;
-      if(context?.school)connectSchool(context.school);
+      if(context?.school){
+        try {
+          connectSchool(context.school);
+          recordIdCardDiagnostic("Selected school connected: UI initialized and student listener requested",null,{
+            schoolSelected:true,schoolId:context.school.id||"",schoolName:context.school.name||""
+          });
+        } catch(uiError) {
+          recordIdCardDiagnostic("School UI initialization failed after successful registry read",uiError,{
+            schoolSelected:true,schoolId:context.school.id||"",schoolName:context.school.name||""
+          });
+          if(status)status.textContent="स्कूल सूची पढ़ी गई, लेकिन ID Card UI शुरू नहीं हुआ: "+safeDiagnosticText(uiError?.message||uiError,500);
+        }
+      }
       renderIdCardDiagnostics();
     } catch(error) {
       recordIdCardDiagnostic("Connection test failed: Auth/profile/Firestore read",error,{
-        bridgeAvailable:!!bridge,readyMethodAvailable:typeof bridge?.ready==="function",
+        bridgeAvailable:!!bridge,readyMethodAvailable:typeof bridge?.ready==="function"
       });
       if(status)status.textContent="असफल: "+safeDiagnosticText(error?.message||error,500);
       renderIdCardDiagnostics();
@@ -1591,7 +1603,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   };
   window.addEventListener("change", delegatedChangeHandler, true);
   function syncIdCardPreferenceControls() {
-    $("[data-id-orientation]").forEach(item => {
+    $ $("[data-id-orientation]").forEach(item => {
       const active = item.dataset.idOrientation === settings.orientation;
       item.classList.toggle("is-selected", active);
       item.classList.toggle("mjk-studio-btn--selected", active && item.classList.contains("mjk-studio-btn"));
@@ -1623,7 +1635,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     queueSettingsSave();
   }
   function syncStudentOrientationControls(){
-    $("[data-form-orientation]").forEach(button=>{
+    $ $("[data-form-orientation]").forEach(button=>{
       const active=button.dataset.formOrientation===settings.orientation;
       button.classList.toggle("is-selected",active);
       button.setAttribute("aria-pressed",String(active));

@@ -998,3 +998,9 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
  .mjk-student-form-actions [data-action="close-modal"]{grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){.mjk-id-card__dialog *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Larger, easier-to-tap close control on student form */
+.mjk-id-card .mjk-id-card__dialog-close{flex:0 0 56px!important;width:56px!important;height:56px!important;min-width:56px!important;border:1px solid #d7e1ee!important;border-radius:16px!important;background:#f7f9fc!important;color:#344b6d!important;font-size:38px!important;font-weight:500!important;line-height:1!important;box-shadow:0 3px 12px #203f8612!important;cursor:pointer!important}
+.mjk-id-card .mjk-id-card__dialog-close:focus-visible{outline:3px solid #7ea5e6!important;outline-offset:3px!important}
+@media(max-width:640px){.mjk-id-card .mjk-id-card__dialog-close{flex-basis:58px!important;width:58px!important;height:58px!important;min-width:58px!important;font-size:40px!important;border-radius:15px!important}}
+.mjk-id-card .mjk-live-card__details:empty{display:none!important}

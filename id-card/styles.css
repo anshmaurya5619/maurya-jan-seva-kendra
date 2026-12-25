@@ -1075,3 +1075,37 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
 @media(prefers-reduced-motion:reduce){
  .mjk-id-card .mjk-student-orientation-options button{transition:none}
 }
+
+/* ID CARD READABILITY PASS — larger portrait photo, readable details and dedicated roll number. */
+.mjk-id-card .mjk-live-card__body{gap:0;padding:11px 14px 9px}
+.mjk-id-card .mjk-live-card__photo{width:116px;height:132px;flex:0 0 auto;margin:0 auto 9px;border-width:3px;border-radius:11px}
+.mjk-id-card .mjk-live-card__student{font-size:19px;font-weight:900;line-height:1.25}
+.mjk-id-card .mjk-live-card__class{margin-top:4px;font-size:12px;font-weight:850;line-height:1.35}
+.mjk-id-card .mjk-live-card__details{gap:7px;margin-top:10px;padding-top:9px;font-size:11px;line-height:1.35}
+.mjk-id-card .mjk-live-card__details>div{grid-template-columns:minmax(78px,.72fr) minmax(0,1.28fr);gap:7px;align-items:start}
+.mjk-id-card .mjk-live-card__details span{font-weight:700}
+.mjk-id-card .mjk-live-card__details b{text-align:left;font-weight:750}
+.mjk-id-card .mjk-live-card__roll{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;margin-top:10px;padding:8px 11px;border:1px solid #c9d6eb;border-left:5px solid var(--live-accent);border-radius:8px;background:#edf3ff;color:#203f86}
+.mjk-id-card .mjk-live-card__roll span{font-size:11px;font-weight:850;letter-spacing:.02em}
+.mjk-id-card .mjk-live-card__roll strong{font-size:17px;font-weight:950;line-height:1.1}
+.mjk-id-card .mjk-live-card__codes{gap:9px;margin-top:9px;padding-top:8px}
+.mjk-id-card .mjk-live-card__qr{width:52px;height:52px}
+.mjk-id-card .mjk-live-card__barcode:before{height:31px}
+.mjk-id-card .mjk-live-card__footer{font-size:9px;font-weight:700}
+.mjk-id-card .mjk-live-preview-stage .mjk-live-card{min-height:510px}
+.mjk-id-card .mjk-live-preview-stage .mjk-live-card__photo img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:680px){
+ .mjk-id-card .mjk-live-preview-stage{padding:12px 8px;min-height:0}
+ .mjk-id-card .mjk-live-preview-stage .mjk-live-card__photo{width:112px;height:126px}
+ .mjk-id-card .mjk-live-preview-stage .mjk-live-card__student{font-size:18px}
+ .mjk-id-card .mjk-live-preview-stage .mjk-live-card__details{font-size:10px;gap:6px}
+ .mjk-id-card .mjk-live-preview-stage .mjk-live-card__roll{margin-top:8px;padding:7px 9px}
+}
+/* Landscape card keeps its two-column body while preserving the roll number panel. */
+.mjk-id-card .mjk-live-card[data-orientation="landscape"] .mjk-live-card__photo{width:104px;height:124px;margin:0}
+.mjk-id-card .mjk-live-card[data-orientation="landscape"] .mjk-live-card__roll{grid-column:2;margin-top:7px}
+@media print{
+ .mjk-live-card__roll{margin-top:1.5mm!important;padding:1mm 1.5mm!important;border-radius:1mm!important}
+ .mjk-live-card__roll span{font-size:5pt!important}
+ .mjk-live-card__roll strong{font-size:7pt!important}
+}

@@ -120,6 +120,6 @@ check(html.includes("localStorage.getItem('mjk-id-card-selected-school-v1')") &&
 check(html.includes("where('schoolName','==',String(schoolName||'').trim())") && html.includes("sameName.length===1") && html.includes("!oldSchoolId||!registeredIds.has(oldSchoolId)"), 'Admin must see safely attributable legacy records without mixing records from another registered school');
 check(html.includes('stopCurrent=onSnapshot') && html.includes('stopLegacy=onSnapshot') && html.includes('if(stopLegacy)stopLegacy()'), 'Current and legacy live listeners must both update and clean up on school switch');
 check(moduleSource.includes('$("[data-count-studio]").textContent = String(records.length);') && moduleSource.includes('records=items.map(firestoreRecord);'), 'Menu ID Card count must follow the merged live database records');
-check(html.includes('./id-card/index.js?v=20261225-62'), 'Page must request the refreshed ID Card script');
+check(html.includes('./id-card/index.js?v=20261225-63'), 'Page must request the refreshed ID Card script');
 
 check(html.includes("||schools[0]"), 'A stale saved school selection must fall back to the first registered school');

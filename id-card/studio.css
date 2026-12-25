@@ -352,3 +352,17 @@ body:has(#appShell.mjk-id-card-fullscreen){min-height:100vh!important;min-height
 @media(max-width:560px){
   .mjk-id-card .mjk-student-school-indicator{font-size:12px;padding:7px 9px}
 }
+
+/* Readable student identity block on gallery cards; preserve A4 millimetre layout. */
+.mjk-id-card .mjk-studio-card .mjk-live-card__photo{width:82px;height:94px;margin-bottom:5px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__student{font-size:13px;font-weight:900;line-height:1.2}
+.mjk-id-card .mjk-studio-card .mjk-live-card__class{font-size:9px;margin-top:3px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__details{font-size:8px;gap:4px;margin-top:6px;padding-top:5px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__details>div{grid-template-columns:minmax(38px,.75fr) minmax(0,1.25fr);gap:3px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__roll{margin-top:6px;padding:5px 6px;border-left-width:3px;border-radius:5px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__roll span{font-size:7px}
+.mjk-id-card .mjk-studio-card .mjk-live-card__roll strong{font-size:11px}
+.mjk-id-card .mjk-studio-sheet .mjk-live-card__photo{width:18mm;height:21mm;margin-bottom:1mm}
+.mjk-id-card .mjk-studio-sheet .mjk-live-card__roll{margin-top:1mm;padding:1mm;border-left-width:1mm}
+.mjk-id-card .mjk-studio-sheet .mjk-live-card__roll span{font-size:4pt}
+.mjk-id-card .mjk-studio-sheet .mjk-live-card__roll strong{font-size:5.5pt}

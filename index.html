@@ -537,18 +537,11 @@ window.mjkIdCardBackend={
   let school=(actor.role==='admin'&&savedSchoolId?schools.find(x=>x.id===savedSchoolId):null)
    ||schools.find(x=>x.id===String(actor.schoolId||''))
    ||schools.find(x=>x.name==='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल')
-   // If a saved selection is stale, keep the existing school list usable:
-   // fall back to the first registered school instead of leaving the workspace blank.
-   ||schools[0]
-   ||null;
-  if(!school&&schools.length>1)return{actor,school:null,schools};
-  if(!school){
-   const id='adarsh-vidya-mandir-senior-secondary-school',name='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल',designer=idCardDesignerDefaults(name),ref=doc(db,'schoolIdSchools',id);
-   const emptyMap={schoolName:'',schoolAddress:'',studentName:'',studentId:'',fatherName:'',motherName:'',className:'',section:'',rollNumber:'',dob:'',schoolPhone:'',phone:'',academicYear:'',studentPhoto:'',schoolLogo:''};
-   await setDoc(ref,{name,schoolAddress:'',schoolPhone:'',cardTemplateLandscape:'',cardTemplatePortrait:'',templateMappingLandscape:emptyMap,templateMappingPortrait:emptyMap,idCardDesigner:designer,createdByUid:actor.uid,createdByName:actor.name,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
-   const created=await getDoc(ref);school={id,...created.data()};schools=[...schools,school];
-  }
-  window.mjkIdCardSelectedSchoolName=school?.name||"";return{actor,school,schools};
+   ||(schools.length===1?schools[0]:null);
+  // Never invent a replacement school when the registry has multiple entries
+  // or appears empty. Keep every registered option available for manual selection.
+  window.mjkIdCardSelectedSchoolName=school?.name||"";
+  return{actor,school,schools};
  },
  listenStudents(schoolId,schoolName,next,error){
   if(!auth.currentUser)throw new Error('लॉगिन की आवश्यकता है।');
@@ -664,6 +657,8 @@ window.mjkIdCardBackend={
   await batch.commit();return true;
  }
 };
+// Notify the isolated ID Card module that the authenticated Firebase bridge exists.
+window.dispatchEvent(new Event('mjk:id-card:backend-ready'));
 function idCardPayload(schoolId,r,school,settings,actor){
  const cls=String(r.cls||'').trim(),parts=cls.match(/^(.+?)[\s-]+([A-Za-z0-9]+)$/),designer=school.idCardDesigner||{};
  const photo=String(r.photo||'');if(photo.length>=400000)throw new Error('विद्यार्थी की फोटो बहुत बड़ी है। छोटी फोटो चुनें।');

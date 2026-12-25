@@ -565,7 +565,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const list=filteredStudioRecords(),count=$("[data-studio-count]"),empty=$("[data-studio-empty]");
     if(count)count.textContent=(Array.isArray(studioScopeIds)?"चुने हुए ":"कुल ")+list.length+" ID Card · कुल विद्यार्थी "+records.length;
     if(empty)empty.hidden=list.length>0;
-    $$("[data-studio-view]").forEach(button=>button.classList.toggle("mjk-studio-btn--selected",button.dataset.studioView===studioView));
+    $("[data-studio-view]").forEach(button=>{
+      const active=button.dataset.studioView===studioView;
+      button.classList.toggle("mjk-studio-btn--selected",active);
+      button.setAttribute("aria-pressed",String(active));
+    });
     if(studioView==="a4"){
       const sheetClass=settings.orientation==="portrait"?"mjk-studio-sheet--landscape":"mjk-studio-sheet--portrait";
       const pages=[];
@@ -952,7 +956,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $("[data-studio-sort]").addEventListener("change", renderStudioCards);
   $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
   $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
-  $$("[data-studio-view]").forEach(button => button.addEventListener("click", () => { studioView=button.dataset.studioView; renderStudioCards(); }));
+  $("[data-studio-view]").forEach(button => button.addEventListener("click", event => {
+    event.preventDefault();
+    const nextView=button.dataset.studioView;
+    if(!["cards","a4"].includes(nextView))return;
+    studioView=nextView;
+    renderStudioCards();
+  }));
   $("[data-page-prev]").addEventListener("click", () => { currentPage = Math.max(1, currentPage - 1); renderRecords(); saveIdCardUiState(); });
   $("[data-page-next]").addEventListener("click", () => { currentPage += 1; renderRecords(); saveIdCardUiState(); });
   $("[data-select-all]").addEventListener("change", event => {

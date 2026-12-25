@@ -128,9 +128,9 @@ check(html.includes("(schools.length===1?schools[0]:null)") && !html.includes("|
 
 check(html.includes("mjk:id-card:backend-ready") && html.includes("dispatchEvent(new Event('mjk:id-card:backend-ready'))"), 'Host Firebase bridge must announce readiness to the isolated ID Card module');
 check(moduleSource.includes('function waitForIdCardBackendBridge(timeoutMs=15000)') && moduleSource.includes('await waitForIdCardBackendBridge()') && moduleSource.includes('window.setInterval(check,50)'), 'ID Card startup must wait for the host Firebase bridge instead of failing on module load order');
-check(moduleSource.includes('selector.innerHTML=\'<option value="">स्कूल चुनें</option>\'+availableSchools.map') && moduleSource.includes('const message=availableSchools.length>1'), 'The school selector must render all registered schools even when no school is automatically selected');
+check(moduleSource.includes('selector.innerHTML=\'<option value="">स्कूल चुनें</option>\'+availableSchools.map') && moduleSource.includes('availableSchools.length>1'), 'The school selector must render all registered schools even when no school is automatically selected');
 check(!html.includes("await setDoc(ref,{name,schoolAddress:''"), 'Opening ID Card must never create a placeholder school when the registry is empty');
-check(html.includes('./id-card/index.js?v=20261225-73'), 'The page must load the bridge-race-safe ID Card module version');
+check(html.includes('./id-card/index.js?v=20261225-74'), 'The page must load the bridge-race-safe ID Card module version');
 
 
 check(moduleSource.includes('["father", record.father], ["mother", record.mother], ["dob", record.dob]') && moduleSource.includes('detailFields.map(([key, value])'), 'Card detail rows must render in a fixed semantic order regardless of data-entry order');

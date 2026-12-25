@@ -361,7 +361,6 @@ describe('School ID Firestore rules', function () {
     }));
     await assertFails(deleteDoc(ref));
   });
-});
 
   it('rejects moving an existing student card from one registered school to another', async function () {
     const db = dbFor('admin-user');
@@ -375,3 +374,4 @@ describe('School ID Firestore rules', function () {
     const saved = await assertSucceeds(getDoc(cardRef));
     assert.equal(saved.data().schoolId, 'test-school');
   });
+});

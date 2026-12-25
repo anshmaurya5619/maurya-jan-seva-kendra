@@ -239,9 +239,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
                 <section class="mjk-student-form-section">
                   <header class="mjk-student-section-head"><span class="mjk-student-section-number">01</span><div><h3>विद्यार्थी की जानकारी</h3><p>बुनियादी विवरण भरें। नाम, कक्षा और रोल नंबर जरूरी हैं।</p></div></header>
                   <div class="mjk-id-card__form-grid">
-                    <label class="mjk-student-field mjk-student-field--wide">विद्यार्थी का पूरा नाम <b>*</b><input name="name" required maxlength="90" autocomplete="name" placeholder="जैसे: राहुल कुमार"></label>
-                    <label class="mjk-student-field">कक्षा <b>*</b><input name="cls" list="mjk-student-classes" required maxlength="20" placeholder="जैसे: 9-B"><datalist id="mjk-student-classes" data-student-classes></datalist></label>
-                    <label class="mjk-student-field">रोल नंबर <b>*</b><input name="roll" required maxlength="20" inputmode="numeric" placeholder="रोल नंबर"></label>
+                    <label class="mjk-student-field mjk-student-field--wide"><span>विद्यार्थी का पूरा नाम <b>*</b></span><input name="name" required maxlength="90" autocomplete="name" placeholder="जैसे: राहुल कुमार"></label>
+                    <label class="mjk-student-field"><span>कक्षा <b>*</b></span><input name="cls" list="mjk-student-classes" required maxlength="20" placeholder="जैसे: 9-B"><datalist id="mjk-student-classes" data-student-classes></datalist></label>
+                    <label class="mjk-student-field"><span>रोल नंबर <b>*</b></span><input name="roll" required maxlength="20" inputmode="numeric" placeholder="रोल नंबर"></label>
                     <label class="mjk-student-field">जन्मतिथि<input name="dob" type="date" autocomplete="bday"></label>
                   </div>
                 </section>

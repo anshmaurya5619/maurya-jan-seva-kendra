@@ -532,73 +532,63 @@ window.mjkIdCardBackend={
  },
  async ready(){
   const actor=await idCardWaitForActor();
-  const snap=await getDocs(collection(db,'schoolIdSchools'));
-  let schools=snap.docs.map(d=>({id:d.id,...d.data()}));
+  let schools=[];
+  if(actor.role==='admin'){
+   const snap=await getDocs(collection(db,'schoolIdSchools'));
+   schools=snap.docs.map(d=>({id:d.id,...d.data()}));
+  }else if(actor.schoolId){
+   const assigned=await getDoc(doc(db,'schoolIdSchools',actor.schoolId));
+   if(assigned.exists())schools=[{id:assigned.id,...assigned.data()}];
+  }
   let savedSchoolId='';try{savedSchoolId=localStorage.getItem('mjk-id-card-selected-school-v1')||'';}catch(_){}
-  // Staff stay bound to their assigned school. Admin's last manual selection wins on refresh.
-  let school=(actor.role==='admin'&&savedSchoolId?schools.find(x=>x.id===savedSchoolId):null)
-   ||schools.find(x=>x.id===String(actor.schoolId||''))
-   ||schools.find(x=>x.name==='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल')
-   ||(schools.length===1?schools[0]:null);
-  // Never invent a replacement school when the registry has multiple entries
-  // or appears empty. Keep every registered option available for manual selection.
+  let school=actor.role==='admin'
+   ?(schools.find(x=>x.id===savedSchoolId)||(schools.length===1?schools[0]:null))
+   :schools.find(x=>x.id===actor.schoolId)||null;
   window.mjkIdCardSelectedSchoolName=school?.name||"";
   return{actor,school,schools};
  },
  listenStudents(schoolId,schoolName,next,error){
   if(!auth.currentUser)throw new Error('लॉगिन की आवश्यकता है।');
-  // Merge current school records with safely attributable legacy records.
-  // Legacy records are read-only here: no automatic reassignment or migration.
-  let stopCurrent=null,stopLegacy=null,closed=false,currentDocs=[],legacyDocs=[];
-  const publish=()=>{
-   const byId=new Map();
-   currentDocs.forEach(item=>byId.set(item.id,item));
-   legacyDocs.forEach(item=>{if(!byId.has(item.id))byId.set(item.id,item);});
-   next([...byId.values()].filter(x=>x.deleted!==true));
-  };
+  let stopCurrent=null,closed=false;
   (async()=>{
    const actor=await idCardWaitForActor();
+   if(actor.role!=='admin' && actor.schoolId!==schoolId)throw new Error('इस खाते के लिए चुना गया स्कूल मान्य नहीं है।');
+   if(!schoolId)throw new Error('पहले सही स्कूल चुनें।');
    if(closed)return;
    stopCurrent=onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId)),snap=>{
-    currentDocs=snap.docs.map(d=>({id:d.id,...d.data()}));publish();
+    next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true));
    },error);
-   if(actor.role==='admin'){
-    const registry=await getDocs(collection(db,'schoolIdSchools'));
-    const sameName=registry.docs.filter(d=>String(d.data().name||'').trim().toLocaleLowerCase('hi')===String(schoolName||'').trim().toLocaleLowerCase('hi'));
-    if(sameName.length===1&&!closed){
-     const registeredIds=new Set(registry.docs.map(d=>d.id));
-     stopLegacy=onSnapshot(query(collection(db,'schoolIdCards'),where('schoolName','==',String(schoolName||'').trim())),snap=>{
-      legacyDocs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(item=>{
-       const oldSchoolId=String(item.schoolId||'').trim();
-       return (!oldSchoolId||!registeredIds.has(oldSchoolId))&&item.deleted!==true;
-      });
-      publish();
-     },error);
-    }
-   }
   })().catch(err=>{console.error('ID Card records load failed',err);if(!closed&&typeof error==='function')error(err);});
-  return()=>{closed=true;if(stopCurrent)stopCurrent();if(stopLegacy)stopLegacy();};
- },
- async createStudent(schoolId,record,school,settings){
-  const actor=await idCardWaitForActor(),ref=doc(collection(db,'schoolIdCards')),data=idCardPayload(schoolId,record,school,settings,actor);
+  return()=>{closed=true;if(stopCurrent)stopCurrent();};
+ }, async createStudent(schoolId,record,school,settings){
+  const actor=await idCardWaitForActor();
+  if(!schoolId||school?.id!==schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('चुने हुए स्कूल की पुष्टि नहीं हो सकी।');
+  const schoolSnap=await getDoc(doc(db,'schoolIdSchools',schoolId));
+  if(!schoolSnap.exists())throw new Error('चुना गया स्कूल उपलब्ध नहीं है।');
+  const ref=doc(collection(db,'schoolIdCards')),data=idCardPayload(schoolId,record,{id:schoolId,...schoolSnap.data()},settings,actor);
   const batch=writeBatch(db);batch.set(ref,{...data,createdByUid:actor.uid,createdByName:actor.name,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name,deleted:false});
   batch.set(doc(collection(db,'schoolIdCards',ref.id,'history')),{action:'created',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'विद्यार्थी रिकॉर्ड बनाया गया।'});
   await batch.commit();return ref.id;
  },
  async updateStudent(schoolId,id,record,school,settings){
-  const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),batch=writeBatch(db);
+  const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),existing=await getDoc(ref);
+  if(!existing.exists()||existing.data().schoolId!==schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('यह विद्यार्थी रिकॉर्ड चुने हुए स्कूल का नहीं है।');
+  const batch=writeBatch(db);
   batch.update(ref,{...idCardPayload(schoolId,record,school,settings,actor),deleted:false,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
   batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'updated',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'विद्यार्थी रिकॉर्ड अपडेट किया गया।'});
   await batch.commit();return id;
  },
- async softDeleteStudent(id){
-  const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),batch=writeBatch(db);
+ async softDeleteStudent(id,schoolId){
+  const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),existing=await getDoc(ref);
+  if(!existing.exists()||existing.data().schoolId!==schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('यह विद्यार्थी रिकॉर्ड चुने हुए स्कूल का नहीं है।');
+  const batch=writeBatch(db);
   batch.update(ref,{deleted:true,deletedAt:serverTimestamp(),deletedByUid:actor.uid,deletedByName:actor.name,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
   batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'deleted',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'विद्यार्थी रिकॉर्ड हटाया गया।'});
   await batch.commit();
- },
- async saveSchool(schoolId,settings){
-  const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdSchools',schoolId),snap=await getDoc(ref);
+ }, async saveSchool(schoolId,settings){
+  const actor=await idCardWaitForActor();
+  if(!schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('इस स्कूल की जानकारी बदलने की अनुमति नहीं है।');
+  const ref=doc(db,'schoolIdSchools',schoolId),snap=await getDoc(ref);
   if(!snap.exists())throw new Error('चुना गया स्कूल रिकॉर्ड उपलब्ध नहीं है।');
   const old=snap.data(),designer={...(old.idCardDesigner||idCardDesignerDefaults(settings.schoolName))};
   Object.assign(designer,{name:String(settings.schoolName||'').slice(0,150),address:String(settings.schoolAddress||'').slice(0,250),phone:String(settings.schoolPhone||'').slice(0,15),logo:String(settings.logoImage||'').slice(0,349000),signature:String(settings.signImage||'').slice(0,349000),stamp:String(settings.stampImage||'').slice(0,349000),orientation:settings.orientation,language:settings.labelLanguage,code:settings.qrMode,theme:({royal:'royal',maroon:'maroon',emerald:'green',slate:'minimal',teal:'custom'}[settings.frameTheme]||'royal'),primary:settings.primaryColor,accent:settings.accentColor,text:settings.studentText,font:settings.detailsFont>=115?'large':settings.detailsFont<=85?'small':'medium',bold:Boolean(settings.extraBold),templateMode:settings.designImage?'uploaded':({classic:'classic',modern:'modern',royal:'simple'}[settings.template]||'classic'),academicYear:String(settings.session||'').slice(0,20),principalName:String(settings.principalName||'').slice(0,80),principalTitle:String(settings.signLabel||'').slice(0,50),schoolNameSize:settings.schoolFont,studentNameSize:settings.detailsFont,extraBold:Boolean(settings.extraBold),multiColor:Boolean(settings.multiColor),wordColors:{schoolText:settings.schoolText,studentText:settings.studentText,classText:settings.classText,labelText:settings.labelText,detailText:settings.detailText,fatherText:settings.fatherText},border:true,banner:true,footer:true,borderColor:settings.primaryColor,cropMarks:Boolean(settings.cropMarks)});
@@ -634,26 +624,21 @@ window.mjkIdCardBackend={
   });
   return{format:'MJK-ID-CARD-RECOVERY-AUDIT',version:1,createdAt:new Date().toISOString(),scope:selected?{id:selectedSchoolId,name:selected.name||selectedSchoolName}:{type:'all-schools',note:'सभी स्कूलों के रिकॉर्ड की read-only जाँच'},schools:schoolDocs.map(s=>({id:s.id,name:s.name||''})),counts,records};
  },
- async listHistory(schoolId,schoolName){
-  await idCardWaitForActor();
-  const [current,legacy,registry]=await Promise.all([
-   getDocs(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId))),
-   getDocs(query(collection(db,'schoolIdCards'),where('schoolName','==',String(schoolName||'').trim()))),
-   getDocs(collection(db,'schoolIdSchools'))
-  ]);
-  const selectedName=String(schoolName||'').trim().toLocaleLowerCase('hi'),registeredIds=new Set(registry.docs.map(d=>d.id));
-  const uniqueName=registry.docs.filter(d=>String(d.data().name||'').trim().toLocaleLowerCase('hi')===selectedName).length===1;
-  const byId=new Map(current.docs.map(d=>[d.id,{id:d.id,...d.data()}]));
-  if(uniqueName)legacy.docs.forEach(d=>{const data=d.data(),oldId=String(data.schoolId||'').trim();if(!oldId||!registeredIds.has(oldId))byId.set(d.id,{id:d.id,...data});});
-  const cards=[...byId.values()];
+ async listHistory(schoolId){
+  const actor=await idCardWaitForActor();
+  if(!schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('इस स्कूल का इतिहास देखने की अनुमति नहीं है।');
+  const current=await getDocs(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId)));
+  const cards=current.docs.map(d=>({id:d.id,...d.data()}));
   const groups=await Promise.all(cards.map(async card=>{
    const hs=await getDocs(query(collection(db,'schoolIdCards',card.id,'history'),orderBy('at','desc'),limit(50)));
    return hs.docs.map(item=>{const e=item.data(),at=e.at?.toDate?e.at.toDate():e.at?.seconds?new Date(e.at.seconds*1000):null;return{id:item.id,cardId:card.id,deleted:card.deleted===true,studentName:card.studentName||'',className:card.className||'',rollNumber:card.rollNumber||'',action:e.action||'',byName:e.byName||'',details:e.details||'',at:at?at.toISOString():'',atLabel:at?at.toLocaleString('hi-IN',{timeZone:'Asia/Kolkata'}):''}});
   }));
   return groups.flat().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,500);
  },
- async restoreStudent(id){
-  const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),batch=writeBatch(db);
+ async restoreStudent(id,schoolId){
+  const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),existing=await getDoc(ref);
+  if(!existing.exists()||existing.data().schoolId!==schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('यह रिकॉर्ड चुने हुए स्कूल का नहीं है।');
+  const batch=writeBatch(db);
   batch.update(ref,{deleted:false,deletedAt:deleteField(),deletedByUid:deleteField(),deletedByName:deleteField(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
   batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'restored',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'हटाया गया ID Card रिकॉर्ड वापस Restore किया गया।'});
   await batch.commit();return true;
@@ -1608,5 +1593,5 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
 
 
 
-<script type="module" src="./id-card/index.js?v=20261225-73"></script>
+<script type="module" src="./id-card/index.js?v=20261225-74"></script>
 </body></html>

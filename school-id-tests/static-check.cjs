@@ -65,6 +65,9 @@ check(!moduleSource.includes('PREVIEW_RECORDS') && !moduleSource.includes('Previ
 check(rules.includes('match /schoolIdCards/{cardId}') && rules.includes('match /schoolIdSchools/{schoolId}'), 'Firestore ID Card and school registry rules must remain enabled');
 check(!moduleSource.includes('schoolIdForm'), 'Removed legacy ID Card frontend must not be restored');
 check(studioCss.includes('.mjk-studio-grid') && studioCss.includes('.mjk-studio-sheet--landscape'), 'Studio gallery and A4 layout styles must exist');
+check(moduleSource.includes('button.setAttribute("aria-pressed",String(active))') && moduleSource.includes('if(!["cards","a4"].includes(nextView))return;'), 'Studio view buttons must update a single explicit active state on click');
+check(studioCss.includes('.mjk-id-card .mjk-studio-btn.mjk-studio-btn--selected') && studioCss.includes('background:#203f86!important;') && studioCss.includes('color:#fff!important;'), 'Selected studio toolbar buttons must retain strong visible contrast');
+check(html.includes('./id-card/studio.css?v=20261225-44'), 'Updated studio toolbar CSS must be cache-busted');
 check(moduleCss.includes('.mjk-id-card'), 'Module stylesheet must be scoped to the ID Card module');
 check(responsiveCss.includes('#appShell.mjk-id-card-fullscreen>.sidebar{display:none!important}'), 'Full-screen ID Card route must hide the host dashboard sidebar');
 check(responsiveCss.includes('#appShell.mjk-id-card-fullscreen #page-id-card{display:block!important'), 'Full-screen ID Card route must render inside the host workspace');

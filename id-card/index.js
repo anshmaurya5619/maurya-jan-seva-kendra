@@ -232,11 +232,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
             <div class="mjk-student-entry-layout">
               <div class="mjk-student-entry-main">
                 <section class="mjk-student-form-section">
-                  <header class="mjk-student-section-head"><span class="mjk-student-section-number">01</span><div><h3>विद्यार्थी की जानकारी</h3><p>बुनियादी विवरण भरें। नाम, कक्षा और रोल नंबर जरूरी हैं।</p></div></header>
+                  <header class="mjk-student-section-head"><span class="mjk-student-section-number">01</span><div><h3>विद्यार्थी की जानकारी</h3><p>बुनियादी विवरण भरें। विद्यार्थी का नाम और कक्षा जरूरी हैं।</p></div></header>
                   <div class="mjk-id-card__form-grid">
                     <label class="mjk-student-field mjk-student-field--wide"><span>विद्यार्थी का पूरा नाम <b>*</b></span><input name="name" required maxlength="90" autocomplete="name" placeholder="जैसे: राहुल कुमार"></label>
                     <label class="mjk-student-field"><span>कक्षा <b>*</b></span><input name="cls" list="mjk-student-classes" required maxlength="20" placeholder="जैसे: 9-B"><datalist id="mjk-student-classes" data-student-classes></datalist></label>
-                    <label class="mjk-student-field"><span>रोल नंबर <b>*</b></span><input name="roll" required maxlength="20" inputmode="numeric" placeholder="रोल नंबर"></label>
+                    <label class="mjk-student-field"><span>रोल नंबर (वैकल्पिक)</span><input name="roll" maxlength="20" inputmode="numeric" placeholder="रोल नंबर (यदि उपलब्ध हो)"></label>
                     <label class="mjk-student-field">जन्मतिथि<input name="dob" type="date" autocomplete="bday"></label>
                   </div>
                 </section>
@@ -519,7 +519,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       $("[data-live-phone]").textContent = record.phone || "—";
       $("[data-live-address]").textContent = record.address || "—";
       const photo = $("[data-live-photo]");
-      photo.innerHTML = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : "फोटो";
+      photo.innerHTML = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">'  : "";
       $("[data-live-barcode] small").textContent = record.roll + " · " + record.cls;
     } else {
       $("[data-live-name]").textContent = "विद्यार्थी का नाम";
@@ -596,16 +596,22 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const cardClasses = ["mjk-live-card",settings.extraBold?"is-extra-bold":"",settings.multiColor?"is-multicolor":"",settings.cropMarks?"has-crop-marks":""].filter(Boolean).join(" ");
     const photoHtml = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : "फोटो";
     const logoHtml = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="School logo">' : "LOGO";
-    const signHtml = settings.signImage ? '<img alt="Principal sign" src="' + escapeHtml(settings.signImage) + '">' : '<span>' + escapeHtml(settings.principalName || "") + '</span>';
+    const signHtml = settings.signImage ? '<img alt="Principal sign" src="' + escapeHtml(settings.signImage) + '">' : (settings.principalName ? '<span>' + escapeHtml(settings.principalName) + '</span>' : "");
     const stampHtml=settings.stampImage?'<img class="mjk-live-card__stamp" alt="School seal" src="'+escapeHtml(settings.stampImage)+'">':"";
     const qrHidden = settings.qrMode === "barcode" || settings.qrMode === "none" ? " hidden" : "";
     const barcodeHidden = settings.qrMode === "qr" || settings.qrMode === "none" ? " hidden" : "";
     return '<article class="' + cardClasses + '" data-studio-card="' + id + '" data-orientation="' + escapeHtml(settings.orientation) + '" data-template="' + escapeHtml(settings.template) + '" data-frame="' + escapeHtml(settings.frameTheme) + '" style="' + escapeHtml(styleValue) + '">' +
       '<header class="mjk-live-card__header"><div class="mjk-live-card__school-row"><div class="mjk-live-card__logo">' + logoHtml + '</div><div class="mjk-live-card__school-copy"><strong>' + escapeHtml(settings.schoolName) + '</strong><small>' + escapeHtml(settings.schoolAddress) + '</small></div></div><div class="mjk-live-card__band">विद्यार्थी पहचान पत्र · सत्र ' + escapeHtml(settings.session) + '</div></header>' +
-      '<div class="mjk-live-card__body"><div class="mjk-live-card__photo">' + photoHtml + '</div><strong class="mjk-live-card__student">' + escapeHtml(record.name) + '</strong><span class="mjk-live-card__class">कक्षा : ' + escapeHtml(record.cls) + ' · रोल नं. : ' + escapeHtml(record.roll) + '</span>' +
-      '<div class="mjk-live-card__details"><div><span>' + labels[0] + '</span><b>' + escapeHtml(record.father || "—") + '</b></div><div><span>' + labels[1] + '</span><b>' + escapeHtml(formatDate(record.dob)) + '</b></div><div><span>' + labels[2] + '</span><b>' + escapeHtml(record.phone || "—") + '</b></div><div><span>' + labels[3] + '</span><b>' + escapeHtml(record.address || "—") + '</b></div></div>' +
-      '<div class="mjk-live-card__codes">' + stampHtml + '<div class="mjk-live-card__qr" data-id-qr data-code-value="' + escapeHtml(qrPayload) + '" aria-label="Student code"' + qrHidden + '><i></i></div><div class="mjk-live-card__barcode" data-code-value="' + escapeHtml(record.roll || record.id) + '"' + barcodeHidden + '><svg data-id-barcode role="img" aria-label="Barcode"></svg><i></i><small>' + escapeHtml(record.roll) + ' · ' + escapeHtml(record.cls) + '</small></div><div class="mjk-live-card__sign">' + signHtml + '<small>' + escapeHtml(settings.signLabel || "") + '</small></div></div></div>' +
-      '<footer class="mjk-live-card__footer"><span>' + escapeHtml(settings.schoolPhone || "") + '</span><span>' + escapeHtml(settings.schoolAddress || "") + '</span></footer></article>';
+      '<div class="mjk-live-card__body"><div class="mjk-live-card__photo"' + (record.photo ? "" : " hidden") + '>' + photoHtml + '</div>' + (record.name ? '<strong class="mjk-live-card__student">' + escapeHtml(record.name) + '</strong>' : "") + ((record.cls || record.roll) ? '<span class="mjk-live-card__class">' + (record.cls ? 'कक्षा : ' + escapeHtml(record.cls) : "") + (record.roll ? (record.cls ? ' · ' : '') + 'रोल नं. : ' + escapeHtml(record.roll) : "") + '</span>' : "") +
+      '<div class="mjk-live-card__details">' +
+      (record.father ? '<div><span>' + labels[0] + '</span><b>' + escapeHtml(record.father) + '</b></div>' : "") +
+      (record.dob ? '<div><span>' + labels[1] + '</span><b>' + escapeHtml(formatDate(record.dob)) + '</b></div>' : "") +
+      (record.phone ? '<div><span>' + labels[2] + '</span><b>' + escapeHtml(record.phone) + '</b></div>' : "") +
+      (record.address ? '<div><span>' + labels[3] + '</span><b>' + escapeHtml(record.address) + '</b></div>' : "") +
+      (record.mother ? '<div><span>' + (labels[0] === "Father Name:" ? "Mother Name:" : "माता का नाम:") + '</span><b>' + escapeHtml(record.mother) + '</b></div>' : "") +
+      '</div>' +
+      '<div class="mjk-live-card__codes">' + stampHtml + '<div class="mjk-live-card__qr" data-id-qr data-code-value="' + escapeHtml(qrPayload) + '" aria-label="Student code"' + qrHidden + '><i></i></div><div class="mjk-live-card__barcode" data-code-value="' + escapeHtml(record.roll || record.id) + '"' + barcodeHidden + '><svg data-id-barcode role="img" aria-label="Barcode"></svg><i></i><small>' + escapeHtml(record.roll || record.id) + '</small></div>' + (signHtml ? '<div class="mjk-live-card__sign">' + signHtml + (settings.signLabel ? '<small>' + escapeHtml(settings.signLabel) + '</small>' : '') + '</div>' : "") + '</div></div>' +
+      '<footer class="mjk-live-card__footer">' + (settings.schoolPhone ? '<span>' + escapeHtml(settings.schoolPhone) + '</span>' : "") + (settings.schoolAddress ? '<span>' + escapeHtml(settings.schoolAddress) + '</span>' : "") + '</footer></article>';
   }
 
   function applyStudioCardSettings(card, record) {
@@ -947,7 +953,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   function currentFormRecord() {
     const data=new FormData(form);
     const name=String(data.get("name")||"").trim(),cls=String(data.get("cls")||"").trim(),roll=String(data.get("roll")||"").trim();
-    return {id:editingId||"new-student-preview",studentId:editingId||"new-student-preview",name:name||"विद्यार्थी का नाम",cls:cls||"कक्षा",roll:roll||"रोल नंबर",father:String(data.get("father")||"").trim(),mother:String(data.get("mother")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:formPhoto};
+    return {id:editingId||"new-student-preview",studentId:editingId||"new-student-preview",name,cls,roll,father:String(data.get("father")||"").trim(),mother:String(data.get("mother")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:formPhoto};
   }
   let studentPreviewTimer=0;
   function fitStudentPreviewCard(){
@@ -1023,7 +1029,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   async function handleFormSubmit(event) {
     event.preventDefault();
     const data=new FormData(form),name=String(data.get("name")||"").trim(),cls=String(data.get("cls")||"").trim(),roll=String(data.get("roll")||"").trim();
-    if(!name||!cls||!roll){$("[data-form-error]").textContent="विद्यार्थी का नाम, कक्षा और रोल नंबर भरना जरूरी है।";return;}
+    if(!name||!cls){$("[data-form-error]").textContent="विद्यार्थी का नाम और कक्षा भरना जरूरी है।";return;}
     if(!backendConnected||!backendApi||!backendSchool)return showToast("अभी रिकॉर्ड सेव नहीं हुआ। इंटरनेट जाँचकर फिर कोशिश करें।");
     const wasEditing=Boolean(editingId),saveNext=event.submitter?.hasAttribute("data-save-next")&&!wasEditing,submitButtons=[...form.querySelectorAll('button[type="submit"]')];
     const record={id:editingId||"",studentId:editingId||("STU-"+Date.now()),name,cls,roll,father:String(data.get("father")||"").trim(),mother:String(data.get("mother")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:formPhoto};

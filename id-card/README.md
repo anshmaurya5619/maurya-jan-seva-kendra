@@ -18,7 +18,7 @@ This is a fresh, isolated ID Card Management module. It does not restore or reus
 ## ID Card Studio and A4
 
 - Gallery cards render from the live Firestore student records and the selected school's saved settings.
-- Search, class filters, sorting, Portrait/Landscape, themes, typography, QR/barcode selection, live preview, print, PDF (browser print dialog), PNG, and A4 sheets of up to 10 cards remain available.
+- Search, class filters, sorting, Portrait/Landscape, themes, typography, QR/barcode selection, live preview, individual PDF download/share, browser print, and A4 sheets of up to 10 cards remain available.
 - Firestore snapshots automatically refresh the records and gallery when data changes.
 
 ## Shared entry point

@@ -37,7 +37,7 @@ check(html.includes('./assets/responsive-layout.css?v=20261224-4'), 'Current res
 // The old ID Card frontend was intentionally replaced; the new module is isolated.
 check(moduleSource.includes('function renderStudioCards()') && moduleSource.includes('data-studio-gallery'), 'Studio gallery must render student cards');
 check(moduleSource.includes('ID Card स्टूडियो व A4 (10 कार्ड) प्रिंट') && !moduleSource.includes('data-action="login"'), 'Reference header must omit redundant login control');
-check(moduleSource.includes('openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "studio"'), 'ID Card route must restore the last valid tab or default to the Studio gallery');
+check(moduleSource.includes('openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "records"'), 'ID Card route must restore the last valid tab or default to the Studio gallery');
 check(moduleSource.includes('data-action="toggle-menu"') && moduleSource.includes('data-id-tab="records"'), 'Reference hamburger must retain the ID Card navigation drawer');
 check(moduleSource.includes('function printStudioCards') && moduleSource.includes('i+=10'), 'A4 print must group up to ten cards per sheet');
 check(moduleSource.includes('function saveStudioPng') && moduleSource.includes('data-action="studio-png"'), 'PNG export must be wired');

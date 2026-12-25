@@ -15,6 +15,15 @@ This is a fresh, isolated ID Card Management module. It does not restore or reus
 - Student photos and school assets are compressed before storage to respect the existing Firestore document-field size limits.
 - QR content is limited to the student record ID, roll number, and class. It does not encode phone, date of birth, or address.
 
+## Student entry workflow
+
+- New student entry opens a dedicated full-screen form with grouped student, guardian, contact, and photo sections.
+- The form provides Portrait (54 × 85.6 mm) and Landscape (85.6 × 54 mm) card selection with a live preview.
+- The preview scales to the available viewport using a resize observer; the entry layout switches between desktop columns and a mobile single-column flow.
+- Hindi and English UI/card text use Noto Sans Devanagari and Noto Sans with system font fallbacks.
+- Camera capture and image upload are available. Saving and adding the next student keeps the current class and suggests the next numeric roll number when existing class rolls are numeric.
+- Individual student cards download and share as PDF. The Studio no longer exposes a PNG card-export action.
+
 ## ID Card Studio and A4
 
 - Gallery cards render from the live Firestore student records and the selected school's saved settings.

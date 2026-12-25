@@ -284,21 +284,60 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       setBackendStatus("“"+school.name+"” · डेटाबेस से लाइव कनेक्शन सक्रिय · "+records.length+" विद्यार्थी");
     },error=>{console.error("ID Card live listener failed",error);backendConnected=false;setBackendStatus("डेटाबेस से रिकॉर्ड नहीं पढ़ पाए। अनुमति और इंटरनेट कनेक्शन जाँचें।",true);showToast("विद्यार्थी रिकॉर्ड लोड नहीं हुए।");});
   }
+  function waitForIdCardBackendBridge(timeoutMs=15000){
+    if(window.mjkIdCardBackend)return Promise.resolve(window.mjkIdCardBackend);
+    return new Promise((resolve,reject)=>{
+      let settled=false,pollTimer=0,timeoutTimer=0;
+      const cleanup=()=>{
+        if(pollTimer)window.clearInterval(pollTimer);
+        if(timeoutTimer)window.clearTimeout(timeoutTimer);
+        window.removeEventListener("mjk:id-card:backend-ready",check);
+      };
+      const check=()=>{
+        const bridge=window.mjkIdCardBackend;
+        if(!bridge||settled)return;
+        settled=true;cleanup();resolve(bridge);
+      };
+      window.addEventListener("mjk:id-card:backend-ready",check);
+      // The host Firebase module and this isolated module are both type=module.
+      // Their dependency fetches can finish in either order, so also poll in case
+      // the bridge-ready event fired before this listener was installed.
+      pollTimer=window.setInterval(check,50);
+      timeoutTimer=window.setTimeout(()=>{
+        if(settled)return;
+        settled=true;cleanup();
+        reject(new Error("मुख्य Firebase सेवा शुरू नहीं हुई। इंटरनेट जाँचें और पेज Refresh करें।"));
+      },timeoutMs);
+      check();
+    });
+  }
   async function initializeBackend(){
-    backendApi=window.mjkIdCardBackend;
-    if(!backendApi){setBackendStatus("डेटाबेस कनेक्शन उपलब्ध नहीं है। पेज Refresh करें।",true);return;}
-    setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
+    setBackendStatus("मुख्य डेटाबेस सेवा से सुरक्षित कनेक्शन जोड़ा जा रहा है…");
     try{
+      backendApi=window.mjkIdCardBackend||await waitForIdCardBackendBridge();
+      if(!backendApi)throw new Error("ID Card डेटाबेस सेवा उपलब्ध नहीं हुई।");
+      setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
       const context=await backendApi.ready();availableSchools=context.schools||[];
       const selector=$("[data-school-select]");
-      const addSchoolButton=$("[data-action=\"add-school\"]");if(addSchoolButton)addSchoolButton.hidden=context.actor?.role!=="admin";const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=context.actor?.role!=="admin";
+      const addSchoolButton=$("[data-action=\\"add-school\\"]");if(addSchoolButton)addSchoolButton.hidden=context.actor?.role!=="admin";const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=context.actor?.role!=="admin";
       if(selector){
         selector.innerHTML='<option value="">स्कूल चुनें</option>'+availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");
         selector.hidden=availableSchools.length===0;
       }
       if(context.school)connectSchool(context.school);
-      else{const selector=$("[data-school-select]");if(selector)selector.value="";setBackendStatus("एक से अधिक स्कूल उपलब्ध हैं। ऊपर से सही स्कूल चुनें।",true);}
-    }catch(error){console.error("ID Card backend initialization failed",error);setBackendStatus(error.message||"डेटाबेस कनेक्शन नहीं हो पाया।",true);showToast(error.message||"ID Card डेटाबेस कनेक्शन नहीं हो पाया।");}
+      else{
+        if(selector)selector.value="";
+        const message=availableSchools.length>1
+          ?"तीन या अधिक नहीं, "+availableSchools.length+" स्कूल उपलब्ध हैं। सूची से सही स्कूल चुनें।"
+          :"स्कूल रजिस्ट्री में अभी कोई स्कूल उपलब्ध नहीं मिला। कोई नया स्कूल अपने-आप नहीं बनाया गया।";
+        setBackendStatus(message,true);
+      }
+    }catch(error){
+      backendApi=window.mjkIdCardBackend||null;
+      console.error("ID Card backend initialization failed",error);
+      setBackendStatus(error.message||"डेटाबेस कनेक्शन नहीं हो पाया।",true);
+      showToast(error.message||"ID Card डेटाबेस कनेक्शन नहीं हो पाया।");
+    }
   }
   async function persistSettings(){
     if(!backendConnected||!backendApi||!backendSchoolId)return;

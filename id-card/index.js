@@ -1120,7 +1120,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   $("[data-studio-sort]").addEventListener("change", renderStudioCards);
   $("[data-studio-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
   $("[data-code-mode]").addEventListener("change", event => { settings.qrMode = event.target.value; const control=$("[data-studio-code-mode]"); if(control)control.value=settings.qrMode; renderLiveCard(); renderStudioCards(); queueSettingsSave(); });
-  $("[data-studio-view]").forEach(button => button.addEventListener("click", event => {
+  $$("[data-studio-view]").forEach(button => button.addEventListener("click", event => {
     event.preventDefault();
     const nextView=button.dataset.studioView;
     if(!["cards","a4"].includes(nextView))return;

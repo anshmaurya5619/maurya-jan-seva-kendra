@@ -26,7 +26,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.dataset.initialized = "true";
   root.classList.add("mjk-id-card");
   let records = [];
-  let backendApi = null, backendSchool = null, backendSchoolId = "", availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false, studentPreviewObserver = null;
+  let backendApi = null, backendSchool = null, backendSchoolId = "", backendActor = null, availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false, studentPreviewObserver = null;
   // Internal diagnostics are deliberately disabled in the user-facing ID Card module.
   // Every role receives only the same plain Hindi messages.
   function recordIdCardDiagnostic() { return null; }
@@ -360,7 +360,12 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function setBackendStatus(message,error=false){const el=$("[data-backend-status]");if(el){el.textContent=message;el.classList.toggle("is-error",error);}}
   function connectSchool(school){
-    if(!school){backendConnected=false;backendSchool=null;backendSchoolId="";setBackendStatus("काम शुरू करने के लिए सही स्कूल चुनें।");return;}
+    if(!school){backendConnected=false;backendSchool=null;backendSchoolId="";records=[];renderRecords();renderLiveCard();renderStudioCards();setBackendStatus("काम शुरू करने के लिए सही स्कूल चुनें।");return;}
+    if(backendActor?.role!=="admin" && school.id!==backendActor?.schoolId){
+      backendConnected=false;backendSchool=null;backendSchoolId="";records=[];renderRecords();renderLiveCard();renderStudioCards();
+      const selector=$("[data-school-select]");if(selector)selector.value="";
+      setBackendStatus("इस खाते के लिए निर्धारित स्कूल ही चुना जा सकता है।",true);return;
+    }
     if(stopStudentListener)stopStudentListener();
     backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;
     try{localStorage.setItem("mjk-id-card-selected-school-v1",school.id);}catch(_){};
@@ -410,7 +415,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       backendApi=window.mjkIdCardBackend||await waitForIdCardBackendBridge();
       if(!backendApi)throw new Error("ID Card सेवा अभी उपलब्ध नहीं है।");
       setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
-      const context=await backendApi.ready();availableSchools=context.schools||[];
+      const context=await backendApi.ready();backendActor=context.actor||null;availableSchools=context.schools||[];
       const selector=$("[data-school-select]");
       const isAdmin=context.actor?.role==="admin";const addSchoolButton=root.querySelector('[data-action="add-school"]');if(addSchoolButton)addSchoolButton.hidden=!isAdmin;const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=!isAdmin;
       if(selector){
@@ -420,9 +425,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if(context.school)connectSchool(context.school);
       else{
         if(selector)selector.value="";
-        const message=availableSchools.length>1
-          ?availableSchools.length+" स्कूल उपलब्ध हैं। ऊपर की सूची से सही स्कूल चुनें।"
-          :"स्कूल रजिस्ट्री में कोई स्कूल उपलब्ध नहीं मिला। कोई नया स्कूल अपने-आप नहीं बनाया गया।";
+        const message=backendActor?.role!=="admin" && !backendActor?.schoolId
+          ?"इस खाते के साथ कोई स्कूल निर्धारित नहीं है। सही स्कूल निर्धारित होने के बाद ID Card सुविधा उपलब्ध होगी।"
+          :availableSchools.length>1
+            ?availableSchools.length+" स्कूल उपलब्ध हैं। ऊपर की सूची से सही स्कूल चुनें।"
+            :"स्कूल रजिस्ट्री में कोई स्कूल उपलब्ध नहीं मिला। कोई नया स्कूल अपने-आप नहीं बनाया गया।";
         setBackendStatus(message,true);
       }
     }catch(error){
@@ -878,7 +885,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(!backendApi||!backendSchoolId){if(count)count.textContent="0";status.textContent="पहले ऊपर से स्कूल चुनें; फिर इतिहास देखें।";host.textContent="स्कूल चुनने के बाद इतिहास उपलब्ध होगा।";return;}
     status.textContent="स्कूल का इतिहास लोड हो रहा है…";host.textContent="कृपया प्रतीक्षा करें…";
     try {
-      const events=await backendApi.listHistory(backendSchoolId,backendSchool?.name||settings.schoolName);
+      const events=await backendApi.listHistory(backendSchoolId);
       if(count)count.textContent=String(events.length);
       if(!events.length){host.innerHTML='<div class="mjk-id-card__empty-state"><strong>अभी कोई इतिहास उपलब्ध नहीं है</strong><p>नए रिकॉर्ड बनाने या बदलने पर इतिहास यहाँ दिखेगा।</p></div>';status.textContent="0 इतिहास रिकॉर्ड";return;}
       host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>दिनांक / समय</th><th>विद्यार्थी</th><th>कक्षा / रोल</th><th>कार्रवाई</th><th>किसने किया</th><th>विवरण</th><th>कार्रवाई</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+escapeHtml(e.atLabel||"समय उपलब्ध नहीं")+'</td><td>'+escapeHtml(e.studentName||"—")+'</td><td>'+escapeHtml([e.className,e.rollNumber].filter(Boolean).join(" · ")||"—")+'</td><td>'+escapeHtml(({created:"नया रिकॉर्ड",updated:"अपडेट",deleted:"हटाया",restored:"Restore"}[e.action]||e.action||"—"))+'</td><td>'+escapeHtml(e.byName||"—")+'</td><td>'+escapeHtml(e.details||"—")+'</td><td>'+(e.deleted&&e.action==="deleted"?'<button type="button" class="mjk-studio-btn" data-action="restore-student" data-id="'+escapeHtml(e.cardId)+'">↶ Restore</button>':"—")+'</td></tr>').join("")+'</tbody></table></div>';
@@ -1245,7 +1252,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if(record&&window.confirm(record.name+" का ID Card रिकॉर्ड हटाएँ?")){
         if(!backendConnected)return showToast("अभी रिकॉर्ड नहीं हटाया गया। इंटरनेट जाँचकर फिर कोशिश करें।");
         button.disabled=true;
-        backendApi.softDeleteStudent(id).then(()=>{if(Array.isArray(studioScopeIds))studioScopeIds=studioScopeIds.filter(itemId=>itemId!==id);showToast("विद्यार्थी रिकॉर्ड हटाया गया। इतिहास सुरक्षित रखा गया।");}).catch(error=>{console.error("Student delete failed",error);showToast(idCardUserMessage(error,"delete"));}).finally(()=>{button.disabled=false;});
+        backendApi.softDeleteStudent(id,backendSchoolId).then(()=>{if(Array.isArray(studioScopeIds))studioScopeIds=studioScopeIds.filter(itemId=>itemId!==id);showToast("विद्यार्थी रिकॉर्ड हटाया गया। इतिहास सुरक्षित रखा गया।");}).catch(error=>{console.error("Student delete failed",error);showToast(idCardUserMessage(error,"delete"));}).finally(()=>{button.disabled=false;});
       }
     } else if (action === "camera-photo") openPhotoPicker(id, "camera");
     else if (action === "upload-photo") openPhotoPicker(id, "upload");
@@ -1288,7 +1295,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if(!backendConnected)return showToast("अभी रिकॉर्ड वापस नहीं आया। इंटरनेट जाँचकर फिर कोशिश करें।");
       if(window.confirm("इस विद्यार्थी का हटाया गया ID Card वापस सक्रिय करें?")){
         button.disabled=true;
-        backendApi.restoreStudent(id).then(()=>{showToast("ID Card रिकॉर्ड वापस सक्रिय हो गया।");loadHistory();}).catch(error=>{console.error("ID Card restore failed",error);showToast(idCardUserMessage(error,"restore"));}).finally(()=>{button.disabled=false;});
+        backendApi.restoreStudent(id,backendSchoolId).then(()=>{showToast("ID Card रिकॉर्ड वापस सक्रिय हो गया।");loadHistory();}).catch(error=>{console.error("ID Card restore failed",error);showToast(idCardUserMessage(error,"restore"));}).finally(()=>{button.disabled=false;});
       }
     }
     else if (action === "scan-recovery") scanRecovery();

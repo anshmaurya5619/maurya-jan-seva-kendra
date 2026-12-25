@@ -874,3 +874,102 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
 .mjk-id-card__form-grid .mjk-student-field>span b{color:#c13d47;font-size:11px}
 .mjk-id-card__form-grid .mjk-student-field>b{display:inline}
 .mjk-student-form-actions button{white-space:normal;line-height:1.35}
+
+/* Reference-matched school ID card: larger portrait, clear Hindi hierarchy, print-first layout. */
+.mjk-id-card .mjk-live-card{
+  width:360px;
+  min-width:320px;
+  min-height:590px;
+  border:3px solid var(--live-primary,#203f86);
+  border-radius:7px;
+  box-shadow:0 8px 22px #17243b18;
+  background:#fff;
+}
+.mjk-id-card .mjk-live-card__header{
+  padding:17px 15px 0;
+  background:var(--live-primary,#203f86);
+}
+.mjk-id-card .mjk-live-card__school-row{gap:11px;min-height:62px}
+.mjk-id-card .mjk-live-card__logo{
+  flex-basis:58px;width:58px;height:58px;border-radius:10px;
+  font-size:10px;letter-spacing:.02em;
+}
+.mjk-id-card .mjk-live-card__school-copy strong{
+  font-size:calc(var(--live-school-font,1em) * 1.2);
+  line-height:1.35;font-weight:900;
+}
+.mjk-id-card .mjk-live-card__school-copy small{font-size:11px;line-height:1.4}
+.mjk-id-card .mjk-live-card__band{
+  margin:15px 0 0;padding:9px 8px;
+  border-radius:6px 6px 0 0;
+  background:#ffffff2b;color:#fff;
+  font-size:14px;line-height:1.4;font-weight:900;
+}
+.mjk-id-card .mjk-live-card__header:after{
+  content:"";display:block;height:7px;margin:0 -15px;
+  background:var(--live-accent,#b45309);
+}
+.mjk-id-card .mjk-live-card__body{padding:17px 20px 14px}
+.mjk-id-card .mjk-live-card__photo{
+  width:116px;height:145px;margin:0 auto 10px;
+  border:3px solid var(--live-primary,#203f86);border-radius:13px;
+  background:#eaf1f7;color:#52657e;font-size:14px;font-weight:750;
+}
+.mjk-id-card .mjk-live-card__photo img{object-fit:cover;object-position:center 25%}
+.mjk-id-card .mjk-live-card__student{
+  font-size:calc(23px * var(--live-detail-scale,1));
+  line-height:1.4;font-weight:900;text-align:center;
+}
+.mjk-id-card .mjk-live-card__class{
+  margin-top:3px;font-size:calc(15px * var(--live-detail-scale,1));
+  line-height:1.5;font-weight:800;text-align:center;
+}
+.mjk-id-card .mjk-live-card__details{
+  gap:8px;margin-top:15px;padding-top:13px;
+  border-top:1px solid #cbd5e1;
+  font-size:calc(13px * var(--live-detail-scale,1));
+  line-height:1.55;
+}
+.mjk-id-card .mjk-live-card__details>div{
+  grid-template-columns:minmax(104px,.82fr) minmax(0,1.18fr);gap:8px;
+}
+.mjk-id-card .mjk-live-card__details span{font-weight:650;text-align:left}
+.mjk-id-card .mjk-live-card__details b{font-size:1.02em;font-weight:800;text-align:left}
+.mjk-id-card .mjk-live-card__codes{
+  align-items:flex-end;gap:9px;margin-top:auto;padding-top:15px;
+  border-top:1px solid #cbd5e1;
+}
+.mjk-id-card .mjk-live-card__qr{
+  width:68px;height:68px;flex:0 0 68px;
+  border:3px solid #fff;outline:1px solid #64748b;
+  background-image:none;
+}
+.mjk-id-card .mjk-live-card__qr.has-generated-code{background:#fff}
+.mjk-id-card .mjk-live-card__qr canvas,
+.mjk-id-card .mjk-live-card__qr img{display:block;width:100%!important;height:100%!important}
+.mjk-id-card .mjk-live-card__barcode{gap:5px;min-width:90px;max-width:132px}
+.mjk-id-card .mjk-live-card__barcode svg{width:100%;height:48px;max-width:132px}
+.mjk-id-card .mjk-live-card__barcode:before{height:42px}
+.mjk-id-card .mjk-live-card__barcode small{font-size:10px;letter-spacing:.7px}
+.mjk-id-card .mjk-live-card__sign{min-width:75px;max-width:90px;font-size:11px}
+.mjk-id-card .mjk-live-card__sign img{max-width:88px;max-height:38px}
+.mjk-id-card .mjk-live-card__sign small{font-size:9px;line-height:1.4}
+.mjk-id-card .mjk-live-card__stamp{width:42px;height:42px;max-width:42px;max-height:42px}
+.mjk-id-card .mjk-live-card__footer{
+  gap:8px;padding:9px 11px;
+  font-size:10px;line-height:1.45;font-weight:700;
+}
+.mjk-id-card .mjk-live-card[data-orientation="landscape"]{width:540px;min-width:500px;min-height:360px}
+.mjk-id-card .mjk-live-card[data-orientation="landscape"] .mjk-live-card__photo{width:106px;height:132px}
+.mjk-id-card .mjk-live-card[data-orientation="landscape"] .mjk-live-card__student{font-size:20px}
+.mjk-id-card .mjk-live-card[data-orientation="landscape"] .mjk-live-card__class{font-size:14px}
+.mjk-id-card .mjk-live-card[data-orientation="landscape"] .mjk-live-card__details{font-size:12px}
+.mjk-id-card .mjk-live-card[data-orientation="landscape"] .mjk-live-card__codes{padding-top:10px}
+@media(max-width:640px){
+  .mjk-id-card .mjk-live-card{width:340px;min-width:300px;min-height:565px}
+  .mjk-id-card .mjk-live-card__school-copy strong{font-size:calc(var(--live-school-font,1em) * 1.08)}
+  .mjk-id-card .mjk-live-card__details{font-size:calc(12px * var(--live-detail-scale,1));gap:7px}
+  .mjk-id-card .mjk-live-card__details>div{grid-template-columns:minmax(92px,.82fr) minmax(0,1.18fr);gap:6px}
+  .mjk-id-card .mjk-live-card[data-orientation="landscape"]{width:500px;min-width:460px;min-height:330px}
+}
+

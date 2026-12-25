@@ -49,7 +49,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.innerHTML = `
     <div class="mjk-id-card__app">
       <header class="mjk-id-card__topbar">
-        <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button><button type="button" class="mjk-id-card__quiet" data-action="back-to-records" hidden>← ID Card प्रबंधन</button>
+        <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button><button type="button" class="mjk-id-card__dashboard-btn" data-action="exit-to-dashboard">⌂ Dashboard</button><button type="button" class="mjk-id-card__quiet" data-action="back-to-records" hidden>← ID Card प्रबंधन</button>
         <div class="mjk-id-card__breadcrumb"><span>आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><span>/</span><strong>ID Card स्टूडियो व A4 (10 कार्ड) प्रिंट</strong></div>
         <div class="mjk-id-card__top-actions"><select class="mjk-id-card__quiet" data-school-select aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select><button type="button" class="mjk-id-card__quiet" data-action="add-school">＋ स्कूल जोड़ें</button><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-action="studio-print-all">⇩ सभी PDF (<span data-count-pdf>0</span>)</button></div>
       </header>
@@ -886,6 +886,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       renderLiveCard(); renderStudioCards(); queueSettingsSave(); return;
     }
     if (action === "back-to-records") { openTab("records"); return; }
+    if (action === "exit-to-dashboard") { window.dispatchEvent(new CustomEvent("mjk:id-card:exit")); return; }
     if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
     if (action === "close-menu") { root.classList.remove("is-menu-open"); return; }
     if (action === "add-student") openStudentForm();

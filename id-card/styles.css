@@ -1004,3 +1004,32 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
 .mjk-id-card .mjk-id-card__dialog-close:focus-visible{outline:3px solid #7ea5e6!important;outline-offset:3px!important}
 @media(max-width:640px){.mjk-id-card .mjk-id-card__dialog-close{flex-basis:58px!important;width:58px!important;height:58px!important;min-width:58px!important;font-size:40px!important;border-radius:15px!important}}
 .mjk-id-card .mjk-live-card__details:empty{display:none!important}
+
+
+/* Content-aware ID card layout: keep the physical card size fixed while fitting
+   optional fields, long names and long addresses inside the printable area. */
+.mjk-id-card .mjk-live-card[data-density="compact"] .mjk-live-card__body{padding:10px 12px 8px}
+.mjk-id-card .mjk-live-card[data-density="compact"] .mjk-live-card__photo{width:78px;height:88px;margin-bottom:5px}
+.mjk-id-card .mjk-live-card[data-density="compact"] .mjk-live-card__student{font-size:calc(13px * var(--live-detail-scale,1));line-height:1.25}
+.mjk-id-card .mjk-live-card[data-density="compact"] .mjk-live-card__details{gap:3px;margin-top:8px;padding-top:6px;font-size:calc(8px * var(--live-detail-scale,1));line-height:1.3}
+.mjk-id-card .mjk-live-card[data-density="compact"] .mjk-live-card__details>div{grid-template-columns:minmax(72px,.78fr) minmax(0,1.22fr);gap:4px}
+.mjk-id-card .mjk-live-card[data-density="compact"] .mjk-live-card__codes{padding-top:7px;gap:7px}
+.mjk-id-card .mjk-live-card[data-density="compact"] .mjk-live-card__qr{width:42px;height:42px}
+.mjk-id-card .mjk-live-card[data-density="compact"] .mjk-live-card__barcode:before{height:28px}
+.mjk-id-card .mjk-live-card[data-density="dense"] .mjk-live-card__body{padding:7px 10px 6px}
+.mjk-id-card .mjk-live-card[data-density="dense"] .mjk-live-card__photo{width:66px;height:74px;margin-bottom:3px}
+.mjk-id-card .mjk-live-card[data-density="dense"] .mjk-live-card__student{font-size:calc(11px * var(--live-detail-scale,1));line-height:1.2}
+.mjk-id-card .mjk-live-card[data-density="dense"] .mjk-live-card__class{font-size:calc(8px * var(--live-detail-scale,1));line-height:1.2}
+.mjk-id-card .mjk-live-card[data-density="dense"] .mjk-live-card__details{gap:2px;margin-top:5px;padding-top:4px;font-size:calc(7px * var(--live-detail-scale,1));line-height:1.2}
+.mjk-id-card .mjk-live-card[data-density="dense"] .mjk-live-card__details>div{grid-template-columns:minmax(64px,.72fr) minmax(0,1.28fr);gap:3px}
+.mjk-id-card .mjk-live-card[data-density="dense"] .mjk-live-card__codes{padding-top:5px;gap:5px}
+.mjk-id-card .mjk-live-card[data-density="dense"] .mjk-live-card__qr{width:34px;height:34px}
+.mjk-id-card .mjk-live-card[data-density="dense"] .mjk-live-card__barcode:before{height:22px}
+.mjk-id-card .mjk-live-card__details>div{break-inside:avoid;page-break-inside:avoid;align-items:start}
+.mjk-id-card .mjk-live-card__details span{overflow-wrap:anywhere}
+.mjk-id-card .mjk-live-card__details b{overflow-wrap:anywhere;word-break:normal;white-space:normal}
+.mjk-id-card .mjk-live-card__school-copy strong,.mjk-id-card .mjk-live-card__school-copy small{overflow-wrap:anywhere;word-break:normal}
+@media(max-width:680px){
+ .mjk-id-card .mjk-student-preview-stage{overflow:hidden}
+ .mjk-id-card .mjk-student-preview-fit{max-width:100%;transform-origin:top center!important}
+}

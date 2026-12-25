@@ -745,14 +745,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     win.document.close();
   }
 
-  async function saveStudioPng(id) {
-    const card=$("[data-studio-card='"+CSS.escape(id)+"']");
-    if(!card)return showToast("ID Card प्रीव्यू नहीं मिला।");
-    if(typeof window.html2canvas!=="function")return showToast("PNG सुविधा लोड नहीं हुई। पेज Refresh करें।");
-    try{const canvas=await window.html2canvas(card,{scale:2,backgroundColor:"#ffffff",useCORS:true});const link=document.createElement("a");link.download="ID-Card-"+String(id).replace(/[^a-z0-9_-]/gi,"-")+".png";link.href=canvas.toDataURL("image/png");document.body.appendChild(link);link.click();link.remove();showToast("ID Card PNG डाउनलोड हो गया।");}
-    catch(error){console.error("ID Card PNG export failed",error);showToast("PNG नहीं बन पाया। दोबारा कोशिश करें।");}
-  }
-
   async function shareStudentCard(id) {
     const record=records.find(item=>item.id===id);if(!record)return;
     const shareText=[record.name,"कक्षा: "+record.cls,"रोल नंबर: "+record.roll,record.father?"पिता: "+record.father:"",record.phone?"मोबाइल: "+record.phone:"","विद्यालय: "+(backendSchool?.name||settings.schoolName)].filter(Boolean).join(" | ");

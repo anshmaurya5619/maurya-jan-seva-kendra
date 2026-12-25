@@ -536,14 +536,12 @@ window.mjkIdCardBackend={
   if(actor.role==='admin'){
    const snap=await getDocs(collection(db,'schoolIdSchools'));
    schools=snap.docs.map(d=>({id:d.id,...d.data()}));
-  }else if(actor.schoolId){
-   const assigned=await getDoc(doc(db,'schoolIdSchools',actor.schoolId));
-   if(assigned.exists())schools=[{id:assigned.id,...assigned.data()}];
+  }else{
+   const snap=await getDocs(collection(db,'schoolIdSchools'));
+   schools=snap.docs.map(d=>({id:d.id,...d.data()}));
   }
   let savedSchoolId='';try{savedSchoolId=localStorage.getItem('mjk-id-card-selected-school-v1')||'';}catch(_){}
-  let school=actor.role==='admin'
-   ?(schools.find(x=>x.id===savedSchoolId)||(schools.length===1?schools[0]:null))
-   :schools.find(x=>x.id===actor.schoolId)||null;
+  let school=schools.find(x=>x.id===savedSchoolId)||(schools.length===1?schools[0]:null);
   window.mjkIdCardSelectedSchoolName=school?.name||"";
   return{actor,school,schools};
  },
@@ -552,7 +550,6 @@ window.mjkIdCardBackend={
   let stopCurrent=null,closed=false;
   (async()=>{
    const actor=await idCardWaitForActor();
-   if(actor.role!=='admin' && actor.schoolId!==schoolId)throw new Error('इस खाते के लिए चुना गया स्कूल मान्य नहीं है।');
    if(!schoolId)throw new Error('पहले सही स्कूल चुनें।');
    if(closed)return;
    stopCurrent=onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId)),snap=>{
@@ -562,7 +559,7 @@ window.mjkIdCardBackend={
   return()=>{closed=true;if(stopCurrent)stopCurrent();};
  }, async createStudent(schoolId,record,school,settings){
   const actor=await idCardWaitForActor();
-  if(!schoolId||school?.id!==schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('चुने हुए स्कूल की पुष्टि नहीं हो सकी।');
+  if(!schoolId||school?.id!==schoolId)throw new Error('चुने हुए स्कूल की पुष्टि नहीं हो सकी।');
   const schoolSnap=await getDoc(doc(db,'schoolIdSchools',schoolId));
   if(!schoolSnap.exists())throw new Error('चुना गया स्कूल उपलब्ध नहीं है।');
   const ref=doc(collection(db,'schoolIdCards')),data=idCardPayload(schoolId,record,{id:schoolId,...schoolSnap.data()},settings,actor);
@@ -572,7 +569,7 @@ window.mjkIdCardBackend={
  },
  async updateStudent(schoolId,id,record,school,settings){
   const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),existing=await getDoc(ref);
-  if(!existing.exists()||existing.data().schoolId!==schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('यह विद्यार्थी रिकॉर्ड चुने हुए स्कूल का नहीं है।');
+  if(!existing.exists()||existing.data().schoolId!==schoolId)throw new Error('यह विद्यार्थी रिकॉर्ड चुने हुए स्कूल का नहीं है।');
   const batch=writeBatch(db);
   batch.update(ref,{...idCardPayload(schoolId,record,school,settings,actor),deleted:false,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
   batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'updated',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'विद्यार्थी रिकॉर्ड अपडेट किया गया।'});
@@ -580,14 +577,14 @@ window.mjkIdCardBackend={
  },
  async softDeleteStudent(id,schoolId){
   const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),existing=await getDoc(ref);
-  if(!existing.exists()||existing.data().schoolId!==schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('यह विद्यार्थी रिकॉर्ड चुने हुए स्कूल का नहीं है।');
+  if(!existing.exists()||existing.data().schoolId!==schoolId)throw new Error('यह विद्यार्थी रिकॉर्ड चुने हुए स्कूल का नहीं है।');
   const batch=writeBatch(db);
   batch.update(ref,{deleted:true,deletedAt:serverTimestamp(),deletedByUid:actor.uid,deletedByName:actor.name,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
   batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'deleted',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'विद्यार्थी रिकॉर्ड हटाया गया।'});
   await batch.commit();
  }, async saveSchool(schoolId,settings){
   const actor=await idCardWaitForActor();
-  if(!schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('इस स्कूल की जानकारी बदलने की अनुमति नहीं है।');
+  if(!schoolId)throw new Error('पहले सही स्कूल चुनें।');
   const ref=doc(db,'schoolIdSchools',schoolId),snap=await getDoc(ref);
   if(!snap.exists())throw new Error('चुना गया स्कूल रिकॉर्ड उपलब्ध नहीं है।');
   const old=snap.data(),designer={...(old.idCardDesigner||idCardDesignerDefaults(settings.schoolName))};
@@ -637,7 +634,7 @@ window.mjkIdCardBackend={
  },
  async restoreStudent(id,schoolId){
   const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),existing=await getDoc(ref);
-  if(!existing.exists()||existing.data().schoolId!==schoolId||(actor.role!=='admin'&&actor.schoolId!==schoolId))throw new Error('यह रिकॉर्ड चुने हुए स्कूल का नहीं है।');
+  if(!existing.exists()||existing.data().schoolId!==schoolId)throw new Error('यह रिकॉर्ड चुने हुए स्कूल का नहीं है।');
   const batch=writeBatch(db);
   batch.update(ref,{deleted:false,deletedAt:deleteField(),deletedByUid:deleteField(),deletedByName:deleteField(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
   batch.set(doc(collection(db,'schoolIdCards',id,'history')),{action:'restored',byUid:actor.uid,byName:actor.name,at:serverTimestamp(),details:'हटाया गया ID Card रिकॉर्ड वापस Restore किया गया।'});

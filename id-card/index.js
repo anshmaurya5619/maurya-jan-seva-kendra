@@ -319,7 +319,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
       const context=await backendApi.ready();availableSchools=context.schools||[];
       const selector=$("[data-school-select]");
-      const addSchoolButton=$("[data-action=\\"add-school\\"]");if(addSchoolButton)addSchoolButton.hidden=context.actor?.role!=="admin";const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=context.actor?.role!=="admin";
+      const addSchoolButton=root.querySelector('[data-action="add-school"]');if(addSchoolButton)addSchoolButton.hidden=context.actor?.role!=="admin";const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=context.actor?.role!=="admin";
       if(selector){
         selector.innerHTML='<option value="">स्कूल चुनें</option>'+availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");
         selector.hidden=availableSchools.length===0;
@@ -328,8 +328,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       else{
         if(selector)selector.value="";
         const message=availableSchools.length>1
-          ?"तीन या अधिक नहीं, "+availableSchools.length+" स्कूल उपलब्ध हैं। सूची से सही स्कूल चुनें।"
-          :"स्कूल रजिस्ट्री में अभी कोई स्कूल उपलब्ध नहीं मिला। कोई नया स्कूल अपने-आप नहीं बनाया गया।";
+          ?availableSchools.length+" स्कूल उपलब्ध हैं। ऊपर की सूची से सही स्कूल चुनें।"
+          :"स्कूल रजिस्ट्री में कोई स्कूल उपलब्ध नहीं मिला। कोई नया स्कूल अपने-आप नहीं बनाया गया।";
         setBackendStatus(message,true);
       }
     }catch(error){

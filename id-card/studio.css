@@ -56,7 +56,6 @@
 .mjk-studio-card__actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:27px;padding:5px 7px;border:1px solid #dce4ee;border-radius:7px;background:#fff;color:#40536d;font-size:8px;font-weight:750;white-space:nowrap}
 .mjk-studio-card__actions button:hover{background:#f2f6fc;border-color:#b8c9df}
 .mjk-studio-card__actions button[data-action="studio-pdf"]{color:#244b94}
-.mjk-studio-card__actions button[data-action="studio-png"]{color:#167b5b}
 .mjk-studio-card__actions button[data-action="edit-student"]{flex-basis:auto}
 .mjk-studio-empty{display:grid;justify-items:center;gap:6px;padding:44px 16px;border:1px dashed #cbd5e1;border-radius:12px;background:#fff;color:#718096;text-align:center}
 .mjk-studio-empty strong{color:#425671;font-size:13px}

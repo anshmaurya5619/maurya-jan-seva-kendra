@@ -489,6 +489,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const card = $("[data-live-card]");
     if (!card) return;
     card.dataset.orientation = settings.orientation;
+    const densityFields = [record.father, record.mother, record.dob, record.phone, record.address].filter(value => String(value || "").trim());
+    const densityLength = densityFields.reduce((sum, value) => sum + String(value).trim().length, 0);
+    card.dataset.density = densityFields.length >= 5 || densityLength > 150 || String(record.name || "").length > 28
+      ? "dense" : densityFields.length >= 4 || densityLength > 95 || String(record.name || "").length > 20
+        ? "compact" : "comfortable";
     card.dataset.template = settings.template;
     card.dataset.frame = settings.frameTheme;
     card.style.setProperty("--live-primary", settings.primaryColor);
@@ -584,9 +589,20 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   function buildLiveCardMarkup(record) {
     const id = escapeHtml(record.id);
     const qrPayload=JSON.stringify({v:1,schoolId:backendSchoolId,studentId:record.studentId||record.id,roll:record.roll||"",class:record.cls||""});
-    const labels = settings.labelLanguage === "en" || (settings.labelLanguage === "auto" && window.mjkLang === "en")
-      ? ["Father Name:","Date of Birth:","Mobile:","Address:"]
-      : ["पिता का नाम:","जन्मतिथि:","मोबाइल:","पता:"];
+    const englishLabels = settings.labelLanguage === "en" || (settings.labelLanguage === "auto" && window.mjkLang === "en");
+    const labels = englishLabels
+      ? {father:"Father Name:",mother:"Mother Name:",dob:"Date of Birth:",phone:"Mobile:",address:"Address:"}
+      : {father:"पिता का नाम:",mother:"माता का नाम:",dob:"जन्मतिथि:",phone:"मोबाइल:",address:"पता:"};
+    // Normalize the visual order independently of the order in which fields were typed.
+    const detailFields = [
+      ["father", record.father], ["mother", record.mother], ["dob", record.dob],
+      ["phone", record.phone], ["address", record.address]
+    ].filter(([key, value]) => String(value || "").trim());
+    const detailLength = detailFields.reduce((sum, [, value]) => sum + String(value).trim().length, 0);
+    const density = detailFields.length >= 5 || detailLength > 150 || String(record.name || "").length > 28
+      ? "dense"
+      : detailFields.length >= 4 || detailLength > 95 || String(record.name || "").length > 20
+        ? "compact" : "comfortable";
     const styleValue = "--live-primary:" + settings.primaryColor + ";--live-accent:" + settings.accentColor +
       ";--live-school-font:" + (settings.schoolFont / 100) + "em;--live-detail-scale:" + (settings.detailsFont / 100) +
       ";--live-school-text:" + settings.schoolText + ";--live-student-text:" + settings.studentText +
@@ -600,15 +616,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const stampHtml=settings.stampImage?'<img class="mjk-live-card__stamp" alt="School seal" src="'+escapeHtml(settings.stampImage)+'">':"";
     const qrHidden = settings.qrMode === "barcode" || settings.qrMode === "none" ? " hidden" : "";
     const barcodeHidden = settings.qrMode === "qr" || settings.qrMode === "none" ? " hidden" : "";
-    return '<article class="' + cardClasses + '" data-studio-card="' + id + '" data-orientation="' + escapeHtml(settings.orientation) + '" data-template="' + escapeHtml(settings.template) + '" data-frame="' + escapeHtml(settings.frameTheme) + '" style="' + escapeHtml(styleValue) + '">' +
+    return '<article class="' + cardClasses + '" data-studio-card="' + id + '" data-density="' + density + '" data-orientation="' + escapeHtml(settings.orientation) + '" data-template="' + escapeHtml(settings.template) + '" data-frame="' + escapeHtml(settings.frameTheme) + '" style="' + escapeHtml(styleValue) + '">' +
       '<header class="mjk-live-card__header"><div class="mjk-live-card__school-row"><div class="mjk-live-card__logo">' + logoHtml + '</div><div class="mjk-live-card__school-copy"><strong>' + escapeHtml(settings.schoolName) + '</strong><small>' + escapeHtml(settings.schoolAddress) + '</small></div></div><div class="mjk-live-card__band">विद्यार्थी पहचान पत्र · सत्र ' + escapeHtml(settings.session) + '</div></header>' +
       '<div class="mjk-live-card__body"><div class="mjk-live-card__photo"' + (record.photo ? "" : " hidden") + '>' + photoHtml + '</div>' + (record.name ? '<strong class="mjk-live-card__student">' + escapeHtml(record.name) + '</strong>' : "") + ((record.cls || record.roll) ? '<span class="mjk-live-card__class">' + (record.cls ? 'कक्षा : ' + escapeHtml(record.cls) : "") + (record.roll ? (record.cls ? ' · ' : '') + 'रोल नं. : ' + escapeHtml(record.roll) : "") + '</span>' : "") +
       '<div class="mjk-live-card__details">' +
-      (record.father ? '<div><span>' + labels[0] + '</span><b>' + escapeHtml(record.father) + '</b></div>' : "") +
-      (record.dob ? '<div><span>' + labels[1] + '</span><b>' + escapeHtml(formatDate(record.dob)) + '</b></div>' : "") +
-      (record.phone ? '<div><span>' + labels[2] + '</span><b>' + escapeHtml(record.phone) + '</b></div>' : "") +
-      (record.address ? '<div><span>' + labels[3] + '</span><b>' + escapeHtml(record.address) + '</b></div>' : "") +
-      (record.mother ? '<div><span>' + (labels[0] === "Father Name:" ? "Mother Name:" : "माता का नाम:") + '</span><b>' + escapeHtml(record.mother) + '</b></div>' : "") +
+      detailFields.map(([key, value]) => '<div data-detail-field="' + key + '"><span>' + labels[key] + '</span><b>' + escapeHtml(key === "dob" ? formatDate(value) : value) + '</b></div>').join("") +
       '</div>' +
       '<div class="mjk-live-card__codes">' + stampHtml + '<div class="mjk-live-card__qr" data-id-qr data-code-value="' + escapeHtml(qrPayload) + '" aria-label="Student code"' + qrHidden + '><i></i></div><div class="mjk-live-card__barcode" data-code-value="' + escapeHtml(record.roll || record.id) + '"' + barcodeHidden + '><svg data-id-barcode role="img" aria-label="Barcode"></svg><i></i><small>' + escapeHtml(record.roll || record.id) + '</small></div>' + (signHtml ? '<div class="mjk-live-card__sign">' + signHtml + (settings.signLabel ? '<small>' + escapeHtml(settings.signLabel) + '</small>' : '') + '</div>' : "") + '</div></div>' +
       '<footer class="mjk-live-card__footer">' + (settings.schoolPhone ? '<span>' + escapeHtml(settings.schoolPhone) + '</span>' : "") + (settings.schoolAddress ? '<span>' + escapeHtml(settings.schoolAddress) + '</span>' : "") + '</footer></article>';

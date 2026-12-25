@@ -141,7 +141,7 @@ check(moduleCss.includes('data-density="compact"') && moduleCss.includes('data-d
 check(moduleSource.includes('syncStudentOrientationControls();') && moduleSource.includes('item.classList.toggle("mjk-id-card__preference-active", active)') && moduleSource.includes('item.setAttribute("aria-pressed", String(active))'), 'Portrait and Landscape controls must expose the active state consistently to sighted and assistive users');
 check(moduleCss.includes('.mjk-student-orientation-options button[aria-pressed="true"]') && moduleCss.includes('✓ चुना गया') && moduleCss.includes('background:linear-gradient(135deg,#203f86,#3159a2)'), 'The selected orientation must have a strong blue highlight and explicit selected indicator');
 check(moduleSource.includes("if ($('[data-id-page=\"studio\"]')?.classList.contains(\"is-active\")) renderStudioCards();"), 'Changing orientation outside the Studio must not rebuild the full student gallery and slow the form');
-check(moduleSource.includes('styles.css",import.meta.url).href+"?v=20261225-47"') && html.includes('./id-card/index.js?v=20261225-73'), 'Updated orientation styling and script must bypass browser cache');
+check(moduleSource.includes('styles.css",import.meta.url).href+"?v=20261225-47"') && html.includes('./id-card/index.js?v=20261225-74'), 'Updated orientation styling and script must bypass browser cache');
 
 console.log('PASS: ID Card workspace, isolation, responsive routing, legacy recovery, history restore, and preserved host checks');
 

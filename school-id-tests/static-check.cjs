@@ -115,7 +115,7 @@ check(moduleCss.includes('.mjk-id-card .mjk-id-card__top-actions [data-id-lang].
 
 check(moduleSource.includes('if (button.dataset.idLang)') && moduleSource.includes('applyIdCardPreference("labelLanguage", button.dataset.idLang);') && moduleSource.includes('if (button.dataset.idOrientation)') && moduleSource.includes('applyIdCardPreference("orientation", button.dataset.idOrientation);'), 'Language and orientation buttons must be handled by the root capture click handler');
 check(moduleSource.includes('card.dataset.orientation = settings.orientation;') && moduleSource.includes('renderStudioCards();') && moduleSource.includes('const useEnglishLabels = settings.labelLanguage === "en"'), 'Preference changes must update live card labels and orientation rendering');
-check(html.includes('./id-card/index.js?v=20261225-73'), 'The deployed page must request the new ID Card script cache version');
+check(html.includes('./id-card/index.js?v=20261225-74'), 'The deployed page must request the new ID Card script cache version');
 
 check(moduleSource.includes('localStorage.setItem("mjk-id-card-selected-school-v1",school.id)') && moduleSource.includes('function applySchoolSettings(school)') && moduleSource.includes('settings={...defaultSchoolSettings};'), 'Manual school choice must persist and each school must load isolated saved settings');
 check(html.includes("localStorage.getItem('mjk-id-card-selected-school-v1')") && html.includes("actor.role==='admin'&&savedSchoolId"), 'Admin last-selected school must be restored on refresh without overriding staff assignment');
@@ -144,3 +144,10 @@ check(moduleSource.includes("if ($('[data-id-page=\"studio\"]')?.classList.conta
 check(moduleSource.includes('styles.css",import.meta.url).href+"?v=20261225-47"') && html.includes('./id-card/index.js?v=20261225-73'), 'Updated orientation styling and script must bypass browser cache');
 
 console.log('PASS: ID Card workspace, isolation, responsive routing, legacy recovery, history restore, and preserved host checks');
+
+check(rulesSource.includes('function canManageIdCardSchool(schoolId)') && rulesSource.includes('profile().schoolId == schoolId'), 'ID Card Firestore access must be restricted to admins or the worker assigned to the exact school');
+check(rulesSource.includes('request.resource.data.schoolId == resource.data.schoolId') && rulesSource.includes('canManageIdCardSchool(resource.data.schoolId)'), 'Student schoolId must be immutable and updates/deletes must remain inside the original school');
+check(moduleSource.includes("where('schoolId','==',schoolId)") && !htmlSource.includes("where('schoolName','==',String(schoolName"), 'The live student list must use only the selected schoolId and never merge records by school name');
+check(htmlSource.includes("actor.role==='admin'") && htmlSource.includes("getDoc(doc(db,'schoolIdSchools',actor.schoolId))"), 'Workers must load only their assigned school while admins may select registered schools');
+check(htmlSource.includes('softDeleteStudent(id,schoolId)') && htmlSource.includes('existing.data().schoolId!==schoolId'), 'Edit and delete operations must verify the target record belongs to the currently selected school');
+check(rulesSource.includes('getAfter(/databases/$(database)/documents/schoolIdCards/$(cardId)).data.schoolId'), 'Student history writes must be scoped to the parent card school');

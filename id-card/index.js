@@ -1094,13 +1094,15 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const data=new FormData(form),name=String(data.get("name")||"").trim(),cls=String(data.get("cls")||"").trim(),roll=String(data.get("roll")||"").trim();
     if(!name||!cls){$("[data-form-error]").textContent="विद्यार्थी का नाम और कक्षा भरना जरूरी है।";return;}
     if(!backendConnected||!backendApi||!backendSchool)return showToast("अभी रिकॉर्ड सेव नहीं हुआ। इंटरनेट जाँचकर फिर कोशिश करें।");
+    const targetSchoolId=backendSchoolId,targetSchool=backendSchool,targetSettings={...settings,wordColors:{...(settings.wordColors||{})}};
     const wasEditing=Boolean(editingId),saveNext=event.submitter?.hasAttribute("data-save-next")&&!wasEditing,submitButtons=[...form.querySelectorAll('button[type="submit"]')];
     const record={id:editingId||"",studentId:editingId||("STU-"+Date.now()),name,cls,roll,father:String(data.get("father")||"").trim(),mother:String(data.get("mother")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:formPhoto};
     submitButtons.forEach(item=>item.disabled=true);
     try{
       record.photo=await compressImage(formPhoto,380000);
-      if(wasEditing){await backendApi.updateStudent(backendSchoolId,editingId,record,backendSchool,settings);records=records.map(item=>item.id===editingId?record:item);}
-      else{record.id=await backendApi.createStudent(backendSchoolId,record,backendSchool,settings);records.push(record);studioScopeIds=null;$("[data-search]").value="";classFilter.value="";$("[data-studio-search]").value="";$("[data-studio-class-filter]").value="";}
+      if(backendSchoolId!==targetSchoolId)throw new Error("स्कूल बदल गया है। कृपया विद्यार्थी की जानकारी फिर से जाँचकर सेव करें।");
+      if(wasEditing){await backendApi.updateStudent(targetSchoolId,editingId,record,targetSchool,targetSettings);records=records.map(item=>item.id===editingId?record:item);}
+      else{record.id=await backendApi.createStudent(targetSchoolId,record,targetSchool,targetSettings);records.push(record);studioScopeIds=null;$("[data-search]").value="";classFilter.value="";$("[data-studio-search]").value="";$("[data-studio-class-filter]").value="";}
       previewStudentId=record.id;
       if(saveNext){
         const keepClass=record.cls,nextRoll=suggestNextRoll(keepClass);

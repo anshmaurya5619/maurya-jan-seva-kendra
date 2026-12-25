@@ -532,7 +532,12 @@ window.mjkIdCardBackend={
   const actor=await idCardWaitForActor();
   const snap=await getDocs(collection(db,'schoolIdSchools'));
   let schools=snap.docs.map(d=>({id:d.id,...d.data()}));
-  let school=schools.find(x=>x.id===String(actor.schoolId||''))||schools.find(x=>x.name==='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल')||(schools.length===1?schools[0]:null);
+  let savedSchoolId='';try{savedSchoolId=localStorage.getItem('mjk-id-card-selected-school-v1')||'';}catch(_){}
+  // Staff stay bound to their assigned school. Admin's last manual selection wins on refresh.
+  let school=(actor.role==='admin'&&savedSchoolId?schools.find(x=>x.id===savedSchoolId):null)
+   ||schools.find(x=>x.id===String(actor.schoolId||''))
+   ||schools.find(x=>x.name==='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल')
+   ||(schools.length===1?schools[0]:null);
   if(!school&&schools.length>1)return{actor,school:null,schools};
   if(!school){
    const id='adarsh-vidya-mandir-senior-secondary-school',name='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल',designer=idCardDesignerDefaults(name),ref=doc(db,'schoolIdSchools',id);
@@ -544,17 +549,37 @@ window.mjkIdCardBackend={
  },
  listenStudents(schoolId,schoolName,next,error){
   if(!auth.currentUser)throw new Error('लॉगिन की आवश्यकता है।');
-  // Read only the selected school's already-assigned records. Legacy/unassigned
-  // records are left untouched until an Admin reviews the recovery audit.
-  let stop=null,closed=false;
+  // Merge current school records with safely attributable legacy records.
+  // Legacy records are read-only here: no automatic reassignment or migration.
+  let stopCurrent=null,stopLegacy=null,closed=false,currentDocs=[],legacyDocs=[];
+  const publish=()=>{
+   const byId=new Map();
+   currentDocs.forEach(item=>byId.set(item.id,item));
+   legacyDocs.forEach(item=>{if(!byId.has(item.id))byId.set(item.id,item);});
+   next([...byId.values()].filter(x=>x.deleted!==true));
+  };
   (async()=>{
-   await idCardWaitForActor();
+   const actor=await idCardWaitForActor();
    if(closed)return;
-   stop=onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId)),snap=>{
-    next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true));
+   stopCurrent=onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId)),snap=>{
+    currentDocs=snap.docs.map(d=>({id:d.id,...d.data()}));publish();
    },error);
+   if(actor.role==='admin'){
+    const registry=await getDocs(collection(db,'schoolIdSchools'));
+    const sameName=registry.docs.filter(d=>String(d.data().name||'').trim().toLocaleLowerCase('hi')===String(schoolName||'').trim().toLocaleLowerCase('hi'));
+    if(sameName.length===1&&!closed){
+     const registeredIds=new Set(registry.docs.map(d=>d.id));
+     stopLegacy=onSnapshot(query(collection(db,'schoolIdCards'),where('schoolName','==',String(schoolName||'').trim())),snap=>{
+      legacyDocs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(item=>{
+       const oldSchoolId=String(item.schoolId||'').trim();
+       return (!oldSchoolId||!registeredIds.has(oldSchoolId))&&item.deleted!==true;
+      });
+      publish();
+     },error);
+    }
+   }
   })().catch(err=>{console.error('ID Card records load failed',err);if(!closed&&typeof error==='function')error(err);});
-  return()=>{closed=true;if(stop)stop();};
+  return()=>{closed=true;if(stopCurrent)stopCurrent();if(stopLegacy)stopLegacy();};
  },
  async createStudent(schoolId,record,school,settings){
   const actor=await idCardWaitForActor(),ref=doc(collection(db,'schoolIdCards')),data=idCardPayload(schoolId,record,school,settings,actor);

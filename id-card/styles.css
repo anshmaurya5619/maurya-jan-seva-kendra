@@ -630,3 +630,28 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
   .mjk-id-card__top-actions .mjk-id-card__top-pdf{font-size:10px;padding:7px 8px}
   .mjk-id-card__nav-btn{min-height:0;padding:10px 9px;font-size:11px;line-height:1.25}
 }
+
+
+/* Final visual balance: distinguish Dashboard subtly and improve menu tap/read size. */
+.mjk-id-card__topbar>[data-action="exit-to-dashboard"]{
+  background:#eef4ff;
+  border-color:#b9cbed;
+  color:#214985;
+  font-weight:750;
+  box-shadow:inset 2px 0 0 #e7b84b;
+}
+.mjk-id-card__topbar>[data-action="exit-to-dashboard"]:hover{background:#e4edff;border-color:#9fb9e5}
+.mjk-id-card__nav-btn{
+  min-height:42px;
+  padding:12px 11px;
+  font-size:13px;
+  line-height:1.3;
+}
+@media(max-width:680px){
+  .mjk-id-card__nav-btn{
+    min-height:44px;
+    padding:11px 10px;
+    font-size:12px;
+    line-height:1.3;
+  }
+}

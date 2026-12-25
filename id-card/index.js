@@ -113,7 +113,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         <div class="mjk-id-card__top-actions"><select class="mjk-id-card__quiet" data-school-select aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select><button type="button" class="mjk-id-card__quiet" data-action="add-school">＋ स्कूल जोड़ें</button><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-action="studio-print-all">⇩ सभी PDF (<span data-count-pdf>0</span>)</button></div>
       </header>
       <section class="mjk-id-card__notice" aria-label="तकनीकी जाँच" style="display:block;margin:8px 12px">
-        <button type="button" data-action="show-diagnostics" style="padding:6px 10px;border:1px solid #b9c9df;border-radius:7px;background:#fff;color:#244b94;font-weight:700">समस्या विवरण देखें</button>
+        <button type="button" data-action="show-diagnostics" style="padding:6px 10px;border:1px solid #b9c9df;border-radius:7px;background:#fff;color:#244b94;font-weight:700">तकनीकी जाँच</button>
         <pre data-diagnostics-output hidden style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin:10px 0 0;padding:10px;border-radius:8px;background:#101b2d;color:#e5edf8;font:11px/1.5 monospace"></pre>
       </section>
       <div class="mjk-id-card__layout">
@@ -140,7 +140,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
             <div class="mjk-id-card__page-heading"><div><h1>विद्यार्थी रिकॉर्ड व प्रबंधन</h1><p>कक्षा और रोल नंबर के अनुसार रिकॉर्ड खोजें, जोड़ें और प्रिंट करें।</p></div>
               <div class="mjk-id-card__record-actions"><button type="button" class="mjk-id-card__add-student" data-action="add-student">＋ नया विद्यार्थी</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-blue" data-open-tab="settings">▧ ID Card डिज़ाइन अपलोड</button><button type="button" class="mjk-id-card__action-btn" data-open-tab="settings">⚙ Logo व Principal Sign</button><button type="button" class="mjk-id-card__action-btn mjk-id-card__action-green" data-open-tab="studio" data-open-view="a4">▦ A4 पेज (10 कार्ड) शीट</button><button type="button" class="mjk-id-card__action-btn" data-action="studio-print-all">⎙ सभी A4 प्रिंट</button></div>
             </div>
-            <div class="mjk-id-card__notice" data-backend-status role="status"><span>i</span> सुरक्षित डेटाबेस से कनेक्शन की प्रतीक्षा है…</div>
+            <div class="mjk-id-card__notice" data-backend-status role="status"><span>i</span> सुरक्षित सेवा से जुड़ने की प्रतीक्षा है…</div>
 
             <section class="mjk-id-card__filter-card" aria-label="विद्यार्थी खोज और फ़िल्टर">
               <label class="mjk-id-card__search-wrap"><span>⌕</span><input type="search" data-search placeholder="नाम, रोल नंबर, पिता का नाम, मोबाइल या पता से विद्यार्थी खोजें..." autocomplete="off"></label>
@@ -166,13 +166,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 <p class="mjk-studio-count" data-studio-count>सभी विद्यार्थियों के ID Card</p><div data-studio-gallery class="mjk-studio-grid" aria-live="polite"></div>
 <div class="mjk-studio-empty" data-studio-empty hidden><strong>कोई ID Card नहीं मिला</strong><p>खोज या कक्षा फ़िल्टर बदलें, अथवा नया विद्यार्थी जोड़ें।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="add-student">＋ नया विद्यार्थी</button></div></section>
           <section class="mjk-id-card__page" data-id-page="history"><div class="mjk-id-card__page-heading"><div><h1>स्कूल ID Card इतिहास</h1><p>चुने हुए स्कूल के विद्यार्थी रिकॉर्ड में हुए बदलावों का समय और विवरण।</p></div><button type="button" class="mjk-studio-btn" data-action="refresh-history">↻ इतिहास Refresh</button></div><div class="mjk-id-card__notice" data-history-status role="status">इतिहास लोड करने के लिए प्रतीक्षा करें…</div><div class="mjk-id-card__table-card" data-history-list><div class="mjk-id-card__empty-state">इतिहास लोड हो रहा है…</div></div></section>
-          <section class="mjk-id-card__page" data-id-page="backup"><div class="mjk-id-card__page-heading"><div><h1>Excel एक्सपोर्ट व बैकअप</h1><p>चुने हुए स्कूल के वास्तविक Firestore विद्यार्थी रिकॉर्ड डाउनलोड करें।</p></div></div><div class="mjk-settings-wrap"><section class="mjk-settings-panel"><h2>Excel के लिए CSV Export</h2><p>CSV फ़ाइल Excel और Google Sheets में खुल जाएगी। इसमें विद्यार्थी, कक्षा, रोल नंबर, पिता, जन्मतिथि, मोबाइल, पता और स्कूल का विवरण होगा।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="export-csv">↓ Excel CSV डाउनलोड</button></section><section class="mjk-settings-panel"><h2>पूरा JSON Backup</h2><p>चुने हुए स्कूल के सभी उपलब्ध विद्यार्थी रिकॉर्ड का अलग बैकअप डाउनलोड करें। यह मूल डेटा को बदलेगा नहीं।</p><button type="button" class="mjk-studio-btn" data-action="export-json">↓ JSON Backup डाउनलोड</button></section></div><div class="mjk-id-card__notice" data-backup-status role="status">डेटाबेस से जुड़े रिकॉर्ड ही एक्सपोर्ट होंगे।</div><section class="mjk-settings-panel" data-recovery-panel style="margin-top:14px"><h2>पुराने ID Card डेटा की Recovery जाँच</h2><p>यह जाँच पुराने, बिना स्कूल ID वाले, दूसरे स्कूल ID से जुड़े और हटाए गए रिकॉर्ड खोजेगी। यह केवल पढ़ेगी—किसी रिकॉर्ड को बदलेगी या Restore नहीं करेगी।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="scan-recovery">पुराना डेटा खोजें</button> <button type="button" class="mjk-studio-btn" data-action="export-recovery" disabled>जाँच रिपोर्ट / मिले रिकॉर्ड डाउनलोड करें</button><div class="mjk-id-card__notice" data-recovery-status role="status" style="margin-top:10px">अभी जाँच नहीं हुई है।</div><div data-recovery-results></div></section></section>
+          <section class="mjk-id-card__page" data-id-page="backup"><div class="mjk-id-card__page-heading"><div><h1>Excel एक्सपोर्ट व बैकअप</h1><p>चुने हुए स्कूल के विद्यार्थी रिकॉर्ड डाउनलोड करें।</p></div></div><div class="mjk-settings-wrap"><section class="mjk-settings-panel"><h2>Excel के लिए CSV Export</h2><p>CSV फ़ाइल Excel और Google Sheets में खुल जाएगी। इसमें विद्यार्थी, कक्षा, रोल नंबर, पिता, जन्मतिथि, मोबाइल, पता और स्कूल का विवरण होगा।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="export-csv">↓ Excel CSV डाउनलोड</button></section><section class="mjk-settings-panel"><h2>पूरा JSON Backup</h2><p>चुने हुए स्कूल के सभी उपलब्ध विद्यार्थी रिकॉर्ड का अलग बैकअप डाउनलोड करें। यह मूल डेटा को बदलेगा नहीं।</p><button type="button" class="mjk-studio-btn" data-action="export-json">↓ JSON Backup डाउनलोड</button></section></div><div class="mjk-id-card__notice" data-backup-status role="status">डेटाबेस से जुड़े रिकॉर्ड ही एक्सपोर्ट होंगे।</div><section class="mjk-settings-panel" data-recovery-panel style="margin-top:14px"><h2>पुराने ID Card डेटा की Recovery जाँच</h2><p>यह जाँच पुराने, बिना स्कूल ID वाले, दूसरे स्कूल ID से जुड़े और हटाए गए रिकॉर्ड खोजेगी। यह केवल पढ़ेगी—किसी रिकॉर्ड को बदलेगी या Restore नहीं करेगी।</p><button type="button" class="mjk-studio-btn mjk-studio-btn--primary" data-action="scan-recovery">पुराना डेटा खोजें</button> <button type="button" class="mjk-studio-btn" data-action="export-recovery" disabled>जाँच रिपोर्ट / मिले रिकॉर्ड डाउनलोड करें</button><div class="mjk-id-card__notice" data-recovery-status role="status" style="margin-top:10px">अभी जाँच नहीं हुई है।</div><div data-recovery-results></div></section></section>
           <section class="mjk-id-card__page" data-id-page="settings">
             <div class="mjk-id-card__page-heading"><div><h1>ID Card डिज़ाइन, स्कूल Logo व Principal Sign</h1><p>अपना कस्टम ID Card डिज़ाइन अपलोड करें, स्कूल Logo, Principal Sign और भाषा कस्टमाइज़ करें।</p></div></div>
             <div class="mjk-settings-wrap">
               <section class="mjk-settings-panel">
                 <div class="mjk-settings-panel-head"><div><h2>ID Card डिज़ाइन, स्कूल Logo व Principal Sign सेटिंग्स</h2><p>अपना स्कूल का ID Card डिज़ाइन (PNG/JPG) अपलोड करें और सेटिंग्स कस्टमाइज़ करें।</p></div><button type="button" class="mjk-settings-reset" data-action="reset-settings">↻ डिफॉल्ट रीसेट</button></div>
-                <div class="mjk-settings-note">यहाँ किए गए डिज़ाइन और स्कूल सेटिंग्स सुरक्षित डेटाबेस में सेव होंगे और सभी कार्डों पर लाइव लागू होंगे।</div>
+                <div class="mjk-settings-note">यहाँ किए गए डिज़ाइन और स्कूल की जानकारी सुरक्षित रहेगी और सभी कार्डों पर लागू होगी।</div>
 
                 <section class="mjk-settings-language">
                   <div class="mjk-settings-section-title"><div><strong>◎ ID Card प्रिंट भाषा विकल्प</strong><p>चुनें कि ID Card के लेबल (Class, Roll No, Father Name आदि) किस भाषा में दिखें।</p></div><div class="mjk-settings-inline"><button type="button" data-settings-key="labelLanguage" data-settings-value="en">English सैंपल नाम भरें</button><button type="button" data-settings-key="labelLanguage" data-settings-value="hi">हिंदी सैंपल नाम भरें</button></div></div>
@@ -259,7 +259,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
       <div class="mjk-id-card__modal" data-student-modal hidden><div class="mjk-id-card__modal-backdrop" data-action="close-modal"></div>
         <section class="mjk-id-card__dialog" role="dialog" aria-modal="true" aria-labelledby="student-form-title">
-          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी सुरक्षित डेटाबेस में सेव होगी।</p></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
+          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी सुरक्षित रखी जाएगी।</p></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
           <form data-student-form>
             <div class="mjk-student-entry-layout">
               <div class="mjk-student-entry-main">
@@ -405,8 +405,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       records=items.map(firestoreRecord);
       if(!records.some(x=>x.id===previewStudentId))previewStudentId=records[0]?.id||"";
       backendConnected=true;renderRecords();renderLiveCard();renderStudioCards();
-      setBackendStatus("“"+school.name+"” · डेटाबेस से लाइव कनेक्शन सक्रिय · "+records.length+" विद्यार्थी");
-    },error=>{recordIdCardDiagnostic("Firestore live listener failed",error,{schoolId:backendSchoolId,schoolName:school.name||""});console.error("ID Card live listener failed",error);backendConnected=false;setBackendStatus("डेटाबेस से रिकॉर्ड नहीं पढ़ पाए। अनुमति और इंटरनेट कनेक्शन जाँचें।",true);showToast("विद्यार्थी रिकॉर्ड लोड नहीं हुए।");});
+      setBackendStatus("“"+school.name+"” · सुरक्षित कनेक्शन सक्रिय · "+records.length+" विद्यार्थी");
+    },error=>{recordIdCardDiagnostic("Firestore live listener failed",error,{schoolId:backendSchoolId,schoolName:school.name||""});console.error("ID Card live listener failed",error);backendConnected=false;setBackendStatus("विद्यार्थियों की जानकारी अभी नहीं खुल पाई। इंटरनेट जाँचकर फिर कोशिश करें।",true);showToast("विद्यार्थी रिकॉर्ड लोड नहीं हुए।");});
   }
   function waitForIdCardBackendBridge(timeoutMs=15000){
     if(window.mjkIdCardBackend)return Promise.resolve(window.mjkIdCardBackend);
@@ -437,10 +437,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   async function initializeBackend(){
     recordIdCardDiagnostic("Backend initialization started");
-    setBackendStatus("मुख्य डेटाबेस सेवा से सुरक्षित कनेक्शन जोड़ा जा रहा है…");
+    setBackendStatus("सुरक्षित सेवा से कनेक्शन जोड़ा जा रहा है…");
     try{
       backendApi=window.mjkIdCardBackend||await waitForIdCardBackendBridge();
-      if(!backendApi)throw new Error("ID Card डेटाबेस सेवा उपलब्ध नहीं हुई।");
+      if(!backendApi)throw new Error("ID Card सेवा अभी उपलब्ध नहीं है।");
       setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
       const context=await backendApi.ready();availableSchools=context.schools||[];
       const selector=$("[data-school-select]");
@@ -473,7 +473,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       settings.stampImage=await compressImage(settings.stampImage,150000);
       settings.designImage=await compressImage(settings.designImage,180000);
       await backendApi.saveSchool(backendSchoolId,settings);
-      setBackendStatus("डिज़ाइन और स्कूल सेटिंग्स डेटाबेस में सेव हैं · लाइव");
+      setBackendStatus("डिज़ाइन और स्कूल की जानकारी सुरक्षित रूप से सेव हो गई है।");
     }catch(error){console.error("ID Card settings save failed",error);showToast(idCardUserMessage(error,"settings"));}
   }
   function queueSettingsSave(){clearTimeout(settingsSaveTimer);settingsSaveTimer=setTimeout(persistSettings,650);}
@@ -796,7 +796,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function csvCell(value) { return '"' + String(value ?? "").replace(/"/g, '""') + '"'; }
   function exportStudentCsv() {
-    if (!backendApi) return showToast("डेटाबेस सेवा शुरू नहीं हुई। पेज Refresh करें।");
+    if (!backendApi) return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।");
     if (!backendSchoolId) return showToast("पहले ऊपर से स्कूल चुनें; फिर CSV Export करें।");
     if (!backendConnected) return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।");
     if (!records.length) return showToast("एक्सपोर्ट के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
@@ -807,7 +807,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const status=$("[data-backup-status]"); if(status)status.textContent=records.length+" विद्यार्थी CSV में एक्सपोर्ट हुए।";
   }
   function exportStudentJson() {
-    if (!backendApi) return showToast("डेटाबेस सेवा शुरू नहीं हुई। पेज Refresh करें।");
+    if (!backendApi) return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।");
     if (!backendSchoolId) return showToast("पहले ऊपर से स्कूल चुनें; फिर JSON Backup बनाएँ।");
     if (!backendConnected) return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।");
     if (!records.length) return showToast("बैकअप के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
@@ -817,7 +817,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   async function scanRecovery() {
     const status=$("[data-recovery-status]"),host=$("[data-recovery-results]"),exportBtn=$("[data-action='export-recovery']");
-    if(!backendApi){status.textContent="ID Card डेटाबेस सेवा शुरू नहीं हुई। पेज Refresh करें; कोई रिकॉर्ड नहीं बदला गया।";return;}
+    if(!backendApi){status.textContent="यह सुविधा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें; कोई रिकॉर्ड नहीं बदला गया।";return;}
     status.textContent="पुराने रिकॉर्ड की केवल-पढ़ने वाली जाँच चल रही है…";host.textContent="कृपया प्रतीक्षा करें…";exportBtn.disabled=true;
     try{
       recoveryScan=await backendApi.scanRecovery(backendSchoolId||"",backendSchool?.name||"");
@@ -900,7 +900,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (file.size > 5 * 1024 * 1024) return showToast("इमेज 5 MB से छोटी होनी चाहिए।");
     readPhoto(file, async dataUrl => {
       const key=kind==="design"?"designImage":kind==="logo"?"logoImage":kind==="stamp"?"stampImage":"signImage";
-      try{settings[key]=await compressImage(dataUrl,kind==="logo"?120000:180000);renderLiveCard();renderStudioCards();queueSettingsSave();showToast(kind==="design"?"कस्टम ID Card डिज़ाइन डेटाबेस में सेव हो रहा है।":kind==="logo"?"स्कूल Logo डेटाबेस में सेव हो रहा है।":kind==="stamp"?"स्कूल की मोहर डेटाबेस में सेव हो रही है।":"Principal Sign डेटाबेस में सेव हो रहा है।");}
+      try{settings[key]=await compressImage(dataUrl,kind==="logo"?120000:180000);renderLiveCard();renderStudioCards();queueSettingsSave();showToast(kind==="design"?"कस्टम ID Card डिज़ाइन सुरक्षित किया जा रहा है।":kind==="logo"?"स्कूल का Logo सुरक्षित किया जा रहा है।":kind==="stamp"?"स्कूल की मोहर सुरक्षित की जा रही है।":"प्रधानाचार्य के हस्ताक्षर सुरक्षित किए जा रहे हैं।");}
       catch(error){showToast(idCardUserMessage(error,"photo"));}
     });
   }
@@ -1056,7 +1056,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     event.preventDefault();
     const data=new FormData(form),name=String(data.get("name")||"").trim(),cls=String(data.get("cls")||"").trim(),roll=String(data.get("roll")||"").trim();
     if(!name||!cls||!roll){$("[data-form-error]").textContent="विद्यार्थी का नाम, कक्षा और रोल नंबर भरना जरूरी है।";return;}
-    if(!backendConnected||!backendApi||!backendSchool)return showToast("डेटाबेस कनेक्ट नहीं है। रिकॉर्ड सेव नहीं किया गया।");
+    if(!backendConnected||!backendApi||!backendSchool)return showToast("अभी रिकॉर्ड सेव नहीं हुआ। इंटरनेट जाँचकर फिर कोशिश करें।");
     const wasEditing=Boolean(editingId),saveNext=event.submitter?.hasAttribute("data-save-next")&&!wasEditing,submitButtons=[...form.querySelectorAll('button[type="submit"]')];
     const record={id:editingId||"",studentId:editingId||("STU-"+Date.now()),name,cls,roll,father:String(data.get("father")||"").trim(),mother:String(data.get("mother")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:formPhoto};
     submitButtons.forEach(item=>item.disabled=true);
@@ -1074,7 +1074,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       }
       else closeStudentForm();
       currentPage=Math.max(1,Math.ceil(filteredRecords().length/pageSize));renderRecords();renderStudioCards();renderLiveCard();
-      showToast(saveNext?"विद्यार्थी सेव हुआ। अब अगले विद्यार्थी की जानकारी भरें।":wasEditing?"विद्यार्थी की जानकारी डेटाबेस में अपडेट हुई।":"विद्यार्थी डेटाबेस में सेव हुआ। अब उसकी ID Card प्रिंट या शेयर कर सकते हैं।");
+      showToast(saveNext?"विद्यार्थी सेव हुआ। अब अगले विद्यार्थी की जानकारी भरें।":wasEditing?"विद्यार्थी की जानकारी अपडेट हो गई।":"विद्यार्थी की जानकारी सेव हो गई। अब उसका ID Card प्रिंट या शेयर कर सकते हैं।");
     }catch(error){console.error("ID Card student save failed",error);const message=idCardUserMessage(error,"save");$("[data-form-error]").textContent=message;showToast(message);}
     finally{submitButtons.forEach(item=>item.disabled=false);}
   }
@@ -1089,9 +1089,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     readPhoto(file,async dataUrl=>{
       const record=records.find(item=>item.id===selectedPhotoTarget);if(!record)return;
       try{const photo=await compressImage(dataUrl,380000),updated={...record,photo};
-        if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। फोटो सेव नहीं हुई।");
+        if(!backendConnected)return showToast("अभी फोटो सेव नहीं हुई। इंटरनेट जाँचकर फिर कोशिश करें।");
         await backendApi.updateStudent(backendSchoolId,record.id,updated,backendSchool,settings);
-        records=records.map(item=>item.id===record.id?updated:item);renderRecords();renderStudioCards();renderLiveCard();showToast("विद्यार्थी की फोटो डेटाबेस में सेव हो गई।");
+        records=records.map(item=>item.id===record.id?updated:item);renderRecords();renderStudioCards();renderLiveCard();showToast("विद्यार्थी की फोटो सुरक्षित हो गई।");
       }catch(error){console.error("Student photo save failed",error);showToast(idCardUserMessage(error,"photo"));}
     });
   }
@@ -1168,7 +1168,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         saveIdCardUiState();
       } catch (error) {
         recordIdCardDiagnostic("A4/card view render failed", error, { requestedView: nextView, recordCount: records.length });
-        showToast("यह दृश्य नहीं खुल पाया। 'समस्या विवरण देखें' पर कारण देखें।");
+        showToast("यह दृश्य नहीं खुल पाया। 'तकनीकी जाँच' पर कारण देखें।");
       }
       return;
     }
@@ -1224,7 +1224,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     } else if (action === "delete-student") {
       const record = records.find(item => item.id === id);
       if(record&&window.confirm(record.name+" का ID Card रिकॉर्ड हटाएँ?")){
-        if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। रिकॉर्ड नहीं हटाया गया।");
+        if(!backendConnected)return showToast("अभी रिकॉर्ड नहीं हटाया गया। इंटरनेट जाँचकर फिर कोशिश करें।");
         button.disabled=true;
         backendApi.softDeleteStudent(id).then(()=>{if(Array.isArray(studioScopeIds))studioScopeIds=studioScopeIds.filter(itemId=>itemId!==id);showToast("विद्यार्थी रिकॉर्ड हटाया गया। इतिहास सुरक्षित रखा गया।");}).catch(error=>{console.error("Student delete failed",error);showToast(idCardUserMessage(error,"delete"));}).finally(()=>{button.disabled=false;});
       }
@@ -1266,7 +1266,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     else if (action === "add-school") { const name=window.prompt("नए स्कूल का पूरा नाम लिखें");if(!name||!name.trim())return;const address=window.prompt("स्कूल का पता (वैकल्पिक)","")||"";const phone=window.prompt("स्कूल संपर्क नंबर (वैकल्पिक)","")||"";if(!window.confirm("नया स्कूल जोड़ें? इसके विद्यार्थी और कार्ड अलग रिकॉर्ड में रहेंगे।"))return;button.disabled=true;backendApi.createSchool(name.trim(),address.trim(),phone.trim()).then(school=>{availableSchools.push(school);const sel=$("[data-school-select]");sel.innerHTML='<option value="">स्कूल चुनें</option>'+availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");sel.hidden=false;connectSchool(school);showToast("नया स्कूल जोड़ दिया गया। अब इसकी Logo, मोहर, Sign और जानकारी अलग सेव होगी।");}).catch(error=>{console.error("School create failed",error);showToast(idCardUserMessage(error,"school"));}).finally(()=>{button.disabled=false;}); }
     else if (action === "refresh-history") loadHistory();
     else if (action === "restore-student") {
-      if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। Restore नहीं हुआ।");
+      if(!backendConnected)return showToast("अभी रिकॉर्ड वापस नहीं आया। इंटरनेट जाँचकर फिर कोशिश करें।");
       if(window.confirm("इस विद्यार्थी का हटाया गया ID Card वापस सक्रिय करें?")){
         button.disabled=true;
         backendApi.restoreStudent(id).then(()=>{showToast("ID Card रिकॉर्ड वापस सक्रिय हो गया।");loadHistory();}).catch(error=>{console.error("ID Card restore failed",error);showToast(idCardUserMessage(error,"restore"));}).finally(()=>{button.disabled=false;});
@@ -1401,7 +1401,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     }catch(error){console.error("External student sync failed",error);showToast(idCardUserMessage(error,"save"));return false;}
   }
   const externalStudentHandler = event => {
-    upsertExternalStudent(event.detail).then(savedId=>{if(savedId)showToast("विद्यार्थी डेटाबेस में सेव होकर ID Card Studio में जोड़ दिया गया।");});
+    upsertExternalStudent(event.detail).then(savedId=>{if(savedId)showToast("विद्यार्थी की जानकारी सेव होकर ID Card Studio में जुड़ गई।");});
   };
   window.addEventListener("mjk:id-card:upsert", externalStudentHandler);
   window.mjkIdCardStudio = {

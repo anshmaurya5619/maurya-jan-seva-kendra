@@ -50,6 +50,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       level: error ? "error" : /failed|blocked|timeout|denied|error/i.test(String(stage)) ? "warning" : "info",
       errorName: error?.name ? safeDiagnosticText(error.name, 100) : "",
       errorCode: error?.code ? safeDiagnosticText(error.code, 160) : "",
+      httpStatus: error?.status || error?.statusCode || error?.response?.status || "",
       message: error ? safeDiagnosticText(error.message || error, 1800) : "",
       stack: error?.stack ? safeDiagnosticText(error.stack, 5000) : "",
       details: details && typeof details === "object" ? Object.fromEntries(
@@ -92,7 +93,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     host.innerHTML = idCardDiagnostics.slice().reverse().map(item =>
       '<article style="border:1px solid '+(item.level==="error"?"#f2b8b8":item.level==="warning"?"#f3d7a0":"#dce3ee")+';border-radius:10px;padding:12px;margin:9px 0;background:#fff">'+
       '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>'+escapeHtml(item.stage)+'</strong><small>'+escapeHtml(new Date(item.time).toLocaleString("hi-IN"))+'</small></div>'+
-      (item.errorName?'<p style="margin:7px 0;color:#a12b2b"><b>'+escapeHtml(item.errorName)+(item.errorCode?" · "+escapeHtml(item.errorCode):"")+'</b></p>':'')+
+      (item.errorName?'<p style="margin:7px 0;color:#a12b2b"><b>'+escapeHtml(item.errorName)+(item.errorCode?" · "+escapeHtml(item.errorCode):"")+(item.httpStatus?" · HTTP "+escapeHtml(item.httpStatus):"")+'</b></p>':'')+
       (item.message?'<p style="margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHtml(item.message)+'</p>':'')+
       (Object.keys(item.details||{}).length?'<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#f5f7fb;padding:8px;border-radius:7px">'+escapeHtml(JSON.stringify(item.details,null,2))+'</pre>':'')+
       (item.stack?'<details><summary>पूरा Error Stack / लाइन विवरण</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#f5f7fb;padding:8px;border-radius:7px">'+escapeHtml(item.stack)+'</pre></details>':'')+

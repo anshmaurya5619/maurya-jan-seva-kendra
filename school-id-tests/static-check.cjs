@@ -154,3 +154,7 @@ check(rules.includes('allow read: if admin() || (active() && canManageIdCardScho
 
 check(moduleSource.includes('const openStudentModal=$("[data-student-modal]")') && moduleSource.includes('closeStudentForm();'), 'Changing schools must close any open student form to prevent saving one school student into another school');
 check(moduleSource.includes('const targetSchoolId=backendSchoolId') && moduleSource.includes('saveSchool(targetSchoolId,targetSettings)'), 'Debounced school settings saves must capture their original school and settings snapshot');
+
+check(moduleSource.includes('const targetSchoolId=backendSchoolId,targetSchool=backendSchool,targetSettings='), 'Student form submit must capture the selected school before asynchronous photo processing');
+check(moduleSource.includes('if(backendSchoolId!==targetSchoolId)throw new Error('), 'A school switch during student save must stop the save instead of writing into the newly selected school');
+check(rules.includes('allow read: if active() && canManageIdCardSchool(schoolId);') && rules.includes('allow create: if active() && canManageIdCardSchool(schoolId)'), 'School settings history must remain inside the matching school');

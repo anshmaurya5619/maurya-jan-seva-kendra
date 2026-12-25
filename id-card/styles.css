@@ -869,3 +869,8 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
  .mjk-id-card .mjk-live-card__details>div{grid-template-columns:minmax(70px,.8fr) minmax(0,1.2fr);gap:5px}
  .mjk-id-card .mjk-student-preview-stage{width:100%}
 }
+
+.mjk-id-card__form-grid .mjk-student-field>span{display:block;color:#3b4c65;font-size:12px;font-weight:800;line-height:1.5}
+.mjk-id-card__form-grid .mjk-student-field>span b{color:#c13d47;font-size:11px}
+.mjk-id-card__form-grid .mjk-student-field>b{display:inline}
+.mjk-student-form-actions button{white-space:normal;line-height:1.35}

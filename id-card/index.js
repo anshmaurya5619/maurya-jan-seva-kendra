@@ -868,7 +868,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         '<td class="mjk-id-card__check-col"><input type="checkbox" data-select-record="' + escapeHtml(record.id) + '" aria-label="' + escapeHtml(record.name) + ' चुनें"></td>' +
         '<td><div class="mjk-id-card__student-photo">' + photo + '<div class="mjk-id-card__photo-tools"><button type="button" data-action="camera-photo" data-id="' + escapeHtml(record.id) + '" title="कैमरा से फोटो लें" aria-label="कैमरा से फोटो लें">◎</button><button type="button" data-action="upload-photo" data-id="' + escapeHtml(record.id) + '" title="फोटो अपलोड करें" aria-label="फोटो अपलोड करें">↑</button></div></div></td>' +
         '<td class="mjk-id-card__roll">' + escapeHtml(record.roll) + '</td><td class="mjk-id-card__student-name">' + escapeHtml(record.name) + '</td><td>' + escapeHtml(record.cls) + '</td><td>' + escapeHtml(record.father || "—") + '</td><td class="mjk-id-card__date">' + formatDate(record.dob) + '</td><td class="mjk-id-card__phone">' + escapeHtml(record.phone || "—") + '</td><td>' + escapeHtml(record.address || "—") + '</td>' +
-        '<td><div class="mjk-id-card__row-actions"><button type="button" data-action="print-student" data-id="' + escapeHtml(record.id) + '" title="ID Card प्रिंट">⎙</button><button type="button" data-action="download-student" data-id="' + escapeHtml(record.id) + '" title="PDF डाउनलोड">↓</button><button type="button" data-action="upload-photo" data-id="' + escapeHtml(record.id) + '" title="फोटो बदलें">▧</button><button type="button" data-action="edit-student" data-id="' + escapeHtml(record.id) + '" title="एडिट करें">✎</button><button type="button" class="is-danger" data-action="delete-student" data-id="' + escapeHtml(record.id) + '" title="डिलीट करें">⌫</button></div></td></tr>';
+        '<td><div class="mjk-id-card__row-actions"><button type="button" data-action="print-student" data-id="' + escapeHtml(record.id) + '" title="ID Card प्रिंट">⎙</button><button type="button" data-action="download-student" data-id="' + escapeHtml(record.id) + '" title="PDF डाउनलोड">↓</button><button type="button" data-action="share-student" data-id="' + escapeHtml(record.id) + '" title="विद्यार्थी विवरण शेयर करें">↗</button><button type="button" data-action="upload-photo" data-id="' + escapeHtml(record.id) + '" title="फोटो बदलें">▧</button><button type="button" data-action="edit-student" data-id="' + escapeHtml(record.id) + '" title="एडिट करें">✎</button><button type="button" class="is-danger" data-action="delete-student" data-id="' + escapeHtml(record.id) + '" title="डिलीट करें">⌫</button></div></td></tr>';
     }).join("");
     $("[data-empty-state]").hidden = list.length !== 0;
     $("[data-result-count]").textContent = "कुल " + records.length + " विद्यार्थियों में से " + list.length + " · " + currentPage + " / " + totalPages;
@@ -1059,6 +1059,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       formPhoto = ""; renderFormPhoto(); $("[data-form-photo]").value = "";
     } else if (action === "print-student") printOrDownloadStudent(id, "print");
     else if (action === "download-student") printOrDownloadStudent(id, "download");
+    else if (action === "share-student") {
+      const record=records.find(item=>item.id===id);if(!record)return;
+      const shareText=[record.name,"कक्षा: "+record.cls,"रोल नंबर: "+record.roll,record.father?"पिता: "+record.father:"",record.phone?"मोबाइल: "+record.phone:"","विद्यालय: "+(backendSchool?.name||settings.schoolName)].filter(Boolean).join(" | ");
+      if(navigator.share){navigator.share({title:"विद्यार्थी ID Card विवरण",text:shareText}).catch(error=>{if(error.name!=="AbortError")showToast("शेयर नहीं हो सका।");});}
+      else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(shareText).then(()=>showToast("विद्यार्थी विवरण कॉपी हो गया।")).catch(()=>showToast("शेयर सुविधा उपलब्ध नहीं है।"));}
+      else showToast("इस ब्राउज़र में शेयर सुविधा उपलब्ध नहीं है।");
+    }
     else if (action === "selected-preview") {
       const ids = selectedIds(); if (!ids.length) return showToast("पहले विद्यार्थी चुनें।");
       studioScopeIds = ids; renderStudioCards(); openTab("studio");

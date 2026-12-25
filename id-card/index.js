@@ -734,7 +734,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     }else{
       for(let i=0;i<list.length;i+=10){const page=list.slice(i,i+10);pages.push('<section class="mjk-studio-sheet '+sheetClass+'"><div class="mjk-studio-sheet__grid">'+page.map(buildLiveCardMarkup).join("")+'</div></section>');}
     }
-    const styleUrl=new URL("./styles.css",import.meta.url).href,studioUrl=new URL("./studio.css",import.meta.url).href;
+    const styleUrl=new URL("./styles.css",import.meta.url).href+"?v=20261225-45",studioUrl=new URL("./studio.css",import.meta.url).href+"?v=20261225-45";
     const pageSize=single?(portrait?"54mm 85.6mm":"85.6mm 54mm"):(portrait?"A4 landscape":"A4 portrait");
     const pageMargin=single?"0":"5mm";
     const win=window.open("","_blank");

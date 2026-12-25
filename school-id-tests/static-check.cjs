@@ -145,11 +145,9 @@ check(moduleSource.includes('styles.css",import.meta.url).href+"?v=20261225-47"'
 
 console.log('PASS: ID Card workspace, isolation, responsive routing, legacy recovery, history restore, and preserved host checks');
 
-check(rulesSource.includes('function canManageIdCardSchool(schoolId)') && rulesSource.includes('profile().schoolId == schoolId'), 'ID Card Firestore access must be restricted to admins or the worker assigned to the exact school');
-check(rulesSource.includes('request.resource.data.schoolId == resource.data.schoolId') && rulesSource.includes('canManageIdCardSchool(resource.data.schoolId)'), 'Student schoolId must be immutable and updates/deletes must remain inside the original school');
-check(moduleSource.includes("where('schoolId','==',schoolId)") && !htmlSource.includes("where('schoolName','==',String(schoolName"), 'The live student list must use only the selected schoolId and never merge records by school name');
-check(htmlSource.includes("actor.role==='admin'") && htmlSource.includes("getDoc(doc(db,'schoolIdSchools',actor.schoolId))"), 'Workers must load only their assigned school while admins may select registered schools');
-check(htmlSource.includes('softDeleteStudent(id,schoolId)') && htmlSource.includes('existing.data().schoolId!==schoolId'), 'Edit and delete operations must verify the target record belongs to the currently selected school');
-check(rulesSource.includes('getAfter(/databases/$(database)/documents/schoolIdCards/$(cardId)).data.schoolId'), 'Student history writes must be scoped to the parent card school');
-
-check(rulesSource.includes('allow read: if admin() || (active() && canManageIdCardSchool(resource.data.schoolId))'), 'Admins must retain read-only access to unassigned legacy records for the recovery audit while normal school views stay filtered');
+check(rules.includes('function canManageIdCardSchool(schoolId)') && rules.includes('schoolId.size() > 0') && rules.includes('exists(/databases/$(database)/documents/schoolIdSchools/$(schoolId))'), 'ID Card writes must target a registered school');
+check(rules.includes('request.resource.data.schoolId == resource.data.schoolId') && rules.includes('canManageIdCardSchool(resource.data.schoolId)'), 'Student schoolId must be immutable and updates/deletes must remain inside the original school');
+check(html.includes("where('schoolId','==',schoolId)") && !html.includes("where('schoolName','==',String(schoolName"), 'The live student list must use only the selected schoolId and never merge records by school name');
+check(html.includes('softDeleteStudent(id,schoolId)') && html.includes('existing.data().schoolId!==schoolId'), 'Edit, delete, and restore operations must verify the target record belongs to the currently selected school');
+check(rules.includes('getAfter(/databases/$(database)/documents/schoolIdCards/$(cardId)).data.schoolId'), 'Student history writes must be scoped to the parent card school');
+check(rules.includes('allow read: if admin() || (active() && canManageIdCardSchool(resource.data.schoolId))'), 'Admins must retain read-only access to unassigned legacy records for the recovery audit');

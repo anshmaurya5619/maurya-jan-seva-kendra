@@ -541,7 +541,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       ";--live-detail-text:" + settings.detailText + ";--live-father-text:" + settings.fatherText +
       (settings.designImage ? ';background-image:linear-gradient(#ffffffd9,#ffffffd9),url("' + settings.designImage + '")' : "");
     const cardClasses = ["mjk-live-card",settings.extraBold?"is-extra-bold":"",settings.multiColor?"is-multicolor":"",settings.cropMarks?"has-crop-marks":""].filter(Boolean).join(" ");
-    const photoHtml = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : escapeHtml(initials(record.name));
+    const photoHtml = record.photo ? '<img src="' + escapeHtml(record.photo) + '" alt="' + escapeHtml(record.name) + '">' : (record.name && record.name !== "विद्यार्थी का नाम" ? escapeHtml(initials(record.name)) : "फोटो");
     const logoHtml = settings.logoImage ? '<img src="' + escapeHtml(settings.logoImage) + '" alt="School logo">' : "MJ";
     const signHtml = settings.signImage ? '<img alt="Principal sign" src="' + escapeHtml(settings.signImage) + '">' : '<span>' + escapeHtml(settings.principalName || "") + '</span>';
     const stampHtml=settings.stampImage?'<img class="mjk-live-card__stamp" alt="School seal" src="'+escapeHtml(settings.stampImage)+'">':"";
@@ -698,21 +698,16 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   async function shareStudentCard(id) {
     const record=records.find(item=>item.id===id);if(!record)return;
     const shareText=[record.name,"कक्षा: "+record.cls,"रोल नंबर: "+record.roll,record.father?"पिता: "+record.father:"",record.phone?"मोबाइल: "+record.phone:"","विद्यालय: "+(backendSchool?.name||settings.schoolName)].filter(Boolean).join(" | ");
-    if(typeof window.html2canvas==="function" && navigator.share && typeof File==="function"){
-      let holder=null;
+    if(navigator.share&&typeof File==="function"){
       try{
-        holder=document.createElement("div");holder.style.cssText="position:fixed;left:-12000px;top:0;width:420px;background:#fff;padding:12px";
-        holder.innerHTML=buildLiveCardMarkup(record);document.body.appendChild(holder);
-        const card=holder.querySelector("[data-studio-card]");if(card)applyStudioCardSettings(card,record);
-        const canvas=await window.html2canvas(card,{scale:2,backgroundColor:"#ffffff",useCORS:true});
-        const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-        if(blob){const file=new File([blob],"ID-Card-"+String(record.roll||id)+".png",{type:"image/png"});if(navigator.canShare?.({files:[file]})){await navigator.share({title:"विद्यार्थी ID Card",text:shareText,files:[file]});return;}}
-      }catch(error){if(error.name==="AbortError")return;console.warn("ID Card share image failed",error);}
-      finally{holder?.remove();}
+        const blob=await renderStudentCardPdf(record,true);
+        const file=new File([blob],"ID-Card-"+String(record.roll||id)+".pdf",{type:"application/pdf"});
+        if(navigator.canShare?.({files:[file]})){await navigator.share({title:"विद्यार्थी ID Card PDF",text:shareText,files:[file]});return;}
+      }catch(error){if(error.name==="AbortError")return;console.warn("Student PDF share failed",error);}
     }
     if(navigator.share){try{await navigator.share({title:"विद्यार्थी ID Card विवरण",text:shareText});}catch(error){if(error.name!=="AbortError")showToast("शेयर नहीं हो सका।");}}
     else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(shareText).then(()=>showToast("विद्यार्थी विवरण कॉपी हो गया।")).catch(()=>showToast("शेयर सुविधा उपलब्ध नहीं है।"));}
-    else showToast("इस ब्राउज़र में शेयर सुविधा उपलब्ध नहीं है।");
+    else showToast("शेयर सुविधा उपलब्ध नहीं है।");
   }
 
   function downloadTextFile(filename, content, mimeType) {
@@ -981,10 +976,39 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       }catch(error){console.error("Student photo save failed",error);showToast("फोटो सेव नहीं हुई: "+(error.message||"दोबारा प्रयास करें।"));}
     });
   }
+  async function renderStudentCardPdf(record, shareMode=false) {
+    if(typeof window.html2canvas!=="function")throw new Error("PDF बनाने की सुविधा लोड नहीं हुई।");
+    const portrait=settings.orientation==="portrait",width=portrait?54:85.6,height=portrait?85.6:54;
+    const holder=document.createElement("div");
+    holder.style.cssText="position:fixed;left:-12000px;top:0;width:560px;min-height:900px;padding:0;background:#fff;z-index:-1";
+    holder.innerHTML=buildLiveCardMarkup(record);document.body.appendChild(holder);
+    try{
+      const card=holder.querySelector("[data-studio-card]");
+      if(!card)throw new Error("ID Card डिजाइन नहीं मिला।");
+      applyStudioCardSettings(card,record);
+      if(document.fonts?.ready)await document.fonts.ready;
+      const imgs=[...card.querySelectorAll("img")];
+      await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));
+      const canvas=await window.html2canvas(card,{scale:3,backgroundColor:"#ffffff",useCORS:true,allowTaint:false,logging:false});
+      const jpeg=canvas.toDataURL("image/jpeg",0.96);
+      const JsPDF=window.jspdf?.jsPDF||window.jsPDF;
+      if(!JsPDF)throw new Error("PDF लाइब्रेरी लोड नहीं हुई। पेज Refresh करके फिर प्रयास करें।");
+      const pdf=new JsPDF({orientation:portrait?"portrait":"landscape",unit:"mm",format:[width,height],compress:true});
+      pdf.addImage(jpeg,"JPEG",0,0,width,height,undefined,"FAST");
+      if(shareMode)return pdf.output("blob");
+      pdf.save("ID-Card-"+String(record.roll||record.id).replace(/[^a-z0-9_-]/gi,"-")+".pdf");
+      return true;
+    }finally{holder.remove();}
+  }
+  async function downloadStudentPdf(id) {
+    const record=records.find(item=>item.id===id);if(!record)return;
+    try{await renderStudentCardPdf(record);showToast("विद्यार्थी का ID Card PDF डाउनलोड हो गया।");}
+    catch(error){console.error("Student ID PDF failed",error);showToast(error.message||"PDF नहीं बन पाया। दोबारा प्रयास करें।");}
+  }
   function printOrDownloadStudent(id, mode) {
-    const record = records.find(item => item.id === id);
-    if (!record) return;
-    studioScopeIds = [id]; renderStudioCards(); openTab("studio"); printStudioCards([id]);
+    const record=records.find(item=>item.id===id);if(!record)return;
+    if(mode==="download")return downloadStudentPdf(id);
+    studioScopeIds=[id];renderStudioCards();openTab("studio");printStudioCards([id]);
   }
 
   function handleClick(event) {

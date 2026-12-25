@@ -105,7 +105,7 @@ check(moduleSource.includes('function scanRecovery()') && moduleSource.includes(
 check(moduleSource.includes('new window.QRCode(qr') && moduleSource.includes('function applyStudioCardSettings'), 'Live preview and Studio cards must generate real QR codes');
 check(html.includes('async scanRecovery(selectedSchoolId,selectedSchoolName)') && html.includes('getDocs(collection(db,\'schoolIdCards\'))'), 'Recovery audit must read actual Firestore student records');
 
-console.log('PASS: ID Card workspace, isolation, responsive routing, legacy recovery, history restore, and preserved host checks');
+
 
 check(moduleSource.includes('data-count-studio>0</b>') && moduleSource.includes('data-count-history>0</b>') && moduleSource.includes('$("[data-count-studio]").textContent = String(records.length);'), 'ID Card menu must display live record/card counts and a database-loaded history count');
 check(moduleSource.includes('labelLanguage: "hi"') && moduleSource.includes('mjk-id-card__preference-active') && moduleSource.includes('aria-pressed", String(active)'), 'Hindi or English must always have an explicit selected state and update accessible pressed state');
@@ -129,3 +129,5 @@ check(moduleSource.includes('function waitForIdCardBackendBridge(timeoutMs=15000
 check(moduleSource.includes('selector.innerHTML=\'<option value="">स्कूल चुनें</option>\'+availableSchools.map') && moduleSource.includes('const message=availableSchools.length>1'), 'The school selector must render all registered schools even when no school is automatically selected');
 check(!html.includes("await setDoc(ref,{name,schoolAddress:''"), 'Opening ID Card must never create a placeholder school when the registry is empty');
 check(html.includes('./id-card/index.js?v=20261225-64'), 'The page must load the bridge-race-safe ID Card module version');
+
+console.log('PASS: ID Card workspace, isolation, responsive routing, legacy recovery, history restore, and preserved host checks');

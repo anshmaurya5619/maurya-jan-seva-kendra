@@ -227,7 +227,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
 
       <div class="mjk-id-card__modal" data-student-modal hidden><div class="mjk-id-card__modal-backdrop" data-action="close-modal"></div>
         <section class="mjk-id-card__dialog" role="dialog" aria-modal="true" aria-labelledby="student-form-title">
-          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी सुरक्षित रखी जाएगी।</p></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
+          <header class="mjk-id-card__dialog-head"><div><h2 id="student-form-title">नया विद्यार्थी जोड़ें</h2><p>विद्यार्थी की जानकारी सुरक्षित रखी जाएगी।</p><div class="mjk-student-school-indicator" data-form-school-indicator role="status" aria-live="polite" hidden><span aria-hidden="true">●</span><span data-form-school-name></span><small>चुना हुआ स्कूल</small></div></div><button type="button" class="mjk-id-card__dialog-close" data-action="close-modal" aria-label="बंद करें">×</button></header>
           <form data-student-form>
             <div class="mjk-student-entry-layout">
               <div class="mjk-student-entry-main">
@@ -359,13 +359,20 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(d.wordColors&&typeof d.wordColors==="object")Object.assign(settings,d.wordColors);
   }
   function setBackendStatus(message,error=false){const el=$("[data-backend-status]");if(el){el.textContent=message;el.classList.toggle("is-error",error);}}
+  function syncFormSchoolIndicator(){
+    const indicator=$("[data-form-school-indicator]"),name=$("[data-form-school-name]");
+    if(!indicator||!name)return;
+    const selectedName=String(backendSchool?.name||"").trim();
+    name.textContent=selectedName;
+    indicator.hidden=!selectedName;
+  }
   function connectSchool(school){
     if(!school){backendConnected=false;backendSchool=null;backendSchoolId="";records=[];renderRecords();renderLiveCard();renderStudioCards();setBackendStatus("काम शुरू करने के लिए सही स्कूल चुनें।");return;}
     if(stopStudentListener)stopStudentListener();
     const openStudentModal=$("[data-student-modal]");
     if(openStudentModal && !openStudentModal.hidden)closeStudentForm();
     clearTimeout(settingsSaveTimer);settingsSaveTimer=null;
-    backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;
+    backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;syncFormSchoolIndicator();
     try{localStorage.setItem("mjk-id-card-selected-school-v1",school.id);}catch(_){};
     const historyCount=$("[data-count-history]");if(historyCount)historyCount.textContent="…";
     applySchoolSettings(backendSchool);const crumb=$(".mjk-id-card__breadcrumb span:first-child");if(crumb)crumb.textContent=school.name||"स्कूल चुनें";syncIdCardPreferenceControls();renderRecords();renderLiveCard();renderStudioCards();
@@ -1048,6 +1055,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function openStudentForm(record = null) {
     editingId = record ? record.id : null;
+    syncFormSchoolIndicator();
     formPhoto = record?.photo || "";
     $("[data-student-modal]").hidden = false;
     $("#student-form-title").textContent = record ? "विद्यार्थी जानकारी एडिट करें" : "नया विद्यार्थी जोड़ें";

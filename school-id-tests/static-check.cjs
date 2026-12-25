@@ -157,4 +157,4 @@ check(moduleSource.includes('const targetSchoolId=backendSchoolId') && moduleSou
 
 check(moduleSource.includes('const targetSchoolId=backendSchoolId,targetSchool=backendSchool,targetSettings='), 'Student form submit must capture the selected school before asynchronous photo processing');
 check(moduleSource.includes('if(backendSchoolId!==targetSchoolId)throw new Error('), 'A school switch during student save must stop the save instead of writing into the newly selected school');
-check(rules.includes('allow read: if active() && canManageIdCardSchool(schoolId);') && rules.includes('allow create: if active() && canManageIdCardSchool(schoolId)'), 'School settings history must remain inside the matching school');
+check(rules.includes('allow read: if active() && canManageIdCardSchool(schoolId);') && rules.includes('allow create: if active()\\n          && canManageIdCardSchool(schoolId)'), 'School settings history must remain inside the matching school');

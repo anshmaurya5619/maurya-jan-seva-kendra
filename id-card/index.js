@@ -1488,16 +1488,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const school=availableSchools.find(item=>item.id===schoolSelector.value);
     if(school){try{localStorage.setItem("mjk-id-card-selected-school-v1",school.id);}catch(_){}connectSchool(school);}
   });
-  const idCardErrorListener = event => {
-    if (event.filename && event.filename.includes("/id-card/")) recordIdCardDiagnostic("Uncaught ID Card JavaScript error", event.error || new Error(event.message), { filename: event.filename.split("?")[0], line: event.lineno, column: event.colno });
-  };
-  window.addEventListener("error", idCardErrorListener);
-  window.addEventListener("unhandledrejection", event => {
-    const reason = event.reason;
-    const stack = String(reason?.stack || "");
-    if (!stack.includes("/id-card/") && !stack.includes("mjkIdCardBackend")) return;
-    recordIdCardDiagnostic("Unhandled ID Card promise rejection", reason instanceof Error ? reason : new Error(String(reason || "Unknown rejection")));
-  });
+
   const idCardLiveClickListener = event => {
     const target=event.target.closest("button,[data-id-tab]");
     if(!target||!root.contains(target))return;
@@ -1629,6 +1620,16 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     openStudio() { studioScopeIds = null; renderStudioCards(); openTab("studio"); }
   };
 
+  const idCardErrorListener = event => {
+    if (event.filename && event.filename.includes("/id-card/")) recordIdCardDiagnostic("Uncaught ID Card JavaScript error", event.error || new Error(event.message), { filename: event.filename.split("?")[0], line: event.lineno, column: event.colno });
+  };
+  window.addEventListener("error", idCardErrorListener);
+  window.addEventListener("unhandledrejection", event => {
+    const reason = event.reason;
+    const stack = String(reason?.stack || "");
+    if (!stack.includes("/id-card/") && !stack.includes("mjkIdCardBackend")) return;
+    recordIdCardDiagnostic("Unhandled ID Card promise rejection", reason instanceof Error ? reason : new Error(String(reason || "Unknown rejection")));
+  });
   renderRecords();
   renderLiveCard();
   recordIdCardDiagnostic("ID Card module initialized",null,{moduleInitialized:true,backendBridgeAvailable:!!window.mjkIdCardBackend});

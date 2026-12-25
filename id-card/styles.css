@@ -1117,3 +1117,32 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
 .mjk-id-card .mjk-live-card__barcode[hidden],
 .mjk-id-card .mjk-live-card__stamp[hidden],
 .mjk-id-card .mjk-live-card__sign[hidden]{display:none!important}
+
+
+/* MJK_CARD_READABILITY_BALANCE_V2
+   Keep roll number secondary; allocate more of the physical card to legible student details. */
+.mjk-id-card .mjk-live-card__school-copy strong{font-size:14px;line-height:1.3}
+.mjk-id-card .mjk-live-card__school-copy small{font-size:10px;line-height:1.3}
+.mjk-id-card .mjk-live-card__band{font-size:11px;line-height:1.35;padding:7px 6px}
+.mjk-id-card .mjk-live-card__body{padding:10px 13px 9px}
+.mjk-id-card .mjk-live-card__student{font-size:21px;line-height:1.25}
+.mjk-id-card .mjk-live-card__class{font-size:13px;line-height:1.35}
+.mjk-id-card .mjk-live-card__details{font-size:13px;line-height:1.42;gap:6px;margin-top:9px;padding-top:8px}
+.mjk-id-card .mjk-live-card__details>div{grid-template-columns:minmax(82px,.78fr) minmax(0,1.22fr);gap:6px}
+.mjk-id-card .mjk-live-card__details span{font-size:12px}
+.mjk-id-card .mjk-live-card__details b{font-size:13px;font-weight:650}
+.mjk-id-card .mjk-live-card__roll{
+  margin-top:8px;padding:5px 2px;border:0;border-top:1px solid #d7dfeb;
+  border-radius:0;background:transparent;color:#263d61
+}
+.mjk-id-card .mjk-live-card__roll span{font-size:10px;font-weight:700;letter-spacing:0}
+.mjk-id-card .mjk-live-card__roll strong{font-size:14px;font-weight:800;line-height:1.2}
+.mjk-id-card .mjk-live-card__codes{gap:8px;margin-top:7px;padding-top:6px}
+.mjk-id-card .mjk-live-card__footer{font-size:9px;line-height:1.35}
+@media(max-width:680px){
+ .mjk-id-card .mjk-live-preview-stage .mjk-live-card__student{font-size:20px}
+ .mjk-id-card .mjk-live-preview-stage .mjk-live-card__details{font-size:12px;gap:6px}
+ .mjk-id-card .mjk-live-preview-stage .mjk-live-card__details span{font-size:11px}
+ .mjk-id-card .mjk-live-preview-stage .mjk-live-card__details b{font-size:12px}
+ .mjk-id-card .mjk-live-preview-stage .mjk-live-card__roll{margin-top:7px;padding:5px 2px}
+}

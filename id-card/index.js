@@ -651,7 +651,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const list=filteredStudioRecords(),count=$("[data-studio-count]"),empty=$("[data-studio-empty]");
     if(count)count.textContent=(Array.isArray(studioScopeIds)?"चुने हुए ":"कुल ")+list.length+" ID Card · कुल विद्यार्थी "+records.length;
     if(empty)empty.hidden=list.length>0;
-    $("[data-studio-view]").forEach(button=>{
+    $$("[data-studio-view]").forEach(button=>{
       const active=button.dataset.studioView===studioView;
       button.classList.toggle("mjk-studio-btn--selected",active);
       button.setAttribute("aria-pressed",String(active));

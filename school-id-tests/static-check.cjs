@@ -151,3 +151,5 @@ check(moduleSource.includes("where('schoolId','==',schoolId)") && !htmlSource.in
 check(htmlSource.includes("actor.role==='admin'") && htmlSource.includes("getDoc(doc(db,'schoolIdSchools',actor.schoolId))"), 'Workers must load only their assigned school while admins may select registered schools');
 check(htmlSource.includes('softDeleteStudent(id,schoolId)') && htmlSource.includes('existing.data().schoolId!==schoolId'), 'Edit and delete operations must verify the target record belongs to the currently selected school');
 check(rulesSource.includes('getAfter(/databases/$(database)/documents/schoolIdCards/$(cardId)).data.schoolId'), 'Student history writes must be scoped to the parent card school');
+
+check(rulesSource.includes('allow read: if admin() || (active() && canManageIdCardSchool(resource.data.schoolId))'), 'Admins must retain read-only access to unassigned legacy records for the recovery audit while normal school views stay filtered');

@@ -34,10 +34,16 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   const idCardDiagnosticKey = "mjk-id-card-diagnostic-v1";
   let idCardDiagnosticEntries = [];
   let idCardDiagnosticPanel = null;
+  let lastIdCardDiagnosticClick = null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(idCardDiagnosticKey) || "[]");
+    if (Array.isArray(saved)) idCardDiagnosticEntries = saved.filter(item => item && typeof item.stage === "string").slice(-60);
+  } catch (_) { idCardDiagnosticEntries = []; }
   function renderIdCardDiagnosticPanel() {
     if (!idCardDiagnosticEnabled) return;
     if (!idCardDiagnosticPanel) {
       idCardDiagnosticPanel = document.createElement("details");
+      idCardDiagnosticPanel.open = true;
       idCardDiagnosticPanel.style.cssText = "position:fixed;z-index:2147483000;right:10px;bottom:14px;width:min(94vw,520px);max-height:55vh;overflow:auto;background:#101c32;color:#f7f9ff;border:1px solid #8ca6d8;border-radius:12px;padding:10px;font:12px/1.45 system-ui;box-shadow:0 8px 30px #0005";
       const summary = document.createElement("summary");
       summary.textContent = "अस्थायी ID Card जाँच रिपोर्ट";
@@ -47,16 +53,38 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       const output = document.createElement("pre");
       output.dataset.idCardDiagnosticOutput = "true";
       output.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;max-height:34vh;overflow:auto;background:#1b2b47;padding:8px;border-radius:8px";
+      const mark = document.createElement("button");
+      mark.type = "button";
+      mark.textContent = "समस्या अभी हुई";
+      mark.style.cssText = "padding:9px 12px;margin:4px 6px 8px 0;border:0;border-radius:8px;background:#ffdca8;color:#392600;font-weight:700";
+      mark.addEventListener("click", () => {
+        recordIdCardDiagnostic("User marked problem", null, {
+          lastControl: lastIdCardDiagnosticClick?.control || "not-recorded",
+          lastPage: lastIdCardDiagnosticClick?.page || "unknown"
+        });
+        idCardDiagnosticPanel.open = true;
+      });
       const copy = document.createElement("button");
       copy.type = "button";
-      copy.textContent = "जाँच रिपोर्ट कॉपी करें";
-      copy.style.cssText = "padding:8px 12px;border:0;border-radius:8px;background:#dce8ff;color:#152747;font-weight:700";
+      copy.textContent = "रिपोर्ट कॉपी करें";
+      copy.style.cssText = "padding:9px 12px;margin:4px 0 8px;border:0;border-radius:8px;background:#dce8ff;color:#152747;font-weight:700";
       copy.addEventListener("click", async () => {
         const report = JSON.stringify(idCardDiagnosticEntries, null, 2);
-        try { await navigator.clipboard.writeText(report); copy.textContent = "रिपोर्ट कॉपी हो गई"; }
-        catch (_) { output.textContent = report + "\\n\\nकॉपी नहीं हुई—इस रिपोर्ट को चुनकर कॉपी करें।"; }
+        try {
+          await navigator.clipboard.writeText(report);
+          copy.textContent = "कॉपी हो गई — अब यहाँ भेजें";
+        } catch (_) {
+          output.textContent = report;
+          output.focus?.();
+          const range = document.createRange();
+          range.selectNodeContents(output);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = "रिपोर्ट चुन ली गई — Copy करें";
+        }
       });
-      idCardDiagnosticPanel.append(summary, note, output, copy);
+      idCardDiagnosticPanel.append(summary, note, mark, copy, output);
       document.body.appendChild(idCardDiagnosticPanel);
     }
     const output = idCardDiagnosticPanel.querySelector("[data-id-card-diagnostic-output]");
@@ -67,6 +95,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     for (const key of ["schoolSelected","schoolCount","savedSchoolIdPresent","savedSchoolMatched","recordCount","backendConnected","selectorCount","popupAvailable"]) {
       const value = meta[key];
       if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) safeMeta[key] = value;
+    }
+    for (const key of ["control","page","lastControl","lastPage"]) {
+      if (typeof meta[key] === "string" && /^[a-zA-Z0-9_-]{1,50}$/.test(meta[key])) safeMeta[key] = meta[key];
     }
     if (["selectedSchoolSource","actorRole"].includes(Object.keys(meta).find(key => key === "selectedSchoolSource" || key === "actorRole"))) {
       if (["saved-match","single-school-fallback","account-assigned","manual-selection","none","admin","worker"].includes(meta.selectedSchoolSource)) safeMeta.selectedSchoolSource = meta.selectedSchoolSource;
@@ -85,6 +116,20 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (idCardDiagnosticEnabled) renderIdCardDiagnosticPanel();
     try { console.info("[ID Card diagnostic]", entry); } catch (_) {}
     return entry;
+  }
+  // Capture only the technical identity of the last clicked ID Card control.
+  // Never collect button text, typed values, student/school names, or URLs.
+  if (idCardDiagnosticEnabled) {
+    document.addEventListener("click", event => {
+      const control = event.target?.closest?.("button, a, [role='button']");
+      if (!control || idCardDiagnosticPanel?.contains(control)) return;
+      const page = control.closest?.("[data-id-page]")?.getAttribute("data-id-page") || "unknown";
+      const action = control.getAttribute("data-action") || control.getAttribute("data-id-action") || control.tagName.toLowerCase();
+      const safeControl = /^[a-zA-Z0-9_-]{1,50}$/.test(action) ? action : "other-control";
+      lastIdCardDiagnosticClick = { control: safeControl, page: /^[a-zA-Z0-9_-]{1,50}$/.test(page) ? page : "unknown" };
+      recordIdCardDiagnostic("ID Card control clicked", null, lastIdCardDiagnosticClick);
+    }, true);
+    if (idCardDiagnosticEntries.length) renderIdCardDiagnosticPanel();
   }
   function idCardUserMessage(error, action = "general") {
     const code=String(error?.code||"").toLowerCase();

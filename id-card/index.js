@@ -27,9 +27,110 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.classList.add("mjk-id-card");
   let records = [];
   let backendApi = null, backendSchool = null, backendSchoolId = "", backendActor = null, availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false, studentPreviewObserver = null;
-  // Internal diagnostics are deliberately disabled in the user-facing ID Card module.
-  // Every role receives only the same plain Hindi messages.
-  function recordIdCardDiagnostic() { return null; }
+  // Temporary, opt-in diagnostics. Normal users see no panel and all user-facing
+  // errors remain generic Hindi. Reports contain stage/status metadata only—never
+  // student, school, account, photo, address, phone, or document values.
+  const idCardDiagnosticEnabled = new URLSearchParams(window.location.search).get("idcard-debug") === "1";
+  const idCardDiagnosticKey = "mjk-id-card-diagnostic-v1";
+  let idCardDiagnosticEntries = [];
+  let idCardDiagnosticPanel = null;
+  let lastIdCardDiagnosticClick = null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(idCardDiagnosticKey) || "[]");
+    if (Array.isArray(saved)) idCardDiagnosticEntries = saved.filter(item => item && typeof item.stage === "string").slice(-60);
+  } catch (_) { idCardDiagnosticEntries = []; }
+  function renderIdCardDiagnosticPanel() {
+    if (!idCardDiagnosticEnabled) return;
+    if (!idCardDiagnosticPanel) {
+      idCardDiagnosticPanel = document.createElement("details");
+      idCardDiagnosticPanel.open = true;
+      idCardDiagnosticPanel.style.cssText = "position:fixed;z-index:2147483000;right:10px;bottom:14px;width:min(94vw,520px);max-height:55vh;overflow:auto;background:#101c32;color:#f7f9ff;border:1px solid #8ca6d8;border-radius:12px;padding:10px;font:12px/1.45 system-ui;box-shadow:0 8px 30px #0005";
+      const summary = document.createElement("summary");
+      summary.textContent = "अस्थायी ID Card जाँच रिपोर्ट";
+      summary.style.cssText = "cursor:pointer;font-weight:700;padding:4px";
+      const note = document.createElement("p");
+      note.textContent = "इस रिपोर्ट में केवल तकनीकी चरण और स्थिति है; निजी विद्यार्थी/स्कूल विवरण शामिल नहीं हैं।";
+      const output = document.createElement("pre");
+      output.dataset.idCardDiagnosticOutput = "true";
+      output.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;max-height:34vh;overflow:auto;background:#1b2b47;padding:8px;border-radius:8px";
+      const mark = document.createElement("button");
+      mark.type = "button";
+      mark.textContent = "समस्या अभी हुई";
+      mark.style.cssText = "padding:9px 12px;margin:4px 6px 8px 0;border:0;border-radius:8px;background:#ffdca8;color:#392600;font-weight:700";
+      mark.addEventListener("click", () => {
+        recordIdCardDiagnostic("User marked problem", null, {
+          lastControl: lastIdCardDiagnosticClick?.control || "not-recorded",
+          lastPage: lastIdCardDiagnosticClick?.page || "unknown"
+        });
+        idCardDiagnosticPanel.open = true;
+      });
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.textContent = "रिपोर्ट कॉपी करें";
+      copy.style.cssText = "padding:9px 12px;margin:4px 0 8px;border:0;border-radius:8px;background:#dce8ff;color:#152747;font-weight:700";
+      copy.addEventListener("click", async () => {
+        const report = JSON.stringify(idCardDiagnosticEntries, null, 2);
+        try {
+          await navigator.clipboard.writeText(report);
+          copy.textContent = "कॉपी हो गई — अब यहाँ भेजें";
+        } catch (_) {
+          output.textContent = report;
+          output.focus?.();
+          const range = document.createRange();
+          range.selectNodeContents(output);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = "रिपोर्ट चुन ली गई — Copy करें";
+        }
+      });
+      idCardDiagnosticPanel.append(summary, note, mark, copy, output);
+      document.body.appendChild(idCardDiagnosticPanel);
+    }
+    const output = idCardDiagnosticPanel.querySelector("[data-id-card-diagnostic-output]");
+    if (output) output.textContent = JSON.stringify(idCardDiagnosticEntries.slice(-30), null, 2);
+  }
+  function recordIdCardDiagnostic(eventName, error = null, meta = {}) {
+    const safeMeta = {};
+    for (const key of ["schoolSelected","schoolCount","savedSchoolIdPresent","savedSchoolMatched","recordCount","backendConnected","selectorCount","popupAvailable"]) {
+      const value = meta[key];
+      if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) safeMeta[key] = value;
+    }
+    for (const key of ["control","page","lastControl","lastPage"]) {
+      if (typeof meta[key] === "string" && /^[a-zA-Z0-9_-]{1,50}$/.test(meta[key])) safeMeta[key] = meta[key];
+    }
+    if (["selectedSchoolSource","actorRole"].includes(Object.keys(meta).find(key => key === "selectedSchoolSource" || key === "actorRole"))) {
+      if (["saved-match","single-school-fallback","account-assigned","manual-selection","none","admin","worker"].includes(meta.selectedSchoolSource)) safeMeta.selectedSchoolSource = meta.selectedSchoolSource;
+      if (["admin","worker"].includes(meta.actorRole)) safeMeta.actorRole = meta.actorRole;
+    }
+    const entry = {
+      time: new Date().toISOString(),
+      stage: String(eventName || "unknown").replace(/[^a-zA-Z0-9 _:-]/g, "").slice(0, 90),
+      errorName: error ? String(error.name || "Error").slice(0, 40) : "",
+      errorCode: error ? String(error.code || "").slice(0, 80) : "",
+      meta: safeMeta
+    };
+    idCardDiagnosticEntries.push(entry);
+    if (idCardDiagnosticEntries.length > 60) idCardDiagnosticEntries = idCardDiagnosticEntries.slice(-60);
+    try { sessionStorage.setItem(idCardDiagnosticKey, JSON.stringify(idCardDiagnosticEntries)); } catch (_) {}
+    if (idCardDiagnosticEnabled) renderIdCardDiagnosticPanel();
+    try { console.info("[ID Card diagnostic]", entry); } catch (_) {}
+    return entry;
+  }
+  // Capture only the technical identity of the last clicked ID Card control.
+  // Never collect button text, typed values, student/school names, or URLs.
+  if (idCardDiagnosticEnabled) {
+    document.addEventListener("click", event => {
+      const control = event.target?.closest?.("button, a, [role='button']");
+      if (!control || idCardDiagnosticPanel?.contains(control)) return;
+      const page = control.closest?.("[data-id-page]")?.getAttribute("data-id-page") || "unknown";
+      const action = control.getAttribute("data-action") || control.getAttribute("data-id-action") || control.tagName.toLowerCase();
+      const safeControl = /^[a-zA-Z0-9_-]{1,50}$/.test(action) ? action : "other-control";
+      lastIdCardDiagnosticClick = { control: safeControl, page: /^[a-zA-Z0-9_-]{1,50}$/.test(page) ? page : "unknown" };
+      recordIdCardDiagnostic("ID Card control clicked", null, lastIdCardDiagnosticClick);
+    }, true);
+    if (idCardDiagnosticEntries.length) renderIdCardDiagnosticPanel();
+  }
   function idCardUserMessage(error, action = "general") {
     const code=String(error?.code||"").toLowerCase();
     const name=String(error?.name||"");
@@ -373,6 +474,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(openStudentModal && !openStudentModal.hidden)closeStudentForm();
     clearTimeout(settingsSaveTimer);settingsSaveTimer=null;
     backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;syncFormSchoolIndicator();
+    recordIdCardDiagnostic("School connected",null,{schoolSelected:true,schoolCount:availableSchools.length,backendConnected:false});
     try{localStorage.setItem("mjk-id-card-selected-school-v1",school.id);}catch(_){};
     const historyCount=$("[data-count-history]");if(historyCount)historyCount.textContent="…";
     applySchoolSettings(backendSchool);const crumb=$(".mjk-id-card__breadcrumb span:first-child");if(crumb)crumb.textContent=school.name||"स्कूल चुनें";syncIdCardPreferenceControls();renderRecords();renderLiveCard();renderStudioCards();
@@ -383,6 +485,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       records=items.map(firestoreRecord);
       if(!records.some(x=>x.id===previewStudentId))previewStudentId=records[0]?.id||"";
       backendConnected=true;renderRecords();renderLiveCard();renderStudioCards();
+      recordIdCardDiagnostic("Student snapshot received",null,{schoolSelected:true,schoolCount:availableSchools.length,recordCount:records.length,backendConnected:true});
       setBackendStatus("“"+school.name+"” · सुरक्षित कनेक्शन सक्रिय · "+records.length+" विद्यार्थी");
     },error=>{recordIdCardDiagnostic("Firestore live listener failed",error,{schoolId:backendSchoolId,schoolName:school.name||""});console.error("ID Card live listener failed",error);backendConnected=false;setBackendStatus("विद्यार्थियों की जानकारी अभी नहीं खुल पाई। इंटरनेट जाँचकर फिर कोशिश करें।",true);showToast("विद्यार्थी रिकॉर्ड लोड नहीं हुए।");});
   }
@@ -421,6 +524,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if(!backendApi)throw new Error("ID Card सेवा अभी उपलब्ध नहीं है।");
       setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
       const context=await backendApi.ready();backendActor=context.actor||null;availableSchools=context.schools||[];
+      let diagnosticSavedSchoolId="";try{diagnosticSavedSchoolId=localStorage.getItem("mjk-id-card-selected-school-v1")||"";}catch(_){}
+      const diagnosticSavedSchoolMatched=!!diagnosticSavedSchoolId&&availableSchools.some(item=>item.id===diagnosticSavedSchoolId);
+      recordIdCardDiagnostic("Backend ready",null,{actorRole:backendActor?.role,schoolCount:availableSchools.length,savedSchoolIdPresent:!!diagnosticSavedSchoolId,savedSchoolMatched:diagnosticSavedSchoolMatched,schoolSelected:!!context.school,selectedSchoolSource:context.school?(diagnosticSavedSchoolMatched?"saved-match":availableSchools.length===1?"single-school-fallback":"account-assigned"):"none"});
       const selector=$("[data-school-select]");
       const isAdmin=context.actor?.role==="admin";const addSchoolButton=root.querySelector('[data-action="add-school"]');if(addSchoolButton)addSchoolButton.hidden=!isAdmin;const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=!isAdmin;
       if(selector){
@@ -840,10 +946,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function csvCell(value) { return '"' + String(value ?? "").replace(/"/g, '""') + '"'; }
   function exportStudentCsv() {
-    if (!backendApi) return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।");
-    if (!backendSchoolId) return showToast("पहले ऊपर से स्कूल चुनें; फिर CSV Export करें।");
-    if (!backendConnected) return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।");
-    if (!records.length) return showToast("एक्सपोर्ट के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
+    recordIdCardDiagnostic("CSV export requested",null,{schoolSelected:!!backendSchoolId,backendConnected,recordCount:records.length});
+    if (!backendApi) { recordIdCardDiagnostic("CSV export blocked: backend unavailable"); return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।"); }
+    if (!backendSchoolId) { recordIdCardDiagnostic("CSV export blocked: no school selected"); return showToast("पहले ऊपर से स्कूल चुनें; फिर CSV Export करें।"); }
+    if (!backendConnected) { recordIdCardDiagnostic("CSV export blocked: student listener not ready"); return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।"); }
+    if (!records.length) { recordIdCardDiagnostic("CSV export blocked: no student records"); return showToast("एक्सपोर्ट के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।"); }
     const headers = ["विद्यार्थी का नाम","Student ID","कक्षा","Section","Roll Number","पिता का नाम","माता का नाम","जन्मतिथि","मोबाइल","पता","स्कूल","शैक्षणिक सत्र"];
     const rows = records.map(r => [r.name,r.studentId,r.cls.split(/[- ]/)[0]||"",r.cls.match(/[- ]([^- ]+)$/)?.[1]||"",r.roll,r.father,r.mother,r.dob,r.phone,r.address,settings.schoolName,settings.session]);
     const csv = "\uFEFF" + [headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
@@ -851,10 +958,11 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const status=$("[data-backup-status]"); if(status)status.textContent=records.length+" विद्यार्थी CSV में एक्सपोर्ट हुए।";
   }
   function exportStudentJson() {
-    if (!backendApi) return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।");
-    if (!backendSchoolId) return showToast("पहले ऊपर से स्कूल चुनें; फिर JSON Backup बनाएँ।");
-    if (!backendConnected) return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।");
-    if (!records.length) return showToast("बैकअप के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।");
+    recordIdCardDiagnostic("JSON backup requested",null,{schoolSelected:!!backendSchoolId,backendConnected,recordCount:records.length});
+    if (!backendApi) { recordIdCardDiagnostic("JSON backup blocked: backend unavailable"); return showToast("सेवा अभी शुरू नहीं हुई। पेज Refresh करके फिर कोशिश करें।"); }
+    if (!backendSchoolId) { recordIdCardDiagnostic("JSON backup blocked: no school selected"); return showToast("पहले ऊपर से स्कूल चुनें; फिर JSON Backup बनाएँ।"); }
+    if (!backendConnected) { recordIdCardDiagnostic("JSON backup blocked: student listener not ready"); return showToast("चुने हुए स्कूल के विद्यार्थी अभी लोड नहीं हुए। कनेक्शन जाँचकर फिर प्रयास करें।"); }
+    if (!records.length) { recordIdCardDiagnostic("JSON backup blocked: no student records"); return showToast("बैकअप के लिए कोई विद्यार्थी रिकॉर्ड नहीं मिला।"); }
     const backup={format:"MJK-ID-CARD-BACKUP",version:1,exportedAt:new Date().toISOString(),school:backendSchool,settings,students:records};
     downloadTextFile("ID-Card-Backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(backup,null,2),"application/json");
     const status=$("[data-backup-status]"); if(status)status.textContent=records.length+" विद्यार्थी JSON बैकअप में सुरक्षित किए गए।";
@@ -891,13 +999,15 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     // must not be misreported as a database outage.
     if(!backendApi||!backendSchoolId){if(count)count.textContent="0";status.textContent="पहले ऊपर से स्कूल चुनें; फिर इतिहास देखें।";host.textContent="स्कूल चुनने के बाद इतिहास उपलब्ध होगा।";return;}
     status.textContent="स्कूल का इतिहास लोड हो रहा है…";host.textContent="कृपया प्रतीक्षा करें…";
+    recordIdCardDiagnostic("History load requested",null,{schoolSelected:!!backendSchoolId,backendConnected});
     try {
       const events=await backendApi.listHistory(backendSchoolId);
+      recordIdCardDiagnostic("History loaded",null,{schoolSelected:true,recordCount:events.length,backendConnected});
       if(count)count.textContent=String(events.length);
       if(!events.length){host.innerHTML='<div class="mjk-id-card__empty-state"><strong>अभी कोई इतिहास उपलब्ध नहीं है</strong><p>नए रिकॉर्ड बनाने या बदलने पर इतिहास यहाँ दिखेगा।</p></div>';status.textContent="0 इतिहास रिकॉर्ड";return;}
       host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>दिनांक / समय</th><th>विद्यार्थी</th><th>कक्षा / रोल</th><th>कार्रवाई</th><th>किसने किया</th><th>विवरण</th><th>कार्रवाई</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+escapeHtml(e.atLabel||"समय उपलब्ध नहीं")+'</td><td>'+escapeHtml(e.studentName||"—")+'</td><td>'+escapeHtml([e.className,e.rollNumber].filter(Boolean).join(" · ")||"—")+'</td><td>'+escapeHtml(({created:"नया रिकॉर्ड",updated:"अपडेट",deleted:"हटाया",restored:"Restore"}[e.action]||e.action||"—"))+'</td><td>'+escapeHtml(e.byName||"—")+'</td><td>'+escapeHtml(e.details||"—")+'</td><td>'+(e.deleted&&e.action==="deleted"?'<button type="button" class="mjk-studio-btn" data-action="restore-student" data-id="'+escapeHtml(e.cardId)+'">↶ Restore</button>':"—")+'</td></tr>').join("")+'</tbody></table></div>';
       status.textContent=events.length+" इतिहास रिकॉर्ड मिले।";
-    } catch(error) { if(count)count.textContent="!";console.error("ID Card history load failed",error);status.textContent=idCardUserMessage(error,"history");host.textContent="कृपया दोबारा Refresh करें।"; }
+    } catch(error) { recordIdCardDiagnostic("History load failed",error,{schoolSelected:!!backendSchoolId,backendConnected});if(count)count.textContent="!";console.error("ID Card history load failed",error);status.textContent=idCardUserMessage(error,"history");host.textContent="कृपया दोबारा Refresh करें।"; }
   }
   function resetSettings(resetFonts = false) {
     const defaults = {

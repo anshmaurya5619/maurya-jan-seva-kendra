@@ -537,7 +537,10 @@ window.mjkIdCardBackend={
   let school=(actor.role==='admin'&&savedSchoolId?schools.find(x=>x.id===savedSchoolId):null)
    ||schools.find(x=>x.id===String(actor.schoolId||''))
    ||schools.find(x=>x.name==='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल')
-   ||(schools.length===1?schools[0]:null);
+   // If a saved selection is stale, keep the existing school list usable:
+   // fall back to the first registered school instead of leaving the workspace blank.
+   ||schools[0]
+   ||null;
   if(!school&&schools.length>1)return{actor,school:null,schools};
   if(!school){
    const id='adarsh-vidya-mandir-senior-secondary-school',name='आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल',designer=idCardDesignerDefaults(name),ref=doc(db,'schoolIdSchools',id);
@@ -1608,5 +1611,5 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
 
 
 
-<script type="module" src="./id-card/index.js?v=20261225-62"></script>
+<script type="module" src="./id-card/index.js?v=20261225-63"></script>
 </body></html>

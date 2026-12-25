@@ -711,7 +711,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const host=$("[data-history-list]"),status=$("[data-history-status]"),count=$("[data-count-history]");
     if(!host||!status)return;
     if(count)count.textContent="…";
-    if(!backendConnected||!backendApi||!backendSchoolId){if(count)count.textContent="0";status.textContent="डेटाबेस कनेक्ट नहीं है। इतिहास उपलब्ध नहीं है।";host.textContent="इतिहास लोड नहीं हो सका।";return;}
+    // History reads need an authenticated bridge and selected school, not the
+    // student-listener's first snapshot. Opening History during that snapshot
+    // must not be misreported as a database outage.
+    if(!backendApi||!backendSchoolId){if(count)count.textContent="0";status.textContent="पहले ऊपर से स्कूल चुनें; फिर इतिहास देखें।";host.textContent="स्कूल चुनने के बाद इतिहास उपलब्ध होगा।";return;}
     status.textContent="स्कूल का इतिहास लोड हो रहा है…";host.textContent="कृपया प्रतीक्षा करें…";
     try {
       const events=await backendApi.listHistory(backendSchoolId,backendSchool?.name||settings.schoolName);

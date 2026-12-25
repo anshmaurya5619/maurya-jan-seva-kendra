@@ -973,3 +973,28 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
   .mjk-id-card .mjk-live-card[data-orientation="landscape"]{width:500px;min-width:460px;min-height:330px}
 }
 
+
+/* Mobile overlap correction: keep the student form, preview and action row in normal flow. */
+.mjk-id-card__modal{display:grid!important;align-items:start!important;justify-items:stretch!important;overflow-y:auto!important;overscroll-behavior:contain;padding:0!important}
+.mjk-id-card__dialog{position:relative!important;width:100%!important;height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:clamp(12px,2.2vw,28px)!important}
+.mjk-id-card__dialog>form{display:block!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+.mjk-id-card__dialog-head{position:relative!important;top:auto!important}
+.mjk-student-preview-column{position:static!important;align-self:start!important}
+.mjk-id-card__dialog-actions.mjk-student-form-actions{position:relative!important;inset:auto!important;z-index:1!important;margin-top:16px!important;margin-bottom:0!important;backdrop-filter:none!important}
+.mjk-student-preview-stage{overflow:hidden!important;min-height:0!important}
+.mjk-student-preview-fit{max-width:100%}
+@media(max-width:640px){
+ .mjk-id-card__modal{padding:0!important}
+ .mjk-id-card__dialog{min-height:100dvh!important;padding:10px 10px calc(20px + env(safe-area-inset-bottom))!important}
+ .mjk-id-card__dialog>form{padding-bottom:8px!important}
+ .mjk-id-card__dialog-head{margin-bottom:12px!important}
+ .mjk-student-entry-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+ .mjk-student-entry-main,.mjk-student-preview-column{min-width:0!important;width:100%!important}
+ .mjk-student-preview-column{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ .mjk-student-live-preview{order:0!important;min-width:0!important}
+ .mjk-student-preview-stage{width:100%!important;min-height:0!important;padding:10px!important}
+ .mjk-student-preview-fit{margin-inline:auto!important}
+ .mjk-id-card__dialog-actions.mjk-student-form-actions{display:grid!important;grid-template-columns:1fr 1fr!important;position:relative!important;bottom:auto!important;margin-top:12px!important;padding:10px!important}
+ .mjk-student-form-actions [data-action="close-modal"]{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.mjk-id-card__dialog *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

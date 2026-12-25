@@ -1033,3 +1033,45 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
  .mjk-id-card .mjk-student-preview-stage{overflow:hidden}
  .mjk-id-card .mjk-student-preview-fit{max-width:100%;transform-origin:top center!important}
 }
+
+
+/* Strong, unmistakable selected orientation state on the student form. */
+.mjk-id-card .mjk-student-orientation-options button{
+  position:relative;
+  border:1.5px solid #cbd6e5;
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,color .16s ease;
+}
+.mjk-id-card .mjk-student-orientation-options button.is-selected,
+.mjk-id-card .mjk-student-orientation-options button[aria-pressed="true"]{
+  border:2px solid #203f86!important;
+  background:linear-gradient(135deg,#203f86,#3159a2)!important;
+  color:#fff!important;
+  box-shadow:0 4px 14px #203f8640,inset 0 0 0 1px #ffffff35!important;
+  font-weight:800;
+}
+.mjk-id-card .mjk-student-orientation-options button.is-selected::after,
+.mjk-id-card .mjk-student-orientation-options button[aria-pressed="true"]::after{
+  content:"✓ चुना गया";
+  position:absolute;
+  top:5px;
+  right:7px;
+  padding:2px 6px;
+  border:1px solid #ffffff55;
+  border-radius:20px;
+  background:#ffffff20;
+  color:#fff;
+  font-size:9px;
+  font-weight:800;
+  line-height:1.4;
+}
+.mjk-id-card .mjk-student-orientation-options button.is-selected small,
+.mjk-id-card .mjk-student-orientation-options button[aria-pressed="true"] small{color:#e7efff!important}
+.mjk-id-card .mjk-student-orientation-options button.is-selected .mjk-orientation-icon,
+.mjk-id-card .mjk-student-orientation-options button[aria-pressed="true"] .mjk-orientation-icon{
+  color:#203f86;
+  border-color:#fff;
+  background:linear-gradient(135deg,#eaf1ff,#fff);
+}
+@media(prefers-reduced-motion:reduce){
+ .mjk-id-card .mjk-student-orientation-options button{transition:none}
+}

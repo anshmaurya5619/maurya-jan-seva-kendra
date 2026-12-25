@@ -151,3 +151,6 @@ check(html.includes("where('schoolId','==',schoolId)") && !html.includes("where(
 check(html.includes('softDeleteStudent(id,schoolId)') && html.includes('existing.data().schoolId!==schoolId'), 'Edit, delete, and restore operations must verify the target record belongs to the currently selected school');
 check(rules.includes('getAfter(/databases/$(database)/documents/schoolIdCards/$(cardId)).data.schoolId'), 'Student history writes must be scoped to the parent card school');
 check(rules.includes('allow read: if admin() || (active() && canManageIdCardSchool(resource.data.schoolId))'), 'Admins must retain read-only access to unassigned legacy records for the recovery audit');
+
+check(moduleSource.includes('const openStudentModal=$("[data-student-modal]")') && moduleSource.includes('closeStudentForm();'), 'Changing schools must close any open student form to prevent saving one school student into another school');
+check(moduleSource.includes('const targetSchoolId=backendSchoolId') && moduleSource.includes('saveSchool(targetSchoolId,targetSettings)'), 'Debounced school settings saves must capture their original school and settings snapshot');

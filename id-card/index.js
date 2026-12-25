@@ -874,6 +874,17 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   function handleClick(event) {
     const button = event.target.closest("button");
     if (!button || !root.contains(button)) return;
+    // Route preference taps through one capture-phase handler for mobile reliability.
+    if (button.dataset.idLang) {
+      event.preventDefault();
+      applyIdCardPreference("labelLanguage", button.dataset.idLang);
+      return;
+    }
+    if (button.dataset.idOrientation) {
+      event.preventDefault();
+      applyIdCardPreference("orientation", button.dataset.idOrientation);
+      return;
+    }
     if (button.dataset.idTab) { if (button.dataset.idTab === "studio") { studioScopeIds = null; renderStudioCards(); } return openTab(button.dataset.idTab); }
     if (button.dataset.openTab) { if (button.dataset.openTab === "studio") { studioScopeIds = null; renderStudioCards(); } return openTab(button.dataset.openTab); }
     const action = button.dataset.action, id = button.dataset.id;
@@ -1023,20 +1034,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     renderStudioCards();
     queueSettingsSave();
   }
-  // Bind these controls directly to each button. This avoids depending on the
-  // sidebar's delegated/capture event path on mobile browsers.
-  $$("[data-id-lang]").forEach(button => {
-    button.addEventListener("click", event => {
-      event.preventDefault();
-      applyIdCardPreference("labelLanguage", button.dataset.idLang);
-    });
-  });
-  $$("[data-id-orientation]").forEach(button => {
-    button.addEventListener("click", event => {
-      event.preventDefault();
-      applyIdCardPreference("orientation", button.dataset.idOrientation);
-    });
-  });
   syncIdCardPreferenceControls();
 
   async function upsertExternalStudent(input) {

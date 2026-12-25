@@ -26,7 +26,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.dataset.initialized = "true";
   root.classList.add("mjk-id-card");
   let records = [];
-  let backendApi = null, backendSchool = null, backendSchoolId = "", availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false;
+  let backendApi = null, backendSchool = null, backendSchoolId = "", availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false, studentPreviewObserver = null;
   const idCardDiagnostics = [];
   function recordIdCardDiagnostic(stage, error = null, extra = {}) {
     const item = {
@@ -1279,7 +1279,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   form.addEventListener("change", event => { if(event.target.matches("input,textarea,select")) renderFormPhoto(); });
   const studentPreviewStage=$(".mjk-student-preview-stage");
   if(studentPreviewStage&&typeof ResizeObserver==="function"){
-    const studentPreviewObserver=new ResizeObserver(()=>fitStudentPreviewCard());
+    studentPreviewObserver=new ResizeObserver(()=>fitStudentPreviewCard());
     studentPreviewObserver.observe(studentPreviewStage);
   }else window.addEventListener("resize",fitStudentPreviewCard,{passive:true});
   if(document.fonts?.ready)document.fonts.ready.then(()=>fitStudentPreviewCard()).catch(()=>{});
@@ -1405,7 +1405,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   return {
     root, openTab,
     destroy() {
-      clearTimeout(toastTimer); clearTimeout(settingsSaveTimer); if(stopStudentListener)stopStudentListener();
+      clearTimeout(toastTimer); clearTimeout(settingsSaveTimer); clearTimeout(studentPreviewTimer); if(stopStudentListener)stopStudentListener(); if(studentPreviewObserver)studentPreviewObserver.disconnect(); window.removeEventListener("resize",fitStudentPreviewCard);
       root.removeEventListener("click", handleClick, true);
       window.removeEventListener("input", delegatedInputHandler, true);
       window.removeEventListener("change", delegatedChangeHandler, true);

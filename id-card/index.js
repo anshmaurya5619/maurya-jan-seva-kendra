@@ -237,7 +237,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
             <label>विद्यार्थी का नाम *<input name="name" required maxlength="90" placeholder="पूरा नाम"></label><label>कक्षा *<input name="cls" required maxlength="20" placeholder="जैसे 9-B"></label><label>रोल नंबर *<input name="roll" required maxlength="20" placeholder="रोल नंबर"></label><label>पिता का नाम<input name="father" maxlength="100" placeholder="पिता का पूरा नाम"></label><label>जन्मतिथि<input name="dob" type="date"></label><label>मोबाइल नंबर<input name="phone" inputmode="numeric" maxlength="15" placeholder="मोबाइल नंबर"></label><label class="mjk-id-card__form-wide">विद्यार्थी का पता<textarea name="address" rows="2" maxlength="180" placeholder="पूरा पता"></textarea></label>
           </div>
           <div class="mjk-id-card__photo-field"><div class="mjk-id-card__photo-preview" data-form-photo-preview>फोटो</div><div><strong>विद्यार्थी की फोटो</strong><p>अपलोड करें या कैमरा से खींचें। अधिकतम 5 MB।</p><label class="mjk-id-card__file-btn">फोटो अपलोड<input type="file" accept="image/*" data-form-photo hidden></label><label class="mjk-id-card__file-btn">कैमरा से खींचें<input type="file" accept="image/*" capture="environment" data-form-camera hidden></label><button type="button" class="mjk-id-card__text-btn" data-action="remove-form-photo">फोटो हटाएँ</button></div></div><section class="mjk-student-live-preview"><h3>लाइव ID Card प्रीव्यू</h3><p>जानकारी भरते ही कार्ड अपडेट होगा।</p><div data-student-live-preview></div></section>
-          <p class="mjk-id-card__form-error" data-form-error role="alert"></p><footer class="mjk-id-card__dialog-actions"><button type="button" class="mjk-id-card__cancel" data-action="close-modal">रद्द करें</button><button type="submit" class="mjk-id-card__save">विद्यार्थी सेव करें</button></footer></form>
+          <p class="mjk-id-card__form-error" data-form-error role="alert"></p><footer class="mjk-id-card__dialog-actions"><button type="button" class="mjk-id-card__cancel" data-action="close-modal">रद्द करें</button><button type="submit" class="mjk-id-card__save" data-save-next>सेव करें और अगला विद्यार्थी जोड़ें</button><button type="submit" class="mjk-id-card__save">विद्यार्थी सेव करें</button></footer></form>
         </section>
       </div>
       <input type="file" accept="image/*" capture="environment" data-camera-input hidden><input type="file" accept="image/*" data-upload-input hidden>
@@ -929,15 +929,18 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const data=new FormData(form),name=String(data.get("name")||"").trim(),cls=String(data.get("cls")||"").trim(),roll=String(data.get("roll")||"").trim();
     if(!name||!cls||!roll){$("[data-form-error]").textContent="विद्यार्थी का नाम, कक्षा और रोल नंबर भरना जरूरी है।";return;}
     if(!backendConnected||!backendApi||!backendSchool)return showToast("डेटाबेस कनेक्ट नहीं है। रिकॉर्ड सेव नहीं किया गया।");
-    const wasEditing=Boolean(editingId),button=form.querySelector('[type="submit"]');
+    const wasEditing=Boolean(editingId),saveNext=event.submitter?.hasAttribute("data-save-next")&&!wasEditing,button=form.querySelector('[type="submit"]');
     const record={id:editingId||"",studentId:editingId||("STU-"+Date.now()),name,cls,roll,father:String(data.get("father")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:formPhoto};
     if(button)button.disabled=true;
     try{
       record.photo=await compressImage(formPhoto,380000);
       if(wasEditing){await backendApi.updateStudent(backendSchoolId,editingId,record,backendSchool,settings);records=records.map(item=>item.id===editingId?record:item);}
       else{record.id=await backendApi.createStudent(backendSchoolId,record,backendSchool,settings);records.push(record);studioScopeIds=null;$("[data-search]").value="";classFilter.value="";$("[data-studio-search]").value="";$("[data-studio-class-filter]").value="";}
-      closeStudentForm();currentPage=Math.max(1,Math.ceil(filteredRecords().length/pageSize));renderRecords();renderStudioCards();
-      showToast(wasEditing?"विद्यार्थी की जानकारी डेटाबेस में अपडेट हुई।":"विद्यार्थी डेटाबेस में सेव हुआ और ID Card Studio में दिखेगा।");
+      previewStudentId=record.id;
+      if(saveNext){form.reset();formPhoto="";editingId=null;renderFormPhoto();form.elements.namedItem("name").focus();}
+      else closeStudentForm();
+      currentPage=Math.max(1,Math.ceil(filteredRecords().length/pageSize));renderRecords();renderStudioCards();renderLiveCard();
+      showToast(saveNext?"विद्यार्थी सेव हुआ। अब अगले विद्यार्थी की जानकारी भरें।":wasEditing?"विद्यार्थी की जानकारी डेटाबेस में अपडेट हुई।":"विद्यार्थी डेटाबेस में सेव हुआ। अब उसकी ID Card प्रिंट या शेयर कर सकते हैं।");
     }catch(error){console.error("ID Card student save failed",error);$("[data-form-error]").textContent=error.message||"विद्यार्थी सेव नहीं हुआ।";showToast("विद्यार्थी सेव नहीं हुआ। "+(error.message||"अनुमति जाँचें।"));}
     finally{if(button)button.disabled=false;}
   }

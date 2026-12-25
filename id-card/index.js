@@ -1603,7 +1603,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   };
   window.addEventListener("change", delegatedChangeHandler, true);
   function syncIdCardPreferenceControls() {
-    $ $("[data-id-orientation]").forEach(item => {
+    $("[data-id-orientation]").forEach(item => {
       const active = item.dataset.idOrientation === settings.orientation;
       item.classList.toggle("is-selected", active);
       item.classList.toggle("mjk-studio-btn--selected", active && item.classList.contains("mjk-studio-btn"));
@@ -1635,7 +1635,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     queueSettingsSave();
   }
   function syncStudentOrientationControls(){
-    $ $("[data-form-orientation]").forEach(button=>{
+    $("[data-form-orientation]").forEach(button=>{
       const active=button.dataset.formOrientation===settings.orientation;
       button.classList.toggle("is-selected",active);
       button.setAttribute("aria-pressed",String(active));

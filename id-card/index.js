@@ -28,6 +28,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   let records = [];
   let backendApi = null, backendSchool = null, backendSchoolId = "", availableSchools = [], stopStudentListener = null, settingsSaveTimer = null, backendConnected = false, studentPreviewObserver = null;
   const idCardDiagnostics = [];
+  const diagnosticsButton=root.querySelector('[data-action="show-diagnostics"]');if(diagnosticsButton)diagnosticsButton.hidden=true;
   function recordIdCardDiagnostic(stage, error = null, extra = {}) {
     const item = {
       time: new Date().toISOString(), stage,
@@ -40,6 +41,32 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if (idCardDiagnostics.length > 30) idCardDiagnostics.length = 30;
     renderIdCardDiagnostics();
     return item;
+  }
+  function idCardUserMessage(error, action = "general") {
+    const code=String(error?.code||"").toLowerCase();
+    const name=String(error?.name||"");
+    if(name==="AbortError")return "आपने यह प्रक्रिया रोक दी है।";
+    if(name==="NotAllowedError")return "कैमरा या फ़ाइल की अनुमति नहीं मिली। ब्राउज़र की अनुमति जाँचें।";
+    if(name==="NotFoundError")return "ज़रूरी डिवाइस उपलब्ध नहीं है। दूसरा कैमरा या फ़ोटो विकल्प आज़माएँ।";
+    if(/permission-denied|unauthenticated|auth\/|storage\/unauthorized/.test(code))return "यह काम करने की अनुमति अभी उपलब्ध नहीं है। सही खाते से प्रवेश करके दोबारा कोशिश करें।";
+    if(/unavailable|deadline-exceeded|network-request-failed|network-error|offline/.test(code))return "इंटरनेट या सेवा में अस्थायी समस्या है। कनेक्शन जाँचकर फिर कोशिश करें।";
+    if(/resource-exhausted|quota-exceeded|storage\/quota-exceeded/.test(code))return "अभी सेव करने की सीमा पूरी हो गई है। कुछ देर बाद फिर कोशिश करें।";
+    if(/already-exists/.test(code))return "यह जानकारी पहले से मौजूद है। विवरण जाँचें।";
+    if(/not-found/.test(code))return "माँगा गया रिकॉर्ड नहीं मिला। सूची Refresh करके फिर कोशिश करें।";
+    if(/invalid-argument|data-loss|failed-precondition/.test(code))return "दी गई जानकारी पूरी या सही नहीं है। सभी जरूरी विवरण जाँचें।";
+    if(action==="connect")return "स्कूल के रिकॉर्ड अभी लोड नहीं हो पाए। इंटरनेट जाँचें और पेज Refresh करें।";
+    if(action==="save")return "जानकारी सेव नहीं हुई। इंटरनेट और जरूरी विवरण जाँचकर फिर कोशिश करें।";
+    if(action==="photo")return "फोटो सेव नहीं हुई। JPG, PNG या WebP की छोटी फोटो चुनकर फिर कोशिश करें।";
+    if(action==="pdf")return "PDF तैयार नहीं हो पाया। पेज Refresh करके दोबारा कोशिश करें।";
+    if(action==="history")return "इतिहास अभी लोड नहीं हो पाया। थोड़ी देर बाद फिर कोशिश करें।";
+    if(action==="recovery")return "पुराने रिकॉर्ड की जाँच पूरी नहीं हो पाई। कनेक्शन जाँचकर फिर कोशिश करें।";
+    if(action==="settings")return "डिज़ाइन की सेटिंग सेव नहीं हुई। थोड़ी देर बाद फिर कोशिश करें।";
+    if(action==="delete")return "रिकॉर्ड नहीं हटाया गया। अनुमति और कनेक्शन जाँचकर फिर कोशिश करें।";
+    if(action==="restore")return "रिकॉर्ड वापस नहीं आया। सूची Refresh करके फिर कोशिश करें।";
+    if(action==="school")return "स्कूल नहीं जुड़ पाया। जरूरी जानकारी जाँचकर फिर कोशिश करें।";
+    if(action==="print")return "प्रिंट तैयार नहीं हुआ। पेज Refresh करके फिर कोशिश करें।";
+    if(action==="share")return "शेयर नहीं हो पाया। PDF डाउनलोड करके भेजने का प्रयास करें।";
+    return "अभी यह काम पूरा नहीं हो पाया। कृपया थोड़ी देर बाद फिर कोशिश करें।";
   }
   function renderIdCardDiagnostics() {
     const output = $("[data-diagnostics-output]");
@@ -417,7 +444,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       setBackendStatus("आपके सुरक्षित खाते और स्कूल रिकॉर्ड की जाँच हो रही है…");
       const context=await backendApi.ready();availableSchools=context.schools||[];
       const selector=$("[data-school-select]");
-      const addSchoolButton=root.querySelector('[data-action="add-school"]');if(addSchoolButton)addSchoolButton.hidden=context.actor?.role!=="admin";const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=context.actor?.role!=="admin";
+      const isAdmin=context.actor?.role==="admin";const addSchoolButton=root.querySelector('[data-action="add-school"]');if(addSchoolButton)addSchoolButton.hidden=!isAdmin;const recoveryPanel=$("[data-recovery-panel]");if(recoveryPanel)recoveryPanel.hidden=!isAdmin;const diagnosticButton=root.querySelector('[data-action="show-diagnostics"]');if(diagnosticButton)diagnosticButton.hidden=!isAdmin;
       if(selector){
         selector.innerHTML='<option value="">स्कूल चुनें</option>'+availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");
         selector.hidden=availableSchools.length===0;
@@ -434,8 +461,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       backendApi=window.mjkIdCardBackend||null;
       recordIdCardDiagnostic("ID Card backend initialization failed",error);
       console.error("ID Card backend initialization failed",error);
-      setBackendStatus(error.message||"डेटाबेस कनेक्शन नहीं हो पाया।",true);
-      showToast(error.message||"ID Card डेटाबेस कनेक्शन नहीं हो पाया।");
+      setBackendStatus(idCardUserMessage(error,"connect"),true);
+      showToast(idCardUserMessage(error,"connect"));
     }
   }
   async function persistSettings(){
@@ -447,7 +474,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       settings.designImage=await compressImage(settings.designImage,180000);
       await backendApi.saveSchool(backendSchoolId,settings);
       setBackendStatus("डिज़ाइन और स्कूल सेटिंग्स डेटाबेस में सेव हैं · लाइव");
-    }catch(error){console.error("ID Card settings save failed",error);showToast("डिज़ाइन सेटिंग्स सेव नहीं हुईं: "+(error.message||"अनुमति जाँचें।"));}
+    }catch(error){console.error("ID Card settings save failed",error);showToast(idCardUserMessage(error,"settings"));}
   }
   function queueSettingsSave(){clearTimeout(settingsSaveTimer);settingsSaveTimer=setTimeout(persistSettings,650);}
   async function compressImage(dataUrl,maxChars=380000){
@@ -804,7 +831,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
        '<tr><td>स्कूल नाम नहीं मिला / अस्पष्ट</td><td>'+c.unmatched+'</td><td>मैन्युअल पहचान जरूरी</td></tr>'+
        '</tbody></table></div><p class="mjk-id-card__notice">पूरा मूल डेटा JSON में डाउनलोड कर जाँच सकते हैं। कोई डेटा अपने-आप नए स्कूल में नहीं जोड़ा जाएगा।</p>';
       exportBtn.disabled=false;
-    }catch(error){recoveryScan=null;status.textContent="जाँच पूरी नहीं हुई: "+(error.message||"अनुमति या नेटवर्क जाँचें।");host.textContent="कोई रिकॉर्ड बदला नहीं गया।";}
+    }catch(error){recoveryScan=null;status.textContent=idCardUserMessage(error,"recovery");host.textContent="कोई रिकॉर्ड बदला नहीं गया।";}
   }
   function exportRecoveryScan(){
     if(!recoveryScan)return showToast("पहले पुराने डेटा की जाँच चलाएँ।");
@@ -826,7 +853,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if(!events.length){host.innerHTML='<div class="mjk-id-card__empty-state"><strong>अभी कोई इतिहास उपलब्ध नहीं है</strong><p>नए रिकॉर्ड बनाने या बदलने पर इतिहास यहाँ दिखेगा।</p></div>';status.textContent="0 इतिहास रिकॉर्ड";return;}
       host.innerHTML='<div class="mjk-id-card__table-scroll"><table class="mjk-id-card__records-table"><thead><tr><th>दिनांक / समय</th><th>विद्यार्थी</th><th>कक्षा / रोल</th><th>कार्रवाई</th><th>किसने किया</th><th>विवरण</th><th>कार्रवाई</th></tr></thead><tbody>'+events.map(e=>'<tr><td>'+escapeHtml(e.atLabel||"समय उपलब्ध नहीं")+'</td><td>'+escapeHtml(e.studentName||"—")+'</td><td>'+escapeHtml([e.className,e.rollNumber].filter(Boolean).join(" · ")||"—")+'</td><td>'+escapeHtml(({created:"नया रिकॉर्ड",updated:"अपडेट",deleted:"हटाया",restored:"Restore"}[e.action]||e.action||"—"))+'</td><td>'+escapeHtml(e.byName||"—")+'</td><td>'+escapeHtml(e.details||"—")+'</td><td>'+(e.deleted&&e.action==="deleted"?'<button type="button" class="mjk-studio-btn" data-action="restore-student" data-id="'+escapeHtml(e.cardId)+'">↶ Restore</button>':"—")+'</td></tr>').join("")+'</tbody></table></div>';
       status.textContent=events.length+" इतिहास रिकॉर्ड मिले।";
-    } catch(error) { if(count)count.textContent="!";console.error("ID Card history load failed",error);status.textContent="इतिहास लोड नहीं हुआ: "+(error.message||"अनुमति जाँचें।");host.textContent="कृपया दोबारा Refresh करें।"; }
+    } catch(error) { if(count)count.textContent="!";console.error("ID Card history load failed",error);status.textContent=idCardUserMessage(error,"history");host.textContent="कृपया दोबारा Refresh करें।"; }
   }
   function resetSettings(resetFonts = false) {
     const defaults = {
@@ -874,7 +901,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     readPhoto(file, async dataUrl => {
       const key=kind==="design"?"designImage":kind==="logo"?"logoImage":kind==="stamp"?"stampImage":"signImage";
       try{settings[key]=await compressImage(dataUrl,kind==="logo"?120000:180000);renderLiveCard();renderStudioCards();queueSettingsSave();showToast(kind==="design"?"कस्टम ID Card डिज़ाइन डेटाबेस में सेव हो रहा है।":kind==="logo"?"स्कूल Logo डेटाबेस में सेव हो रहा है।":kind==="stamp"?"स्कूल की मोहर डेटाबेस में सेव हो रही है।":"Principal Sign डेटाबेस में सेव हो रहा है।");}
-      catch(error){showToast(error.message||"इमेज सेव नहीं हुई।");}
+      catch(error){showToast(idCardUserMessage(error,"photo"));}
     });
   }
   function updateStats() {
@@ -1048,7 +1075,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       else closeStudentForm();
       currentPage=Math.max(1,Math.ceil(filteredRecords().length/pageSize));renderRecords();renderStudioCards();renderLiveCard();
       showToast(saveNext?"विद्यार्थी सेव हुआ। अब अगले विद्यार्थी की जानकारी भरें।":wasEditing?"विद्यार्थी की जानकारी डेटाबेस में अपडेट हुई।":"विद्यार्थी डेटाबेस में सेव हुआ। अब उसकी ID Card प्रिंट या शेयर कर सकते हैं।");
-    }catch(error){console.error("ID Card student save failed",error);$("[data-form-error]").textContent=error.message||"विद्यार्थी सेव नहीं हुआ।";showToast("विद्यार्थी सेव नहीं हुआ। "+(error.message||"अनुमति जाँचें।"));}
+    }catch(error){console.error("ID Card student save failed",error);const message=idCardUserMessage(error,"save");$("[data-form-error]").textContent=message;showToast(message);}
     finally{submitButtons.forEach(item=>item.disabled=false);}
   }
   function openPhotoPicker(id, mode) {
@@ -1065,7 +1092,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। फोटो सेव नहीं हुई।");
         await backendApi.updateStudent(backendSchoolId,record.id,updated,backendSchool,settings);
         records=records.map(item=>item.id===record.id?updated:item);renderRecords();renderStudioCards();renderLiveCard();showToast("विद्यार्थी की फोटो डेटाबेस में सेव हो गई।");
-      }catch(error){console.error("Student photo save failed",error);showToast("फोटो सेव नहीं हुई: "+(error.message||"दोबारा प्रयास करें।"));}
+      }catch(error){console.error("Student photo save failed",error);showToast(idCardUserMessage(error,"photo"));}
     });
   }
   async function renderStudentCardPdf(record, shareMode=false) {
@@ -1100,7 +1127,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   async function downloadStudentPdf(id) {
     const record=records.find(item=>item.id===id);if(!record)return;
     try{await renderStudentCardPdf(record);showToast("विद्यार्थी का ID Card PDF डाउनलोड हो गया।");}
-    catch(error){console.error("Student ID PDF failed",error);showToast(error.message||"PDF नहीं बन पाया। दोबारा प्रयास करें।");}
+    catch(error){console.error("Student ID PDF failed",error);showToast(idCardUserMessage(error,"pdf"));}
   }
   function printOrDownloadStudent(id, mode) {
     const record=records.find(item=>item.id===id);if(!record)return;
@@ -1154,7 +1181,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         studioScopeIds = null;
         if (button.dataset.openView === "a4") studioView = "a4";
         try { renderStudioCards(); }
-        catch (error) { recordIdCardDiagnostic("Open ID Card studio failed",error,{requestedView:studioView}); showToast("ID Card स्टूडियो नहीं खुला। समस्या विवरण देखें।"); }
+        catch (error) { recordIdCardDiagnostic("Open ID Card studio failed",error,{requestedView:studioView}); showToast("ID Card स्टूडियो अभी नहीं खुला। पेज Refresh करके फिर कोशिश करें।"); }
       }
       return openTab(button.dataset.openTab);
     }
@@ -1199,7 +1226,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       if(record&&window.confirm(record.name+" का ID Card रिकॉर्ड हटाएँ?")){
         if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। रिकॉर्ड नहीं हटाया गया।");
         button.disabled=true;
-        backendApi.softDeleteStudent(id).then(()=>{if(Array.isArray(studioScopeIds))studioScopeIds=studioScopeIds.filter(itemId=>itemId!==id);showToast("विद्यार्थी रिकॉर्ड हटाया गया। इतिहास सुरक्षित रखा गया।");}).catch(error=>{console.error("Student delete failed",error);showToast("रिकॉर्ड नहीं हटाया गया: "+(error.message||"अनुमति जाँचें।"));}).finally(()=>{button.disabled=false;});
+        backendApi.softDeleteStudent(id).then(()=>{if(Array.isArray(studioScopeIds))studioScopeIds=studioScopeIds.filter(itemId=>itemId!==id);showToast("विद्यार्थी रिकॉर्ड हटाया गया। इतिहास सुरक्षित रखा गया।");}).catch(error=>{console.error("Student delete failed",error);showToast(idCardUserMessage(error,"delete"));}).finally(()=>{button.disabled=false;});
       }
     } else if (action === "camera-photo") openPhotoPicker(id, "camera");
     else if (action === "upload-photo") openPhotoPicker(id, "upload");
@@ -1224,7 +1251,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
         printStudioCards();
       } catch (error) {
         recordIdCardDiagnostic("A4 print action failed", error, { backendConnected, recordCount: records.length, schoolId: backendSchoolId });
-        showToast("A4 प्रिंट शुरू नहीं हुआ। समस्या विवरण देखें।");
+        showToast(idCardUserMessage(error,"print"));
       }
     }
     else if (action === "clear-selection") {
@@ -1236,13 +1263,13 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     else if (action === "clear-logo") { settings.logoImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
     else if (action === "clear-sign") { settings.signImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
     else if (action === "clear-stamp") { settings.stampImage = ""; renderLiveCard(); renderStudioCards(); queueSettingsSave(); }
-    else if (action === "add-school") { const name=window.prompt("नए स्कूल का पूरा नाम लिखें");if(!name||!name.trim())return;const address=window.prompt("स्कूल का पता (वैकल्पिक)","")||"";const phone=window.prompt("स्कूल संपर्क नंबर (वैकल्पिक)","")||"";if(!window.confirm("नया स्कूल जोड़ें? इसके विद्यार्थी और कार्ड अलग रिकॉर्ड में रहेंगे।"))return;button.disabled=true;backendApi.createSchool(name.trim(),address.trim(),phone.trim()).then(school=>{availableSchools.push(school);const sel=$("[data-school-select]");sel.innerHTML='<option value="">स्कूल चुनें</option>'+availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");sel.hidden=false;connectSchool(school);showToast("नया स्कूल जोड़ दिया गया। अब इसकी Logo, मोहर, Sign और जानकारी अलग सेव होगी।");}).catch(error=>{console.error("School create failed",error);showToast("स्कूल नहीं जुड़ा: "+(error.message||"अनुमति जाँचें।"));}).finally(()=>{button.disabled=false;}); }
+    else if (action === "add-school") { const name=window.prompt("नए स्कूल का पूरा नाम लिखें");if(!name||!name.trim())return;const address=window.prompt("स्कूल का पता (वैकल्पिक)","")||"";const phone=window.prompt("स्कूल संपर्क नंबर (वैकल्पिक)","")||"";if(!window.confirm("नया स्कूल जोड़ें? इसके विद्यार्थी और कार्ड अलग रिकॉर्ड में रहेंगे।"))return;button.disabled=true;backendApi.createSchool(name.trim(),address.trim(),phone.trim()).then(school=>{availableSchools.push(school);const sel=$("[data-school-select]");sel.innerHTML='<option value="">स्कूल चुनें</option>'+availableSchools.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.name||item.id)+'</option>').join("");sel.hidden=false;connectSchool(school);showToast("नया स्कूल जोड़ दिया गया। अब इसकी Logo, मोहर, Sign और जानकारी अलग सेव होगी।");}).catch(error=>{console.error("School create failed",error);showToast(idCardUserMessage(error,"school"));}).finally(()=>{button.disabled=false;}); }
     else if (action === "refresh-history") loadHistory();
     else if (action === "restore-student") {
       if(!backendConnected)return showToast("डेटाबेस कनेक्ट नहीं है। Restore नहीं हुआ।");
       if(window.confirm("इस विद्यार्थी का हटाया गया ID Card वापस सक्रिय करें?")){
         button.disabled=true;
-        backendApi.restoreStudent(id).then(()=>{showToast("ID Card रिकॉर्ड वापस सक्रिय हो गया।");loadHistory();}).catch(error=>{console.error("ID Card restore failed",error);showToast("Restore नहीं हुआ: "+(error.message||"अनुमति जाँचें।"));}).finally(()=>{button.disabled=false;});
+        backendApi.restoreStudent(id).then(()=>{showToast("ID Card रिकॉर्ड वापस सक्रिय हो गया।");loadHistory();}).catch(error=>{console.error("ID Card restore failed",error);showToast(idCardUserMessage(error,"restore"));}).finally(()=>{button.disabled=false;});
       }
     }
     else if (action === "scan-recovery") scanRecovery();
@@ -1371,7 +1398,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       else{next.id=await backendApi.createStudent(backendSchoolId,next,backendSchool,settings);records.push(next);}
       studioScopeIds=null;$("[data-search]").value="";classFilter.value="";$("[data-studio-search]").value="";$("[data-studio-class-filter]").value="";
       renderRecords();renderLiveCard();renderStudioCards();return next.id;
-    }catch(error){console.error("External student sync failed",error);showToast("विद्यार्थी सिंक नहीं हुआ: "+(error.message||""));return false;}
+    }catch(error){console.error("External student sync failed",error);showToast(idCardUserMessage(error,"save"));return false;}
   }
   const externalStudentHandler = event => {
     upsertExternalStudent(event.detail).then(savedId=>{if(savedId)showToast("विद्यार्थी डेटाबेस में सेव होकर ID Card Studio में जोड़ दिया गया।");});

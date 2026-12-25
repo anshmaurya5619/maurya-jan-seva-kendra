@@ -336,8 +336,8 @@ body {
 
 
 
-  <link rel="stylesheet" href="./id-card/styles.css?v=20261225-45">
-  <link rel="stylesheet" href="./id-card/studio.css?v=20261225-47">
+  <link rel="stylesheet" href="./id-card/styles.css?v=20261225-46">
+  <link rel="stylesheet" href="./id-card/studio.css?v=20261225-48">
   <link rel="stylesheet" href="./assets/responsive-layout.css?v=20261224-4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head><body class="mjk-auth-pending">
@@ -536,9 +536,11 @@ window.mjkIdCardBackend={
   if(actor.role==='admin'){
    const snap=await getDocs(collection(db,'schoolIdSchools'));
    schools=snap.docs.map(d=>({id:d.id,...d.data()}));
+  }else if(actor.schoolId){
+   const snap=await getDoc(doc(db,'schoolIdSchools',actor.schoolId));
+   schools=snap.exists()?[{id:snap.id,...snap.data()}]:[];
   }else{
-   const snap=await getDocs(collection(db,'schoolIdSchools'));
-   schools=snap.docs.map(d=>({id:d.id,...d.data()}));
+   schools=[];
   }
   let savedSchoolId='';try{savedSchoolId=localStorage.getItem('mjk-id-card-selected-school-v1')||'';}catch(_){}
   let school=schools.find(x=>x.id===savedSchoolId)||(schools.length===1?schools[0]:null);
@@ -551,6 +553,7 @@ window.mjkIdCardBackend={
   (async()=>{
    const actor=await idCardWaitForActor();
    if(!schoolId)throw new Error('पहले सही स्कूल चुनें।');
+   if(actor.role!=='admin'&&actor.schoolId!==schoolId)throw new Error('यह स्कूल आपके खाते को आवंटित नहीं है।');
    if(closed)return;
    stopCurrent=onSnapshot(query(collection(db,'schoolIdCards'),where('schoolId','==',schoolId)),snap=>{
     next(snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.deleted!==true));
@@ -560,6 +563,7 @@ window.mjkIdCardBackend={
  }, async createStudent(schoolId,record,school,settings){
   const actor=await idCardWaitForActor();
   if(!schoolId||school?.id!==schoolId)throw new Error('चुने हुए स्कूल की पुष्टि नहीं हो सकी।');
+  if(actor.role!=='admin'&&actor.schoolId!==schoolId)throw new Error('यह स्कूल आपके खाते को आवंटित नहीं है।');
   const schoolSnap=await getDoc(doc(db,'schoolIdSchools',schoolId));
   if(!schoolSnap.exists())throw new Error('चुना गया स्कूल उपलब्ध नहीं है।');
   const ref=doc(collection(db,'schoolIdCards')),data=idCardPayload(schoolId,record,{id:schoolId,...schoolSnap.data()},settings,actor);
@@ -569,6 +573,7 @@ window.mjkIdCardBackend={
  },
  async updateStudent(schoolId,id,record,school,settings){
   const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),existing=await getDoc(ref);
+  if(actor.role!=='admin'&&actor.schoolId!==schoolId)throw new Error('यह स्कूल आपके खाते को आवंटित नहीं है।');
   if(!existing.exists()||existing.data().schoolId!==schoolId)throw new Error('यह विद्यार्थी रिकॉर्ड चुने हुए स्कूल का नहीं है।');
   const batch=writeBatch(db);
   batch.update(ref,{...idCardPayload(schoolId,record,school,settings,actor),deleted:false,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
@@ -577,6 +582,7 @@ window.mjkIdCardBackend={
  },
  async softDeleteStudent(id,schoolId){
   const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),existing=await getDoc(ref);
+  if(actor.role!=='admin'&&actor.schoolId!==schoolId)throw new Error('यह स्कूल आपके खाते को आवंटित नहीं है।');
   if(!existing.exists()||existing.data().schoolId!==schoolId)throw new Error('यह विद्यार्थी रिकॉर्ड चुने हुए स्कूल का नहीं है।');
   const batch=writeBatch(db);
   batch.update(ref,{deleted:true,deletedAt:serverTimestamp(),deletedByUid:actor.uid,deletedByName:actor.name,updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
@@ -585,9 +591,13 @@ window.mjkIdCardBackend={
  }, async saveSchool(schoolId,settings){
   const actor=await idCardWaitForActor();
   if(!schoolId)throw new Error('पहले सही स्कूल चुनें।');
+  if(actor.role!=='admin'&&actor.schoolId!==schoolId)throw new Error('यह स्कूल आपके खाते को आवंटित नहीं है।');
   const ref=doc(db,'schoolIdSchools',schoolId),snap=await getDoc(ref);
   if(!snap.exists())throw new Error('चुना गया स्कूल रिकॉर्ड उपलब्ध नहीं है।');
-  const old=snap.data(),designer={...(old.idCardDesigner||idCardDesignerDefaults(settings.schoolName))};
+  const old=snap.data();
+  const designerKeys=['name','address','phone','logo','signature','stamp','orientation','language','code','theme','primary','accent','text','font','bold','templateMode','academicYear','principalName','principalTitle','schoolNameSize','studentNameSize','extraBold','multiColor','wordColors','border','banner','footer','borderColor','cropMarks'];
+  const savedDesigner=old.idCardDesigner&&typeof old.idCardDesigner==='object'?old.idCardDesigner:{};
+  const designer={...idCardDesignerDefaults(settings.schoolName),...Object.fromEntries(Object.entries(savedDesigner).filter(([key])=>designerKeys.includes(key)))};
   Object.assign(designer,{name:String(settings.schoolName||'').slice(0,150),address:String(settings.schoolAddress||'').slice(0,250),phone:String(settings.schoolPhone||'').slice(0,15),logo:String(settings.logoImage||'').slice(0,349000),signature:String(settings.signImage||'').slice(0,349000),stamp:String(settings.stampImage||'').slice(0,349000),orientation:settings.orientation,language:settings.labelLanguage,code:settings.qrMode,theme:({royal:'royal',maroon:'maroon',emerald:'green',slate:'minimal',teal:'custom'}[settings.frameTheme]||'royal'),primary:settings.primaryColor,accent:settings.accentColor,text:settings.studentText,font:settings.detailsFont>=115?'large':settings.detailsFont<=85?'small':'medium',bold:Boolean(settings.extraBold),templateMode:settings.designImage?'uploaded':({classic:'classic',modern:'modern',royal:'simple'}[settings.template]||'classic'),academicYear:String(settings.session||'').slice(0,20),principalName:String(settings.principalName||'').slice(0,80),principalTitle:String(settings.signLabel||'').slice(0,50),schoolNameSize:settings.schoolFont,studentNameSize:settings.detailsFont,extraBold:Boolean(settings.extraBold),multiColor:Boolean(settings.multiColor),wordColors:{schoolText:settings.schoolText,studentText:settings.studentText,classText:settings.classText,labelText:settings.labelText,detailText:settings.detailText,fatherText:settings.fatherText},border:true,banner:true,footer:true,borderColor:settings.primaryColor,cropMarks:Boolean(settings.cropMarks)});
   const patch={name:designer.name,schoolAddress:designer.address,schoolPhone:designer.phone,idCardDesigner:designer,cardTemplatePortrait:settings.orientation==='portrait'?(settings.designImage||old.cardTemplatePortrait||''):(old.cardTemplatePortrait||''),cardTemplateLandscape:settings.orientation==='landscape'?(settings.designImage||old.cardTemplateLandscape||''):(old.cardTemplateLandscape||''),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name};
   await updateDoc(ref,patch);return true;
@@ -634,6 +644,7 @@ window.mjkIdCardBackend={
  },
  async restoreStudent(id,schoolId){
   const actor=await idCardWaitForActor(),ref=doc(db,'schoolIdCards',id),existing=await getDoc(ref);
+  if(actor.role!=='admin'&&actor.schoolId!==schoolId)throw new Error('यह स्कूल आपके खाते को आवंटित नहीं है।');
   if(!existing.exists()||existing.data().schoolId!==schoolId)throw new Error('यह रिकॉर्ड चुने हुए स्कूल का नहीं है।');
   const batch=writeBatch(db);
   batch.update(ref,{deleted:false,deletedAt:deleteField(),deletedByUid:deleteField(),deletedByName:deleteField(),updatedAt:serverTimestamp(),updatedByUid:actor.uid,updatedByName:actor.name});
@@ -1590,5 +1601,5 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
 
 
 
-<script type="module" src="./id-card/index.js?v=20261226-80"></script>
+<script type="module" src="./id-card/index.js?v=20261225-81"></script>
 </body></html>

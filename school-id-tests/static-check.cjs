@@ -113,13 +113,19 @@ check(moduleCss.includes('.mjk-id-card .mjk-id-card__top-actions [data-id-lang].
 
 check(moduleSource.includes('if (button.dataset.idLang)') && moduleSource.includes('applyIdCardPreference("labelLanguage", button.dataset.idLang);') && moduleSource.includes('if (button.dataset.idOrientation)') && moduleSource.includes('applyIdCardPreference("orientation", button.dataset.idOrientation);'), 'Language and orientation buttons must be handled by the root capture click handler');
 check(moduleSource.includes('card.dataset.orientation = settings.orientation;') && moduleSource.includes('renderStudioCards();') && moduleSource.includes('const useEnglishLabels = settings.labelLanguage === "en"'), 'Preference changes must update live card labels and orientation rendering');
-check(html.includes('./id-card/index.js?v=20261225-63'), 'The deployed page must request the new ID Card script cache version');
+check(html.includes('./id-card/index.js?v=20261225-64'), 'The deployed page must request the new ID Card script cache version');
 
 check(moduleSource.includes('localStorage.setItem("mjk-id-card-selected-school-v1",school.id)') && moduleSource.includes('function applySchoolSettings(school)') && moduleSource.includes('settings={...defaultSchoolSettings};'), 'Manual school choice must persist and each school must load isolated saved settings');
 check(html.includes("localStorage.getItem('mjk-id-card-selected-school-v1')") && html.includes("actor.role==='admin'&&savedSchoolId"), 'Admin last-selected school must be restored on refresh without overriding staff assignment');
 check(html.includes("where('schoolName','==',String(schoolName||'').trim())") && html.includes("sameName.length===1") && html.includes("!oldSchoolId||!registeredIds.has(oldSchoolId)"), 'Admin must see safely attributable legacy records without mixing records from another registered school');
 check(html.includes('stopCurrent=onSnapshot') && html.includes('stopLegacy=onSnapshot') && html.includes('if(stopLegacy)stopLegacy()'), 'Current and legacy live listeners must both update and clean up on school switch');
 check(moduleSource.includes('$("[data-count-studio]").textContent = String(records.length);') && moduleSource.includes('records=items.map(firestoreRecord);'), 'Menu ID Card count must follow the merged live database records');
-check(html.includes('./id-card/index.js?v=20261225-63'), 'Page must request the refreshed ID Card script');
+check(html.includes('./id-card/index.js?v=20261225-64'), 'Page must request the refreshed ID Card script');
 
-check(html.includes("||schools[0]"), 'A stale saved school selection must fall back to the first registered school');
+check(html.includes("(schools.length===1?schools[0]:null)") && !html.includes("||schools[0]") && !html.includes("await setDoc(ref,{name,schoolAddress:''"), 'A stale school selection must not silently choose or create a replacement school; keep the registered list intact');
+
+check(html.includes("mjk:id-card:backend-ready") && html.includes("dispatchEvent(new Event('mjk:id-card:backend-ready'))"), 'Host Firebase bridge must announce readiness to the isolated ID Card module');
+check(moduleSource.includes('function waitForIdCardBackendBridge(timeoutMs=15000)') && moduleSource.includes('await waitForIdCardBackendBridge()') && moduleSource.includes('window.setInterval(check,50)'), 'ID Card startup must wait for the host Firebase bridge instead of failing on module load order');
+check(moduleSource.includes('selector.innerHTML=\'<option value="">स्कूल चुनें</option>\'+availableSchools.map') && moduleSource.includes('const message=availableSchools.length>1'), 'The school selector must render all registered schools even when no school is automatically selected');
+check(!html.includes("await setDoc(ref,{name,schoolAddress:''"), 'Opening ID Card must never create a placeholder school when the registry is empty');
+check(html.includes('./id-card/index.js?v=20261225-64'), 'The page must load the bridge-race-safe ID Card module version');

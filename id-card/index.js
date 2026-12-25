@@ -694,7 +694,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   function buildStudioCard(record) {
     return '<article class="mjk-studio-card" data-studio-wrapper="' + escapeHtml(record.id) + '">' + buildLiveCardMarkup(record) +
       '<div class="mjk-studio-card__name">' + escapeHtml(record.name) + ' · ' + escapeHtml(record.cls) + ' · ' + escapeHtml(record.roll) + '</div>' +
-      '<div class="mjk-studio-card__actions"><button type="button" data-action="studio-preview" data-id="' + escapeHtml(record.id) + '">◉ लाइव प्रीव्यू</button><button type="button" data-action="studio-print" data-id="' + escapeHtml(record.id) + '">▣ प्रिंट कार्ड</button><button type="button" data-action="studio-pdf" data-id="' + escapeHtml(record.id) + '">⇩ Save PDF</button><button type="button" data-action="studio-png" data-id="' + escapeHtml(record.id) + '">▧ Save PNG</button><button type="button" data-action="edit-student" data-id="' + escapeHtml(record.id) + '">✎ एडिट</button></div></article>';
+      '<div class="mjk-studio-card__actions"><button type="button" data-action="studio-preview" data-id="' + escapeHtml(record.id) + '">◉ लाइव प्रीव्यू</button><button type="button" data-action="studio-print" data-id="' + escapeHtml(record.id) + '">▣ प्रिंट कार्ड</button><button type="button" data-action="studio-pdf" data-id="' + escapeHtml(record.id) + '">⇩ Save PDF</button><button type="button" data-action="edit-student" data-id="' + escapeHtml(record.id) + '">✎ एडिट</button></div></article>';
   }
   function renderStudioCards() {
     const gallery=$("[data-studio-gallery]");
@@ -739,7 +739,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const pageMargin=single?"0":"5mm";
     const win=window.open("","_blank");
     if(!win)return showToast("प्रिंट विंडो नहीं खुली। ब्राउज़र में Pop-up अनुमति दें।");
-    win.onload=()=>{win.focus();win.print();};
+    win.onload=async()=>{try{await win.document.fonts.ready;}catch(_){}win.focus();win.print();};
     win.document.open();
     win.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Noto+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><title>ID Card PDF</title><link rel="stylesheet" href="'+styleUrl+'"><link rel="stylesheet" href="'+studioUrl+'"><style>@page{size:'+pageSize+';margin:'+pageMargin+'}html,body{margin:0;padding:0;background:#fff!important;color:#111}.mjk-id-card{border:0!important;border-radius:0!important;overflow:visible!important}.mjk-studio-sheet{width:100%;height:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none;break-after:page;page-break-after:always}.mjk-studio-sheet__grid{height:100%;align-content:center;gap:2mm}.mjk-studio-sheet--landscape .mjk-studio-sheet__grid{grid-template-columns:repeat(5,54mm);grid-template-rows:repeat(2,85.6mm)}.mjk-studio-sheet--portrait .mjk-studio-sheet__grid{grid-template-columns:repeat(2,85.6mm);grid-template-rows:repeat(5,54mm)}.mjk-studio-sheet .mjk-live-card{width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;max-width:none!important;border-radius:2mm!important;box-shadow:none!important}.mjk-studio-print-single{display:block;width:100%;height:100%;padding:0}.mjk-studio-print-single .mjk-live-card{width:'+ (portrait?'54mm':'85.6mm') +'!important;height:'+ (portrait?'85.6mm':'54mm') +'!important;min-width:0!important;min-height:0!important;max-width:none!important;margin:0!important;border-radius:0!important;box-shadow:none!important}.mjk-studio-sheet .mjk-live-card__header{padding:2mm 2mm 0}.mjk-studio-sheet .mjk-live-card__school-row{min-height:9mm}.mjk-studio-sheet .mjk-live-card__logo{width:7mm;height:7mm;flex-basis:7mm}.mjk-studio-sheet .mjk-live-card__school-copy strong{font-size:6pt}.mjk-studio-sheet .mjk-live-card__school-copy small{font-size:4.5pt}.mjk-studio-sheet .mjk-live-card__band{margin:1.5mm -2mm 0;padding:1mm;font-size:5pt}.mjk-studio-sheet .mjk-live-card__body{padding:2mm}.mjk-studio-sheet .mjk-live-card__photo{width:18mm;height:21mm;margin-bottom:1mm}.mjk-studio-sheet .mjk-live-card__student{font-size:7pt}.mjk-studio-sheet .mjk-live-card__class{font-size:5pt}.mjk-studio-sheet .mjk-live-card__details{gap:1mm;margin-top:2mm;padding-top:1mm;font-size:5pt}.mjk-studio-sheet .mjk-live-card__details>div{grid-template-columns:19mm 1fr;gap:1mm}.mjk-studio-sheet .mjk-live-card__codes{gap:1mm;padding-top:1.5mm}.mjk-studio-sheet .mjk-live-card__qr{width:10mm;height:10mm}.mjk-studio-sheet .mjk-live-card__barcode:before{height:7mm}.mjk-studio-sheet .mjk-live-card__barcode small,.mjk-studio-sheet .mjk-live-card__sign small{font-size:4pt}.mjk-studio-sheet .mjk-live-card__sign{min-width:13mm;font-size:4pt}.mjk-studio-sheet .mjk-live-card__sign img{max-width:18mm;max-height:7mm}.mjk-studio-sheet .mjk-live-card__footer{padding:1.2mm;font-size:4pt}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><main class="mjk-id-card">'+pages.join("")+'</main><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script><script>document.querySelectorAll("[data-id-qr]").forEach(function(el){if(window.QRCode&&!el.hidden){new QRCode(el,{text:el.dataset.codeValue||"",width:160,height:160,colorDark:"#111827",colorLight:"#ffffff"});el.classList.add("has-generated-code")}});document.querySelectorAll("[data-id-barcode]").forEach(function(el){if(window.JsBarcode&&!el.closest(".mjk-live-card__barcode").hidden){JsBarcode(el,el.closest(".mjk-live-card__barcode").dataset.codeValue||"",{format:"CODE128",displayValue:false,margin:0,height:34,width:1.4});el.closest(".mjk-live-card__barcode").classList.add("has-generated-code")}});</script></body></html>');
     win.document.close();
@@ -1002,8 +1002,6 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     form.elements.namedItem("father").value = record?.father || "";
     form.elements.namedItem("mother").value = record?.mother || "";
     form.elements.namedItem("dob").value = record?.dob || "";
-    const saveNextButton=form.querySelector("[data-save-next]");
-    if(saveNextButton)saveNextButton.hidden=Boolean(record);
     form.elements.namedItem("phone").value = record?.phone || "";
     form.elements.namedItem("address").value = record?.address || "";
     $("[data-form-error]").textContent = "";
@@ -1020,7 +1018,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function readPhoto(file, callback) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) return showToast("कृपया JPG या PNG फोटो चुनें।");
+    if (!file.type.startsWith("image/")) return showToast("कृपया JPG, PNG या WebP फोटो चुनें।");
     if (file.size > 5 * 1024 * 1024) return showToast("फोटो 5 MB से छोटी होनी चाहिए।");
     const reader = new FileReader();
     reader.onload = () => callback(String(reader.result || ""));
@@ -1029,7 +1027,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   function suggestNextRoll(className){
     const nums=records.filter(item=>String(item.cls||"").trim().toLocaleLowerCase("hi")===String(className||"").trim().toLocaleLowerCase("hi"))
-      .map(item=>String(item.roll||"").trim()).filter(value=>/^\\d+$/.test(value));
+      .map(item=>String(item.roll||"").trim()).filter(value=>/^\d+$/.test(value));
     if(!nums.length)return "";
     const width=Math.max(...nums.map(value=>value.length));
     const next=Math.max(...nums.map(Number))+1;
@@ -1040,9 +1038,9 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     const data=new FormData(form),name=String(data.get("name")||"").trim(),cls=String(data.get("cls")||"").trim(),roll=String(data.get("roll")||"").trim();
     if(!name||!cls||!roll){$("[data-form-error]").textContent="विद्यार्थी का नाम, कक्षा और रोल नंबर भरना जरूरी है।";return;}
     if(!backendConnected||!backendApi||!backendSchool)return showToast("डेटाबेस कनेक्ट नहीं है। रिकॉर्ड सेव नहीं किया गया।");
-    const wasEditing=Boolean(editingId),saveNext=event.submitter?.hasAttribute("data-save-next")&&!wasEditing,button=form.querySelector('[type="submit"]');
+    const wasEditing=Boolean(editingId),saveNext=event.submitter?.hasAttribute("data-save-next")&&!wasEditing,submitButtons=[...form.querySelectorAll('button[type="submit"]')];
     const record={id:editingId||"",studentId:editingId||("STU-"+Date.now()),name,cls,roll,father:String(data.get("father")||"").trim(),mother:String(data.get("mother")||"").trim(),dob:String(data.get("dob")||""),phone:String(data.get("phone")||"").trim(),address:String(data.get("address")||"").trim(),photo:formPhoto};
-    if(button)button.disabled=true;
+    submitButtons.forEach(item=>item.disabled=true);
     try{
       record.photo=await compressImage(formPhoto,380000);
       if(wasEditing){await backendApi.updateStudent(backendSchoolId,editingId,record,backendSchool,settings);records=records.map(item=>item.id===editingId?record:item);}
@@ -1059,7 +1057,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       currentPage=Math.max(1,Math.ceil(filteredRecords().length/pageSize));renderRecords();renderStudioCards();renderLiveCard();
       showToast(saveNext?"विद्यार्थी सेव हुआ। अब अगले विद्यार्थी की जानकारी भरें।":wasEditing?"विद्यार्थी की जानकारी डेटाबेस में अपडेट हुई।":"विद्यार्थी डेटाबेस में सेव हुआ। अब उसकी ID Card प्रिंट या शेयर कर सकते हैं।");
     }catch(error){console.error("ID Card student save failed",error);$("[data-form-error]").textContent=error.message||"विद्यार्थी सेव नहीं हुआ।";showToast("विद्यार्थी सेव नहीं हुआ। "+(error.message||"अनुमति जाँचें।"));}
-    finally{if(button)button.disabled=false;}
+    finally{submitButtons.forEach(item=>item.disabled=false);}
   }
   function openPhotoPicker(id, mode) {
     selectedPhotoTarget = id;
@@ -1082,12 +1080,17 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     if(typeof window.html2canvas!=="function")throw new Error("PDF बनाने की सुविधा लोड नहीं हुई।");
     const portrait=settings.orientation==="portrait",width=portrait?54:85.6,height=portrait?85.6:54;
     const holder=document.createElement("div");
+    holder.className="mjk-id-card";
     holder.style.cssText="position:fixed;left:-12000px;top:0;width:560px;min-height:900px;padding:0;background:#fff;z-index:-1";
     holder.innerHTML=buildLiveCardMarkup(record);document.body.appendChild(holder);
     try{
       const card=holder.querySelector("[data-studio-card]");
       if(!card)throw new Error("ID Card डिजाइन नहीं मिला।");
       applyStudioCardSettings(card,record);
+      card.style.width=portrait?"330px":"540px";
+      card.style.height=portrait?"523.56px":"340.65px";
+      card.style.minHeight="0";
+      card.style.boxSizing="border-box";
       if(document.fonts?.ready)await document.fonts.ready;
       const imgs=[...card.querySelectorAll("img")];
       await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;})));
@@ -1218,8 +1221,8 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       const ids = selectedIds(); if (!ids.length) return showToast("पहले विद्यार्थी चुनें।");
       studioScopeIds = ids; renderStudioCards(); openTab("studio");
     } else if (action === "studio-preview") { previewStudentId=id; renderLiveCard(); openTab("settings"); }
-    else if (action === "studio-print" || action === "studio-pdf") { studioScopeIds=[id]; renderStudioCards(); openTab("studio"); printStudioCards([id]); }
-    else if (action === "studio-png") saveStudioPng(id);
+    else if (action === "studio-print") { studioScopeIds=[id]; renderStudioCards(); openTab("studio"); printStudioCards([id]); }
+    else if (action === "studio-pdf") downloadStudentPdf(id);
     else if (action === "studio-print-all") {
       studioScopeIds=null;
       try {

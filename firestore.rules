@@ -409,8 +409,8 @@ service cloud.firestore {
 
       // School name and contact edits leave an immutable audit record.
       match /history/{historyId} {
-        allow read: if active();
-        allow create: if active()
+        allow read: if active() && canManageIdCardSchool(schoolId);
+        allow create: if active() && canManageIdCardSchool(schoolId)
           && request.resource.data.keys().hasOnly([
             'action','byUid','byName','at','details','schoolName','schoolAddress','schoolPhone'
           ])

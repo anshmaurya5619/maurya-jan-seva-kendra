@@ -685,3 +685,44 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
     font-size:28px;
   }
 }
+
+
+/* Clear, consistent selected state for language and orientation controls. */
+.mjk-id-card .mjk-id-card__choice button.is-selected,
+.mjk-id-card .mjk-id-card__top-actions [data-id-lang].is-selected,
+.mjk-id-card .mjk-settings-segments button.is-selected{
+  background:#203f86!important;
+  color:#fff!important;
+  border-color:#203f86!important;
+  box-shadow:0 2px 7px #203f8633,inset 0 0 0 1px #ffffff22!important;
+  font-weight:800!important;
+}
+.mjk-id-card .mjk-id-card__choice button:not(.is-selected),
+.mjk-id-card .mjk-id-card__top-actions [data-id-lang]:not(.is-selected),
+.mjk-id-card .mjk-settings-segments button:not(.is-selected){
+  background:#fff!important;
+  color:#43536b!important;
+  border:1px solid #d5deea!important;
+}
+.mjk-id-card .mjk-id-card__nav-btn b[data-count-records],
+.mjk-id-card .mjk-id-card__nav-btn b[data-count-studio],
+.mjk-id-card .mjk-id-card__nav-btn b[data-count-history]{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:24px;
+  min-height:22px;
+  padding:2px 7px;
+  border-radius:999px;
+  background:#e9eef6;
+  color:#334155;
+  font-size:11px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.mjk-id-card .mjk-id-card__nav-btn.is-active b[data-count-records],
+.mjk-id-card .mjk-id-card__nav-btn.is-active b[data-count-studio],
+.mjk-id-card .mjk-id-card__nav-btn.is-active b[data-count-history]{
+  background:#fff;
+  color:#203f86;
+}

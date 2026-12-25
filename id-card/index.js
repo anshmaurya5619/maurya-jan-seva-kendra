@@ -361,12 +361,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   function setBackendStatus(message,error=false){const el=$("[data-backend-status]");if(el){el.textContent=message;el.classList.toggle("is-error",error);}}
   function connectSchool(school){
     if(!school){backendConnected=false;backendSchool=null;backendSchoolId="";records=[];renderRecords();renderLiveCard();renderStudioCards();setBackendStatus("काम शुरू करने के लिए सही स्कूल चुनें।");return;}
-    if(backendActor?.role!=="admin" && school.id!==backendActor?.schoolId){
-      backendConnected=false;backendSchool=null;backendSchoolId="";records=[];renderRecords();renderLiveCard();renderStudioCards();
-      const selector=$("[data-school-select]");if(selector)selector.value="";
-      setBackendStatus("इस खाते के लिए निर्धारित स्कूल ही चुना जा सकता है।",true);return;
-    }
     if(stopStudentListener)stopStudentListener();
+    const openStudentModal=$("[data-student-modal]");
+    if(openStudentModal && !openStudentModal.hidden)closeStudentForm();
+    clearTimeout(settingsSaveTimer);settingsSaveTimer=null;
     backendSchool=school;backendSchoolId=school.id;records=[];backendConnected=false;
     try{localStorage.setItem("mjk-id-card-selected-school-v1",school.id);}catch(_){};
     const historyCount=$("[data-count-history]");if(historyCount)historyCount.textContent="…";
@@ -442,13 +440,15 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   }
   async function persistSettings(){
     if (!backendConnected || !backendApi || !backendSchoolId) return;
+    const targetSchoolId=backendSchoolId;
+    const targetSettings={...settings,wordColors:{...(settings.wordColors||{})}};
     try{
-      settings.logoImage=await compressImage(settings.logoImage,120000);
-      settings.signImage=await compressImage(settings.signImage,150000);
-      settings.stampImage=await compressImage(settings.stampImage,150000);
-      settings.designImage=await compressImage(settings.designImage,180000);
-      await backendApi.saveSchool(backendSchoolId,settings);
-      setBackendStatus("डिज़ाइन और स्कूल की जानकारी सुरक्षित रूप से सेव हो गई है।");
+      targetSettings.logoImage=await compressImage(targetSettings.logoImage,120000);
+      targetSettings.signImage=await compressImage(targetSettings.signImage,150000);
+      targetSettings.stampImage=await compressImage(targetSettings.stampImage,150000);
+      targetSettings.designImage=await compressImage(targetSettings.designImage,180000);
+      await backendApi.saveSchool(targetSchoolId,targetSettings);
+      if(backendSchoolId===targetSchoolId)setBackendStatus("डिज़ाइन और स्कूल की जानकारी सुरक्षित रूप से सेव हो गई है।");
     }catch(error){console.error("ID Card settings save failed",error);showToast(idCardUserMessage(error,"settings"));}
   }
   function queueSettingsSave(){clearTimeout(settingsSaveTimer);settingsSaveTimer=setTimeout(persistSettings,650);}

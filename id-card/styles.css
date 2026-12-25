@@ -1109,3 +1109,11 @@ body:has(#appShell.mjk-id-card-fullscreen)>.topbar{display:none!important}
  .mjk-live-card__roll span{font-size:5pt!important}
  .mjk-live-card__roll strong{font-size:7pt!important}
 }
+
+/* Respect native hidden state for optional card media and roll-number fields. */
+.mjk-id-card .mjk-live-card__photo[hidden],
+.mjk-id-card .mjk-live-card__roll[hidden],
+.mjk-id-card .mjk-live-card__qr[hidden],
+.mjk-id-card .mjk-live-card__barcode[hidden],
+.mjk-id-card .mjk-live-card__stamp[hidden],
+.mjk-id-card .mjk-live-card__sign[hidden]{display:none!important}

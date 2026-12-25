@@ -49,7 +49,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   root.innerHTML = `
     <div class="mjk-id-card__app">
       <header class="mjk-id-card__topbar">
-        <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button>
+        <button type="button" class="mjk-id-card__menu-toggle" data-action="toggle-menu" aria-label="ID Card menu खोलें">☰</button><button type="button" class="mjk-id-card__quiet" data-action="back-to-records" hidden>← ID Card प्रबंधन</button>
         <div class="mjk-id-card__breadcrumb"><span>आदर्श विद्या मंदिर सीनियर सेकेंडरी स्कूल</span><span>/</span><strong>ID Card स्टूडियो व A4 (10 कार्ड) प्रिंट</strong></div>
         <div class="mjk-id-card__top-actions"><select class="mjk-id-card__quiet" data-school-select aria-label="स्कूल चुनें"><option value="">स्कूल चुनें</option></select><button type="button" class="mjk-id-card__quiet" data-action="add-school">＋ स्कूल जोड़ें</button><button type="button" class="mjk-id-card__quiet" data-id-lang="hi">हिंदी</button><button type="button" class="mjk-id-card__quiet" data-id-lang="en">English</button><button type="button" class="mjk-id-card__top-plus" data-action="add-student" aria-label="नया विद्यार्थी जोड़ें">＋</button><button type="button" class="mjk-id-card__top-pdf" data-action="studio-print-all">⇩ सभी PDF (<span data-count-pdf>0</span>)</button></div>
       </header>
@@ -236,6 +236,12 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     } catch (_) {}
   }
   window.addEventListener("pagehide", saveIdCardUiState);
+  window.addEventListener("popstate", event => {
+    if (!root.isConnected || !internalBackArmed) return;
+    if (event.state && event.state.mjkIdCardInternal) return;
+    internalBackArmed = false;
+    openTab("records", { scroll: false, history: false });
+  });
   const form = $("[data-student-form]");
   const labels = {
     records: "विद्यार्थी रिकॉर्ड व प्रबंधन",
@@ -314,8 +320,19 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 3200);
   }
+  let internalBackArmed = !!(window.history.state && window.history.state.mjkIdCardInternal);
   function openTab(id, options = {}) {
     if (!labels[id]) return;
+    if (id !== "records" && options.history !== false && !internalBackArmed) {
+      window.history.pushState({ ...(window.history.state || {}), mjkIdCardInternal: true }, "", window.location.href);
+      internalBackArmed = true;
+    } else if (id === "records" && internalBackArmed && options.history !== false) {
+      const nextState = { ...(window.history.state || {}) }; delete nextState.mjkIdCardInternal;
+      window.history.replaceState(nextState, "", window.location.href);
+      internalBackArmed = false;
+    }
+    const backButton = $("[data-action='back-to-records']");
+    if (backButton) backButton.hidden = id === "records";
     root.classList.remove("is-menu-open");
     navButtons.forEach(button => {
       const active = button.dataset.idTab === id;
@@ -868,7 +885,7 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
       settings[key] = button.dataset.fontPreset ? Number(amount) : Math.max(70, Math.min(140, settings[key] + Number(amount))); queueSettingsSave();
       renderLiveCard(); renderStudioCards(); queueSettingsSave(); return;
     }
-    if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
+    if (action === "back-to-records") { openTab("records"); return; }\n    if (action === "toggle-menu") { root.classList.toggle("is-menu-open"); return; }
     if (action === "close-menu") { root.classList.remove("is-menu-open"); return; }
     if (action === "add-student") openStudentForm();
     else if (action === "edit-student") {
@@ -1034,6 +1051,10 @@ export function initIdCardModule(root = document.getElementById(ROOT_ID)) {
   renderLiveCard();
   renderStudioCards();
   openTab(labels[restoredUiState.activeTab] ? restoredUiState.activeTab : "studio", { scroll: false });
+  if (root.querySelector("[data-id-tab].is-active")?.dataset.idTab !== "records" && !internalBackArmed) {
+    window.history.pushState({ ...(window.history.state || {}), mjkIdCardInternal: true }, "", window.location.href);
+    internalBackArmed = true;
+  }
   // Start the authenticated Firestore bridge after the module controls are mounted.
   // idCardWaitForActor() safely waits for Firebase Auth restoration when needed.
   void initializeBackend();

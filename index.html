@@ -19,6 +19,12 @@ body.mjk-auth-pending #mjkAuthSplash{position:fixed;inset:0;z-index:2147483000;d
 @keyframes mjkSplashDot{0%,80%,100%{transform:translateY(0);opacity:.45}40%{transform:translateY(-7px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.mjk-splash-ring,.mjk-splash-dots i{animation:none!important}}
 
+
+/* Accessible password visibility control */
+.password-field-wrap{display:flex;align-items:stretch;gap:6px;width:100%}
+.password-field-wrap>input{flex:1;min-width:0}
+.password-visibility-toggle{flex:0 0 auto;min-width:54px;padding:0 12px;border:1px solid var(--line,#cbd5e1);border-radius:10px;background:var(--surface,#fff);color:var(--text,#172033);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.password-visibility-toggle:focus-visible{outline:3px solid #6b9cff;outline-offset:2px}
 </style>
 
 <head>
@@ -1626,5 +1632,23 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
 
 
 
+<script>
+(function(){
+ document.querySelectorAll('input[type="password"]').forEach(function(input){
+  if(input.dataset.visibilityControl==="ready")return;
+  input.dataset.visibilityControl="ready";
+  const wrap=document.createElement("div");wrap.className="password-field-wrap";
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+  const button=document.createElement("button");button.type="button";button.className="password-visibility-toggle";button.textContent="👁 देखें";button.setAttribute("aria-label","पासवर्ड दिखाएँ");button.setAttribute("aria-pressed","false");
+  button.addEventListener("click",function(){
+   const reveal=input.type==="password";input.type=reveal?"text":"password";
+   button.textContent=reveal?"🙈 छिपाएँ":"👁 देखें";
+   button.setAttribute("aria-label",reveal?"पासवर्ड छिपाएँ":"पासवर्ड दिखाएँ");button.setAttribute("aria-pressed",String(reveal));
+   input.focus();
+  });
+  wrap.appendChild(button);
+ });
+})();
+</script>
 <script type="module" src="./id-card/index.js?v=20261225-81"></script>
 </body></html>

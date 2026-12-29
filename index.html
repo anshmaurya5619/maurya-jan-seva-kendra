@@ -1634,20 +1634,43 @@ $('sendService').onclick=()=>{const text=`नमस्ते, Maurya Jan Seva Ke
 
 <script>
 (function(){
- document.querySelectorAll('input[type="password"]').forEach(function(input){
-  if(input.dataset.visibilityControl==="ready")return;
-  input.dataset.visibilityControl="ready";
-  const wrap=document.createElement("div");wrap.className="password-field-wrap";
-  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
-  const button=document.createElement("button");button.type="button";button.className="password-visibility-toggle";button.textContent="👁 देखें";button.setAttribute("aria-label","पासवर्ड दिखाएँ");button.setAttribute("aria-pressed","false");
-  button.addEventListener("click",function(){
-   const reveal=input.type==="password";input.type=reveal?"text":"password";
-   button.textContent=reveal?"🙈 छिपाएँ":"👁 देखें";
-   button.setAttribute("aria-label",reveal?"पासवर्ड छिपाएँ":"पासवर्ड दिखाएँ");button.setAttribute("aria-pressed",String(reveal));
-   input.focus();
+ function addPasswordControls(root){
+  const scope=root&&root.querySelectorAll?root:document;
+  const inputs=[];
+  if(scope.matches&&scope.matches('input[type="password"]'))inputs.push(scope);
+  scope.querySelectorAll('input[type="password"]').forEach(function(input){inputs.push(input)});
+  inputs.forEach(function(input){
+   if(input.dataset.visibilityControl==="ready")return;
+   input.dataset.visibilityControl="ready";
+   const wrap=document.createElement("div");wrap.className="password-field-wrap";
+   input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+   const button=document.createElement("button");
+   button.type="button";button.className="password-visibility-toggle";
+   button.textContent="👁 देखें";button.setAttribute("aria-label","पासवर्ड दिखाएँ");
+   button.setAttribute("aria-pressed","false");
+   button.addEventListener("click",function(){
+    const reveal=input.type==="password";
+    input.type=reveal?"text":"password";
+    button.textContent=reveal?"🙈 छिपाएँ":"👁 देखें";
+    button.setAttribute("aria-label",reveal?"पासवर्ड छिपाएँ":"पासवर्ड दिखाएँ");
+    button.setAttribute("aria-pressed",String(reveal));
+    input.focus();
+   });
+   wrap.appendChild(button);
   });
-  wrap.appendChild(button);
- });
+ }
+ function init(){
+  addPasswordControls(document);
+  if(!document.body||window.mjkPasswordObserver)return;
+  window.mjkPasswordObserver=new MutationObserver(function(records){
+   records.forEach(function(record){record.addedNodes.forEach(function(node){
+    if(node.nodeType===1)addPasswordControls(node);
+   })});
+  });
+  window.mjkPasswordObserver.observe(document.body,{childList:true,subtree:true});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
+ else init();
 })();
 </script>
 <script type="module" src="./id-card/index.js?v=20261225-81"></script>
